@@ -209,6 +209,7 @@ export function VendorCard({
   prepMinutes,
   deliveryLabel,
   isFeatured,
+  distanceLabel,
 }: {
   slug: string;
   name: string;
@@ -218,6 +219,8 @@ export function VendorCard({
   prepMinutes?: number | null;
   deliveryLabel?: string;
   isFeatured?: boolean;
+  /** e.g. "2.4 km" — shown in place of the city when we know the distance. */
+  distanceLabel?: string | null;
 }) {
   return (
     <Link
@@ -261,10 +264,10 @@ export function VendorCard({
                     {rating.toFixed(1)}
                   </span>
                 )}
-                {city && (
+                {(distanceLabel || city) && (
                   <span className="inline-flex items-center gap-1 rounded-lg bg-white/20 backdrop-blur-md px-2 py-1 text-[11px] font-bold text-white shadow-sm">
                     <IoLocation className="h-3 w-3" />
-                    {city}
+                    {distanceLabel ? `${distanceLabel} away` : city}
                   </span>
                 )}
                 {typeof prepMinutes === "number" && prepMinutes > 0 && (

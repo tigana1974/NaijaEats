@@ -16,6 +16,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useCart, type Cart } from "@/hooks/useCart";
 import { loadWallet, walletPayOrder } from "@/lib/wallet";
+import { geocodeAddress, haversineM } from "@/lib/geo";
 import { RoleShell } from "@/components/naija/RoleShell";
 import { QuantityStepper } from "@/components/naija/customer-ui";
 import { toast } from "sonner";
@@ -74,17 +75,31 @@ function CartPage() {
     queryFn: async () => {
       const { data } = await supabase
         .from("vendors")
-        .select("id, logo_url, cover_image_url, offers_free_delivery")
+        .select(
+          "id, logo_url, cover_image_url, offers_free_delivery, type, latitude, longitude, delivery_radius_km",
+        )
         .in("id", vendorIds);
       const byId: Record<
         string,
-        { logo_url: string | null; cover_image_url: string | null; offers_free_delivery: boolean }
+        {
+          logo_url: string | null;
+          cover_image_url: string | null;
+          offers_free_delivery: boolean;
+          type?: string | null;
+          latitude?: number | null;
+          longitude?: number | null;
+          delivery_radius_km?: number | null;
+        }
       > = {};
       for (const v of data ?? []) {
         byId[v.id] = {
           logo_url: v.logo_url,
           cover_image_url: v.cover_image_url,
           offers_free_delivery: v.offers_free_delivery,
+          type: (v as any).type ?? null,
+          latitude: (v as any).latitude ?? null,
+          longitude: (v as any).longitude ?? null,
+          delivery_radius_km: (v as any).delivery_radius_km ?? null,
         };
       }
       return byId;
@@ -95,12 +110,51 @@ function CartPage() {
   const formatAddress = (a: any) =>
     [a.line1, a.line2, a.city, a.postcode].filter(Boolean).join(", ");
 
+  const selectedAddress = (addresses ?? []).find((a: any) => a.id === selectedAddressId);
+
   const resolvedAddress =
-    selectedAddressId === "custom"
-      ? address.trim()
-      : formatAddress((addresses ?? []).find((a: any) => a.id === selectedAddressId) ?? {});
+    selectedAddressId === "custom" ? address.trim() : formatAddress(selectedAddress ?? {});
 
   const vendorCarts = Object.values(carts);
+
+  /* ─── Can these vendors actually reach this address? ─── */
+
+  // Where we're delivering, as coordinates: the saved address if it has them,
+  // otherwise geocode whatever was typed. Cached per address string.
+  const { data: deliveryPoint } = useQuery({
+    queryKey: ["cart-delivery-point", resolvedAddress, selectedAddressId],
+    enabled: resolvedAddress.length > 4,
+    staleTime: 30 * 60 * 1000,
+    queryFn: async (): Promise<[number, number] | null> => {
+      if (
+        selectedAddress
+        && typeof selectedAddress.latitude === "number"
+        && typeof selectedAddress.longitude === "number"
+      ) {
+        return [selectedAddress.latitude, selectedAddress.longitude];
+      }
+      const countryCode = selectedAddress?.country === "UK" ? "gb" : "ng";
+      return geocodeAddress(resolvedAddress, countryCode);
+    },
+  });
+
+  const defaultRadiusFor = (type: string | null | undefined) =>
+    type === "grocery" ? 12 : type === "chef" ? 25 : 10;
+
+  // Only vendors we can actually measure are judged. A vendor without
+  // coordinates is left alone rather than blocked on a guess.
+  const outOfRangeVendors = vendorCarts
+    .map((cart) => {
+      const meta = vendorMeta?.[cart.vendorId];
+      if (!deliveryPoint || !meta) return null;
+      if (typeof meta.latitude !== "number" || typeof meta.longitude !== "number") return null;
+      const km = haversineM(deliveryPoint, [meta.latitude, meta.longitude]) / 1000;
+      const radius = Number(meta.delivery_radius_km) || defaultRadiusFor(meta.type);
+      return km > radius ? { cart, km, radius } : null;
+    })
+    .filter((entry): entry is { cart: (typeof vendorCarts)[number]; km: number; radius: number } =>
+      Boolean(entry),
+    );
 
   // Aggregate summary across every vendor in the cart
   const primaryCurrency = vendorCarts[0]?.currency ?? "NGN";
@@ -162,7 +216,11 @@ function CartPage() {
     return sub < c.minOrder;
   });
   const canCheckout =
-    vendorCarts.length > 0 && failingVendors.length === 0 && !!resolvedAddress && !placing;
+    vendorCarts.length > 0
+    && failingVendors.length === 0
+    && outOfRangeVendors.length === 0
+    && !!resolvedAddress
+    && !placing;
 
   const placeAllOrders = async () => {
     if (!resolvedAddress) return toast.error("Please enter a delivery address");
@@ -170,6 +228,13 @@ function CartPage() {
       const v = failingVendors[0];
       return toast.error(
         `${v.vendorName} needs a minimum order of ${fmtWith(v.minOrder, v.currency)}`,
+      );
+    }
+    // Catch this before money moves, not after a rider rejects the job.
+    if (outOfRangeVendors.length > 0) {
+      const { cart, radius } = outOfRangeVendors[0];
+      return toast.error(
+        `${cart.vendorName} only delivers within ${Math.round(radius)} km of their kitchen. Change your address or remove them from the cart.`,
       );
     }
 
@@ -583,6 +648,22 @@ function CartPage() {
                   {fmtWith(grandTotal, primaryCurrency)}
                 </span>
               </div>
+              {outOfRangeVendors.length > 0 && (
+                <div className="relative mt-4 rounded-lg bg-red-500/15 p-3 text-xs leading-relaxed text-red-100 ring-1 ring-red-400/30">
+                  <p className="font-bold">Out of delivery range</p>
+                  <ul className="mt-1 space-y-0.5">
+                    {outOfRangeVendors.map(({ cart, km, radius }) => (
+                      <li key={cart.vendorId}>
+                        {cart.vendorName} is {km < 10 ? km.toFixed(1) : Math.round(km)} km away but
+                        only delivers within {Math.round(radius)} km.
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-1.5 opacity-80">
+                    Change your delivery address, or remove {outOfRangeVendors.length === 1 ? "it" : "them"} from the cart.
+                  </p>
+                </div>
+              )}
               <button
                 type="button"
                 onClick={placeAllOrders}

@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/naija/AppShell";
 import { useMyRole } from "@/hooks/useMyRole";
 import { useVendorStore } from "@/hooks/useVendorStore";
+import { geocodeVendorLocation } from "@/lib/geo";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/vendor/profile")({
@@ -300,6 +301,15 @@ function VendorProfilePage() {
         throw new Error("Please choose a category for your shop — it's required so customers and Xora can find you.");
       }
       const currency = form.country === "UK" ? "GBP" : "NGN";
+      // Resolve the address to coordinates so this shop can be found by
+      // customers searching near them. Non-fatal: a shop that can't be placed
+      // still saves, it just won't appear in proximity results yet.
+      const coordinates = await geocodeVendorLocation({
+        address_line: form.address_line,
+        city: form.city,
+        state: form.state,
+        country: form.country,
+      });
       const payload = {
         ...form,
         cuisine: [form.cuisine],
@@ -309,6 +319,7 @@ function VendorProfilePage() {
         state: form.state.trim() || null,
         hourly_rate: form.hourly_rate > 0 ? form.hourly_rate : null,
         event_services: form.event_services.trim() || null,
+        ...(coordinates ?? {}),
       };
       if (existing) {
         const { error } = await supabase.from("vendors").update(payload).eq("id", existing.id);
@@ -324,6 +335,11 @@ function VendorProfilePage() {
         if (error) throw error;
         toast.success("Shop created — pending approval");
         setActiveShopId(inserted.id);
+      }
+      if (!coordinates) {
+        toast.warning(
+          "We couldn't place your address on the map, so your shop won't show up in 'near me' searches yet. Adding a street address usually fixes it.",
+        );
       }
       await qc.invalidateQueries({ queryKey: ["my-vendor"] });
       await qc.invalidateQueries({ queryKey: ["my-shops"] });

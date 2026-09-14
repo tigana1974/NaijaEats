@@ -11,7 +11,11 @@ type XoraRequest = {
   message?: string;
   region?: "NG" | "UK";
   history?: XoraHistoryItem[];
+  /** The delivery location the customer currently has set in the app. */
+  location?: { lat?: number; lng?: number; label?: string; city?: string | null };
 };
+
+type LiveLocation = { lat: number; lng: number; label: string | null; city: string | null };
 
 type ContextBlock = {
   role: AppRole;
@@ -55,9 +59,10 @@ export const Route = createFileRoute("/api/xora")({
 
         const userId = userData.user.id;
         const region = body?.region === "UK" ? "UK" : "NG";
+        const liveLocation = sanitizeLocation(body?.location);
         try {
           const role = await getPrimaryRole(userId);
-          const context = await buildXoraContext(userId, role, region, message);
+          const context = await buildXoraContext(userId, role, region, message, liveLocation);
           const guardedReply = getGuardedCustomerReply(role, message);
           if (guardedReply) {
             return json({ reply: guardedReply, role, contextSummary: context.summary });
@@ -121,11 +126,27 @@ async function buildXoraContext(
   role: AppRole,
   region: "NG" | "UK",
   message: string,
+  liveLocation: LiveLocation | null,
 ): Promise<ContextBlock> {
   if (role === "admin") return buildAdminContext();
   if (role === "vendor") return buildVendorContext(userId);
   if (role === "rider") return buildRiderContext(userId);
-  return buildCustomerContext(userId, region, message);
+  return buildCustomerContext(userId, region, message, liveLocation);
+}
+
+/** Coordinates arrive from the browser, so validate rather than trust. */
+function sanitizeLocation(raw: XoraRequest["location"]): LiveLocation | null {
+  if (!raw) return null;
+  const lat = Number(raw.lat);
+  const lng = Number(raw.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+  return {
+    lat,
+    lng,
+    label: typeof raw.label === "string" ? raw.label.slice(0, 120) : null,
+    city: typeof raw.city === "string" ? raw.city.slice(0, 80) : null,
+  };
 }
 
 function sanitizeHistory(history: unknown): XoraHistoryItem[] {
@@ -303,8 +324,13 @@ async function buildRiderContext(userId: string): Promise<ContextBlock> {
   };
 }
 
-async function buildCustomerContext(userId: string, region: "NG" | "UK", message: string): Promise<ContextBlock> {
-  const [ordersRes, conversationsRes, vendorsRes, chefsRes, dishesRes] = await Promise.all([
+async function buildCustomerContext(
+  userId: string,
+  region: "NG" | "UK",
+  message: string,
+  liveLocation: LiveLocation | null = null,
+): Promise<ContextBlock> {
+  const [ordersRes, conversationsRes, vendorsRes, chefsRes, dishesRes, locationRes] = await Promise.all([
     supabaseAdmin
       .from("orders")
       .select("id,status,payment_status,total,currency,created_at,customer_note,vendor_id")
@@ -320,6 +346,7 @@ async function buildCustomerContext(userId: string, region: "NG" | "UK", message
     loadMarketplaceVendors(region),
     loadMarketplaceChefs(region),
     loadMarketplaceDishes(),
+    loadCustomerLocation(userId),
   ]);
   throwIfError(ordersRes.error, "customer orders");
   throwIfError(conversationsRes.error, "customer conversations");
@@ -340,18 +367,66 @@ async function buildCustomerContext(userId: string, region: "NG" | "UK", message
 
   const allCatalogVendors = vendorsRes.data ?? [];
   const allCatalogChefs = chefsRes.data ?? [];
-  const requestedLocation = findRequestedLocation(message, [...allCatalogVendors, ...allCatalogChefs]);
-  const catalogVendors = requestedLocation
-    ? allCatalogVendors.filter((vendor) => matchesRequestedLocation(vendor, requestedLocation.query))
-    : allCatalogVendors;
-  const catalogChefs = requestedLocation
-    ? allCatalogChefs.filter((vendor) => matchesRequestedLocation(vendor, requestedLocation.query))
-    : allCatalogChefs;
+  // The location the customer has set in the app wins over their saved
+  // address — it's what the rest of the UI is showing them right now.
+  const customerLocation: CustomerLocation = liveLocation
+    ? {
+        ...locationRes,
+        city: liveLocation.city ?? locationRes.city,
+        lat: liveLocation.lat,
+        lng: liveLocation.lng,
+        source: "live",
+      }
+    : locationRes;
+
+  // Real distances, from the same function the catalogue uses.
+  const proximity = await loadProximity(customerLocation, region);
+  // An explicitly named place in the message always wins. When the customer
+  // instead says "near me" / "around here", fall back to their saved address.
+  const namedLocation = findRequestedLocation(message, [...allCatalogVendors, ...allCatalogChefs]);
+  const nearMe = !namedLocation && isNearMeRequest(message);
+
+  // With coordinates we can answer "near me" by actual distance instead of
+  // hoping the customer's city string matches the vendor's.
+  const useProximity = nearMe && proximity !== null && proximity.size > 0;
+  const nearMeFilter = nearMe && !useProximity ? customerLocationFilter(customerLocation) : null;
+  // A saved city like "Lekki" may not match any vendor's city ("Lagos"). Rather
+  // than telling the customer nothing exists, widen back to the region and say so.
+  const nearMeMatches =
+    nearMeFilter !== null
+    && [...allCatalogVendors, ...allCatalogChefs].some((vendor) =>
+      matchesRequestedLocation(vendor, nearMeFilter.query),
+    );
+  const requestedLocation = namedLocation ?? (nearMeMatches ? nearMeFilter : null);
+
+  const withDistance = (list: any[]) =>
+    list
+      .filter((vendor) => proximity?.has(vendor.id))
+      .map((vendor) => ({
+        ...vendor,
+        distance_km: Math.round((proximity?.get(vendor.id) ?? 0) * 10) / 10,
+      }))
+      .sort((a, b) => a.distance_km - b.distance_km);
+
+  const catalogVendors = useProximity
+    ? withDistance(allCatalogVendors)
+    : requestedLocation
+      ? allCatalogVendors.filter((vendor) => matchesRequestedLocation(vendor, requestedLocation.query))
+      : allCatalogVendors;
+  const catalogChefs = useProximity
+    ? withDistance(allCatalogChefs)
+    : requestedLocation
+      ? allCatalogChefs.filter((vendor) => matchesRequestedLocation(vendor, requestedLocation.query))
+      : allCatalogChefs;
   const budgetLimit = findBudgetLimit(message);
   const budgetRequest = isBudgetRequest(message);
   const catalogDishes = (dishesRes.data ?? [])
     .filter((dish: any) => dish.vendor?.country === region && dish.vendor?.status === "approved")
-    .filter((dish: any) => !requestedLocation || matchesRequestedLocation(dish.vendor, requestedLocation.query))
+    .filter((dish: any) =>
+      useProximity
+        ? proximity?.has(dish.vendor?.id)
+        : !requestedLocation || matchesRequestedLocation(dish.vendor, requestedLocation.query),
+    )
     .filter((dish: any) => budgetLimit === null || Number(dish.price) <= budgetLimit)
     .sort((a: any, b: any) => budgetRequest ? Number(a.price) - Number(b.price) : 0);
   const vendorNames = new Map(
@@ -360,10 +435,40 @@ async function buildCustomerContext(userId: string, region: "NG" | "UK", message
 
   return {
     role: "customer",
-    summary: `Customer context: ${(ordersRes.data ?? []).length} recent orders, ${conversationIds.length} conversations, ${catalogVendors.length} approved marketplace vendors, ${catalogChefs.length} approved chefs, and ${catalogDishes.length} available dishes in ${region}.`,
+    summary: `Customer context: ${(ordersRes.data ?? []).length} recent orders, ${conversationIds.length} conversations, ${catalogVendors.length} approved marketplace vendors, ${catalogChefs.length} approved chefs, and ${catalogDishes.length} available dishes in ${region}${
+      customerLocation.city ? `, customer based in ${customerLocation.city}` : ", customer has no saved location"
+    }.`,
     data: {
       region,
-      locationFilter: requestedLocation?.label ?? null,
+      customerLocation: {
+        city: customerLocation.city,
+        area: customerLocation.area,
+        postcode: customerLocation.postcode,
+        country: customerLocation.country,
+        source: customerLocation.source,
+        savedAddressCount: customerLocation.savedAddressCount,
+        otherCities: customerLocation.otherCities,
+        coordinatesKnown: typeof customerLocation.lat === "number",
+      },
+      locationFilter: useProximity
+        ? (customerLocation.city ?? "your location")
+        : (requestedLocation?.label ?? null),
+      locationFilterSource: useProximity
+        ? "measured-distance"
+        : requestedLocation
+          ? nearMe
+            ? "customer-saved-location"
+            : "named-in-message"
+          : null,
+      nearMeRequest: nearMe
+        ? useProximity
+          ? `Measured from the customer's delivery location${customerLocation.city ? ` in ${customerLocation.city}` : ""}. The listed vendors all deliver there, ordered nearest first, and each has a distance_km you can quote.`
+          : !customerLocation.city
+            ? "The customer asked for something near them, but they have no saved address or default city. Ask them where they are, or point them to Addresses to save one."
+            : nearMeMatches
+              ? `Resolved by city name only (no coordinates saved): ${customerLocation.city}. The listed vendors are in that city, but distances are unknown — do not state how far anything is.`
+              : `The customer is in ${customerLocation.city}, but no approved vendor is listed in that city. Say so plainly and offer the closest options in ${region} instead of claiming they are nearby.`
+        : null,
       locationData: vendorsRes.stateAvailable && chefsRes.stateAvailable && dishesRes.stateAvailable
         ? "state-and-city"
         : "city-only; the vendor state migration has not been applied",
@@ -425,6 +530,107 @@ function getGuardedCustomerReply(role: AppRole, message: string) {
 function isAdminOnlyCustomerQuestion(message: string) {
   return /(?:platform[- ]wide|total\s+naijaeats|admin[- ]only|admin\s+dashboard|vendor\s+verification|verification\s+documents?|all\s+(?:customer|vendor|order|payout)s?)/i.test(message)
     && /(?:revenue|verification|documents?|customers?|vendors?|orders?|payouts?|dashboard)/i.test(message);
+}
+
+type CustomerLocation = {
+  city: string | null;
+  area: string | null;
+  postcode: string | null;
+  country: string | null;
+  /** Where the location came from: a saved address, or the profile default city. */
+  source: "address" | "profile" | "live" | null;
+  savedAddressCount: number;
+  /** Other cities the customer has saved addresses in, for multi-city households. */
+  otherCities: string[];
+  /** Coordinates, when the address has been geocoded — enables real distances. */
+  lat: number | null;
+  lng: number | null;
+};
+
+const EMPTY_CUSTOMER_LOCATION: CustomerLocation = {
+  city: null,
+  area: null,
+  postcode: null,
+  country: null,
+  source: null,
+  savedAddressCount: 0,
+  otherCities: [],
+  lat: null,
+  lng: null,
+};
+
+/**
+ * The customer's own location: their default delivery address if they have one,
+ * otherwise the default city on their profile. Never hard-fails — Xora should
+ * still answer if the address lookup is unavailable.
+ */
+async function loadCustomerLocation(userId: string): Promise<CustomerLocation> {
+  try {
+    const [addressesRes, profileRes] = await Promise.all([
+      supabaseAdmin
+        .from("addresses")
+        .select("city,line2,postcode,country,label,is_default,created_at,latitude,longitude")
+        .eq("user_id", userId)
+        .order("is_default", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(10),
+      supabaseAdmin.from("profiles").select("default_city,country").eq("id", userId).maybeSingle(),
+    ]);
+
+    const addresses = addressesRes.error ? [] : (addressesRes.data ?? []);
+    const primary = addresses[0];
+    const profile = profileRes.error ? null : profileRes.data;
+
+    const otherCities = [
+      ...new Set(
+        addresses
+          .slice(1)
+          .map((address) => (address.city ?? "").trim())
+          .filter((city) => city && normalizeLocation(city) !== normalizeLocation(primary?.city ?? "")),
+      ),
+    ];
+
+    if (primary?.city) {
+      return {
+        city: primary.city.trim(),
+        area: (primary.line2 ?? "").trim() || null,
+        postcode: (primary.postcode ?? "").trim() || null,
+        country: primary.country ?? profile?.country ?? null,
+        source: "address",
+        savedAddressCount: addresses.length,
+        otherCities,
+        lat: typeof primary.latitude === "number" ? primary.latitude : null,
+        lng: typeof primary.longitude === "number" ? primary.longitude : null,
+      };
+    }
+
+    if (profile?.default_city) {
+      return {
+        ...EMPTY_CUSTOMER_LOCATION,
+        city: profile.default_city.trim(),
+        country: profile.country ?? null,
+        source: "profile",
+        savedAddressCount: addresses.length,
+      };
+    }
+
+    return { ...EMPTY_CUSTOMER_LOCATION, savedAddressCount: addresses.length };
+  } catch (error) {
+    console.warn("[xora] could not load customer location", error);
+    return EMPTY_CUSTOMER_LOCATION;
+  }
+}
+
+/** "chefs near me", "anything close by?", "what's around here" — proximity without a place name. */
+function isNearMeRequest(message: string) {
+  return /\b(?:near(?:by|est)?|close(?:st)?|around|closest|local)\b[^.?!]{0,20}\b(?:me|my|here|us|mine)\b/i.test(message)
+    || /\bnear ?by\b|\bnearest\b|\baround here\b|\bin my area\b|\bmy area\b|\bmy city\b|\bmy (?:neighbou?rhood|postcode|zip)\b|\bclose to (?:me|home)\b|\bnear my (?:place|home|address|location)\b|\bdeliver(?:s|y)? to (?:me|my (?:address|area|place))\b/i.test(message)
+    || /\blocal (?:chefs?|vendors?|restaurants?|groceries|grocery stores?|shops?)\b/i.test(message);
+}
+
+function customerLocationFilter(location: CustomerLocation) {
+  if (!location.city) return null;
+  return { query: normalizeLocation(location.city), label: location.city };
 }
 
 function findRequestedLocation(
@@ -559,17 +765,50 @@ async function loadMarketplaceChefs(region: "NG" | "UK") {
 async function loadMarketplaceDishes() {
   const result = await supabaseAdmin
     .from("menu_items")
-    .select("id,name,price,is_available,vendor:vendors!inner(name,type,state,city,country,status)")
+    .select("id,name,price,is_available,vendor:vendors!inner(id,name,type,state,city,country,status)")
     .eq("is_available", true)
     .limit(60);
   if (!isMissingVendorState(result.error)) return { ...result, stateAvailable: true };
 
   const fallback = await supabaseAdmin
     .from("menu_items")
-    .select("id,name,price,is_available,vendor:vendors!inner(name,type,city,country,status)")
+    .select("id,name,price,is_available,vendor:vendors!inner(id,name,type,city,country,status)")
     .eq("is_available", true)
     .limit(60);
   return { ...fallback, stateAvailable: false };
+}
+
+/**
+ * vendor id → distance in km for everything that can reach the customer.
+ *
+ * Uses the same `vendors_near()` function the customer UI calls, so Xora and
+ * the catalogue can never disagree about what is nearby. Returns null when we
+ * have no coordinates or the function isn't deployed — callers then fall back
+ * to city-name matching.
+ */
+async function loadProximity(
+  location: CustomerLocation,
+  region: "NG" | "UK",
+): Promise<Map<string, number> | null> {
+  if (typeof location.lat !== "number" || typeof location.lng !== "number") return null;
+  try {
+    const { data, error } = await supabaseAdmin.rpc("vendors_near", {
+      p_lat: location.lat,
+      p_lng: location.lng,
+      p_radius_km: 15,
+      p_country: region,
+      p_limit: 100,
+    });
+    if (error) {
+      console.warn("[xora] vendors_near unavailable, falling back to city matching:", error.message);
+      return null;
+    }
+    const rows = (data ?? []) as { id: string; distance_km: number }[];
+    return new Map(rows.map((row) => [row.id, Number(row.distance_km)]));
+  } catch (error) {
+    console.warn("[xora] proximity lookup failed", error);
+    return null;
+  }
 }
 
 function isMissingVendorState(error: { code?: string; message: string } | null) {
@@ -614,9 +853,11 @@ function compactMarketplaceVendor(v: Record<string, unknown>) {
       "min_order",
       "delivery_fee",
       "prep_time_minutes",
+      "distance_km",
     ]),
     description: truncate(String(v.description ?? ""), 220),
   };
+  if (result.distance_km === undefined || result.distance_km === null) delete result.distance_km;
   if (Number(v.rating ?? 0) <= 0) {
     delete result.rating;
     delete result.rating_count;
@@ -738,7 +979,10 @@ function sanitizeCustomerFacingReply(reply: string) {
     .replace(/\bapprovedChefs\b/g, "approved chef records")
     .replace(/\bdietaryVerification(?:\s+field)?\b/gi, "verified dietary information")
     .replace(/\bbudgetFilter(?:\s+field)?\b/gi, "budget preferences")
-    .replace(/\blocationData(?:\s+field)?\b/gi, "location information");
+    .replace(/\blocationData(?:\s+field)?\b/gi, "location information")
+    .replace(/\bcustomerLocation(?:\s+field)?\b/gi, "your saved location")
+    .replace(/\blocationFilter(?:Source)?(?:\s+field)?\b/gi, "location filter")
+    .replace(/\bnearMeRequest(?:\s+field)?\b/gi, "your location");
 }
 
 /**
@@ -800,6 +1044,11 @@ function personaInstructions(context: ContextBlock): string {
     "Focus on discovering dishes and vendors, planning meals, tracking orders, chef bookings, and using the wallet. Be friendly and food-loving, never corporate.",
     "When the user asks to find or list chefs, restaurants, groceries or dishes, use the approvedMarketplaceVendors, approvedChefs, and catalog data in the context.",
     "For state/location requests, match against state first, then city and address_line.",
+    "You already know where the customer is from the delivery location set in the app, their saved address, or their profile city. When they ask for something near them, nearby, local or in their area, answer for that location directly — never ask them where they are if it is already known, and say which location you used.",
+    "When a vendor has a distance, quote it naturally (\"about 2 km away\") and keep the nearest-first order you were given. When no distance is present, never estimate or imply one — say which area they're in instead.",
+    "If the customer asks for something near them and no saved location is known, say you do not have their location yet and ask them to name a city or save a delivery address in Addresses.",
+    "Mention the customer's own area, postcode or street details only if they raise them first. Referring to their city is fine.",
+    "If the customer has saved addresses in more than one city, use the default one and offer to switch to the others.",
     "When listing vendors, return only the final matching vendors. Never include excluded vendors, duplicate candidates, internal IDs, filtering notes, or hidden reasoning.",
     "Include name, type, city/state, rating only when it is greater than zero, and a short reason. Do not invent vendors that are not in the provided data.",
     "If locationData says city-only, use city and address_line as the location evidence and briefly say that state details are still being completed.",

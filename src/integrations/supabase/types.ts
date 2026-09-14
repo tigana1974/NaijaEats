@@ -1841,12 +1841,16 @@ export type Database = {
           cuisine: string[] | null
           currency: string
           delivery_fee: number | null
+          delivery_radius_km: number | null
           description: string | null
           event_services: string | null
+          geocoded_at: string | null
           hourly_rate: number | null
           id: string
           is_featured: boolean
+          latitude: number | null
           logo_url: string | null
+          longitude: number | null
           min_order: number | null
           name: string
           offers_free_delivery: boolean
@@ -1870,12 +1874,16 @@ export type Database = {
           cuisine?: string[] | null
           currency: string
           delivery_fee?: number | null
+          delivery_radius_km?: number | null
           description?: string | null
           event_services?: string | null
+          geocoded_at?: string | null
           hourly_rate?: number | null
           id?: string
           is_featured?: boolean
+          latitude?: number | null
           logo_url?: string | null
+          longitude?: number | null
           min_order?: number | null
           name: string
           offers_free_delivery?: boolean
@@ -1899,12 +1907,16 @@ export type Database = {
           cuisine?: string[] | null
           currency?: string
           delivery_fee?: number | null
+          delivery_radius_km?: number | null
           description?: string | null
           event_services?: string | null
+          geocoded_at?: string | null
           hourly_rate?: number | null
           id?: string
           is_featured?: boolean
+          latitude?: number | null
           logo_url?: string | null
+          longitude?: number | null
           min_order?: number | null
           name?: string
           offers_free_delivery?: boolean
@@ -2234,6 +2246,17 @@ export type Database = {
       set_admin_code_active: {
         Args: { p_active: boolean; p_id: string }
         Returns: undefined
+      }
+      vendors_near: {
+        Args: {
+          p_country?: string
+          p_lat: number
+          p_limit?: number
+          p_lng: number
+          p_radius_km?: number
+          p_type?: string
+        }
+        Returns: { distance_km: number; id: string }[]
       }
       wallet_charge: {
         Args: { p_amount: number; p_note?: string; p_title: string }

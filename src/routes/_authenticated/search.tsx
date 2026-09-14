@@ -1,11 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState, useEffect, useRef } from "react";
-import { Search as SearchIcon, ArrowLeft, Utensils, Store } from "lucide-react";
+import { useState, useEffect, useRef, useMemo } from "react";
+import { Search as SearchIcon, ArrowLeft, Utensils, Store, X, MapPin } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyProfile } from "@/hooks/useMyProfile";
 import { CustomerShell } from "@/components/naija/CustomerShell";
+import { DeliveryLocationControl } from "@/components/naija/DeliveryLocationControl";
 import { useCountry, hasStoredCountry } from "@/hooks/useCountry";
+import { useNearbyIndex, formatDistance, DEFAULT_RADIUS_KM } from "@/hooks/useNearbyVendors";
 import { FoodCard, VendorCard } from "@/components/naija/customer-ui";
 
 export const Route = createFileRoute("/_authenticated/search")({
@@ -91,6 +93,75 @@ function hasApprovedVendor(item: SearchItem): item is SearchItemWithVendor {
   return item.vendor?.status === "approved";
 }
 
+/**
+ * The *where* axis of search.
+ *
+ * Location is a first-class filter here, not something the customer has to
+ * encode as a keyword. It shows the current delivery location (tappable, same
+ * control as the header) and lets them widen to the whole market in one tap.
+ */
+function SearchScopeBar({
+  scope,
+  onScopeChange,
+  areaLabel,
+  hasLocation,
+}: {
+  scope: "nearby" | "everywhere";
+  onScopeChange: (scope: "nearby" | "everywhere") => void;
+  areaLabel: string | null;
+  hasLocation: boolean;
+}) {
+  if (!hasLocation) {
+    // Nothing to scope by yet — offer to set it rather than silently
+    // searching the entire country.
+    return (
+      <div className="flex items-center gap-2 rounded-2xl bg-zinc-50 px-3 py-2 ring-1 ring-zinc-200">
+        <MapPin className="h-4 w-4 shrink-0 text-[var(--brand-clay)]" />
+        <span className="text-xs font-medium text-zinc-600">
+          Searching everywhere in this market.
+        </span>
+        <div className="ml-auto">
+          <DeliveryLocationControl compact />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <div className="inline-flex shrink-0 rounded-full bg-zinc-100 p-1">
+        <button
+          type="button"
+          onClick={() => onScopeChange("nearby")}
+          aria-pressed={scope === "nearby"}
+          className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
+            scope === "nearby"
+              ? "bg-[var(--brand-clay)] text-white shadow-sm"
+              : "text-zinc-600 hover:text-zinc-900"
+          }`}
+        >
+          {areaLabel ? `Near ${areaLabel}` : "Near me"}
+        </button>
+        <button
+          type="button"
+          onClick={() => onScopeChange("everywhere")}
+          aria-pressed={scope === "everywhere"}
+          className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
+            scope === "everywhere"
+              ? "bg-[var(--brand-clay)] text-white shadow-sm"
+              : "text-zinc-600 hover:text-zinc-900"
+          }`}
+        >
+          Everywhere
+        </button>
+      </div>
+      <div className="min-w-0">
+        <DeliveryLocationControl compact />
+      </div>
+    </div>
+  );
+}
+
 function SearchPage() {
   const navigate = useNavigate();
   const { q } = Route.useSearch();
@@ -98,8 +169,16 @@ function SearchPage() {
   const [filter, setFilter] = useState<"All" | "restaurant" | "grocery" | "chef" | "shopping" | "pickup">("All");
   const inputRef = useRef<HTMLInputElement>(null);
   const { data: profile } = useMyProfile();
-  
+
+  // The second axis of search: *where*. Defaults to the customer's delivery
+  // location; "Everywhere" is always one tap away.
+  const [scope, setScope] = useState<"nearby" | "everywhere">("nearby");
   const [country, setCountry] = useCountry();
+  const { index: nearbyIndex, location } = useNearbyIndex({
+    country,
+    enabled: scope === "nearby",
+  });
+  const scopedToLocation = scope === "nearby" && Boolean(nearbyIndex);
 
   useEffect(() => {
     if (profile?.country && !hasStoredCountry()) {
@@ -187,8 +266,32 @@ function SearchPage() {
     enabled: search.trim().length > 1,
   });
 
-  const hasResults = (vendors?.length ?? 0) > 0 || (items?.length ?? 0) > 0;
+  // Apply the *where* axis to whatever the *what* axis matched.
+  const scopedVendors = useMemo(() => {
+    const list = vendors ?? [];
+    if (!scopedToLocation || !nearbyIndex) {
+      return list.map((v) => ({ ...v, distance_km: null as number | null }));
+    }
+    return list
+      .filter((v) => nearbyIndex.has(v.id))
+      .map((v) => ({ ...v, distance_km: nearbyIndex.get(v.id) ?? null }))
+      .sort((a, b) => (a.distance_km ?? Infinity) - (b.distance_km ?? Infinity));
+  }, [vendors, nearbyIndex, scopedToLocation]);
+
+  const scopedItems = useMemo(() => {
+    const list = items ?? [];
+    if (!scopedToLocation || !nearbyIndex) return list;
+    return list.filter((it) => nearbyIndex.has(it.vendor.id));
+  }, [items, nearbyIndex, scopedToLocation]);
+
+  // How much the location filter is hiding — worth saying out loud rather than
+  // letting the customer wonder where the results went.
+  const hiddenByLocation =
+    (vendors?.length ?? 0) - scopedVendors.length + ((items?.length ?? 0) - scopedItems.length);
+
+  const hasResults = scopedVendors.length > 0 || scopedItems.length > 0;
   const isSearching = search.trim().length > 1;
+  const areaLabel = location?.city || location?.label || null;
 
   return (
     <CustomerShell
@@ -207,11 +310,34 @@ function SearchPage() {
                 ref={inputRef}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                type="search"
+                enterKeyHint="search"
                 placeholder="Restaurants, groceries, dishes..."
-                className="w-full rounded-full bg-zinc-50 border-transparent ring-1 ring-zinc-200 pl-10 pr-4 py-2.5 text-sm font-medium placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-clay)] transition"
+                className="w-full rounded-full bg-zinc-50 border-transparent ring-1 ring-zinc-200 pl-10 pr-10 py-2.5 text-sm font-medium placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-clay)] transition"
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    inputRef.current?.focus();
+                  }}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-zinc-400 transition hover:bg-zinc-200 hover:text-zinc-700"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
             </div>
           </div>
+
+          {/* The *where* axis, sitting beside the *what* axis. */}
+          <SearchScopeBar
+            scope={scope}
+            onScopeChange={setScope}
+            areaLabel={areaLabel}
+            hasLocation={Boolean(location)}
+          />
           {/* Chips */}
           <div className="flex gap-2 overflow-x-auto pb-1 hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
             {[
@@ -247,11 +373,29 @@ function SearchPage() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              type="search"
+              enterKeyHint="search"
               placeholder="Restaurants, groceries, dishes..."
               autoFocus
-              className="w-full rounded-full bg-zinc-50 border-transparent ring-1 ring-zinc-200 pl-10 pr-4 py-3 text-sm font-medium placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-clay)] transition"
+              className="w-full rounded-full bg-zinc-50 border-transparent ring-1 ring-zinc-200 pl-10 pr-10 py-3 text-sm font-medium placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-clay)] transition"
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-zinc-400 transition hover:bg-zinc-200 hover:text-zinc-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
+          <SearchScopeBar
+            scope={scope}
+            onScopeChange={setScope}
+            areaLabel={areaLabel}
+            hasLocation={Boolean(location)}
+          />
           <div className="flex gap-2 flex-wrap">
             {[
               { id: "All", label: "All" },
@@ -292,11 +436,16 @@ function SearchPage() {
         ) : (
           <>
             {/* Vendors Results */}
-            {(vendorsLoading || (vendors && vendors.length > 0)) && (
+            {(vendorsLoading || scopedVendors.length > 0) && (
               <section>
                 <div className="flex items-center gap-2 mb-4">
                   <Store className="h-5 w-5 text-zinc-400" />
                   <h2 className="font-display text-lg font-bold text-zinc-900">Stores</h2>
+                  {scopedToLocation && areaLabel && (
+                    <span className="text-xs font-semibold text-zinc-400">
+                      delivering to {areaLabel}
+                    </span>
+                  )}
                 </div>
                 {vendorsLoading ? (
                   <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
@@ -306,13 +455,14 @@ function SearchPage() {
                   </div>
                 ) : (
                   <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
-                    {(vendors ?? []).map((v) => (
+                    {scopedVendors.map((v) => (
                       <VendorCard
                         key={v.id}
                         slug={v.slug}
                         name={v.name}
                         coverUrl={v.cover_image_url}
                         city={v.city}
+                        distanceLabel={formatDistance(v.distance_km)}
                         rating={v.rating}
                         prepMinutes={v.prep_time_minutes}
                         deliveryLabel={`Delivery ${v.currency === "GBP" ? "£" : "₦"}${Number(v.delivery_fee || 0).toLocaleString()}`}
@@ -325,7 +475,7 @@ function SearchPage() {
             )}
 
             {/* Dishes Results */}
-            {(itemsLoading || (items && items.length > 0)) && (
+            {(itemsLoading || scopedItems.length > 0) && (
               <section>
                 <div className="flex items-center gap-2 mb-4">
                   <Utensils className="h-5 w-5 text-zinc-400" />
@@ -339,7 +489,7 @@ function SearchPage() {
                   </div>
                 ) : (
                   <div className="grid gap-4 grid-cols-2 sm:grid-cols-3">
-                    {(items ?? []).map((it) => (
+                    {scopedItems.map((it) => (
                       <FoodCard
                         key={it.id}
                         vendorSlug={it.vendor.slug}
@@ -356,7 +506,29 @@ function SearchPage() {
               </section>
             )}
 
-            {!vendorsLoading && !itemsLoading && !hasResults && (
+            {/* Results exist, they just can't reach the customer. Say so and
+                offer the way out, instead of a flat "no results". */}
+            {!vendorsLoading && !itemsLoading && !hasResults && hiddenByLocation > 0 && (
+              <div className="mt-12 rounded-3xl border border-dashed border-zinc-200 bg-zinc-50/50 p-8 text-center">
+                <MapPin className="h-8 w-8 text-zinc-300 mx-auto mb-3" />
+                <p className="font-semibold text-zinc-700">
+                  Nothing matching "{search}" delivers to {areaLabel ?? "your area"}
+                </p>
+                <p className="mx-auto mt-1 max-w-sm text-sm text-zinc-500">
+                  {hiddenByLocation} {hiddenByLocation === 1 ? "match is" : "matches are"} further
+                  than {DEFAULT_RADIUS_KM} km away, or outside their own delivery range.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setScope("everywhere")}
+                  className="mt-4 rounded-full bg-[var(--brand-clay)] px-5 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
+                >
+                  Search everywhere anyway
+                </button>
+              </div>
+            )}
+
+            {!vendorsLoading && !itemsLoading && !hasResults && hiddenByLocation === 0 && (
               <div className="mt-12 rounded-3xl border border-dashed border-zinc-200 bg-zinc-50/50 p-8 text-center">
                 <SearchIcon className="h-8 w-8 text-zinc-300 mx-auto mb-3" />
                 <p className="font-semibold text-zinc-700">No results found</p>
@@ -364,6 +536,21 @@ function SearchPage() {
                   We couldn't find anything matching "{search}". Try searching for something else.
                 </p>
               </div>
+            )}
+
+            {/* Results shown, but some were held back by the location filter. */}
+            {!vendorsLoading && !itemsLoading && hasResults && scopedToLocation && hiddenByLocation > 0 && (
+              <p className="pt-2 text-center text-xs text-zinc-500">
+                {hiddenByLocation} more {hiddenByLocation === 1 ? "match" : "matches"} outside your
+                delivery range.{" "}
+                <button
+                  type="button"
+                  onClick={() => setScope("everywhere")}
+                  className="font-bold text-[var(--brand-clay)] underline"
+                >
+                  Show everything
+                </button>
+              </p>
             )}
           </>
         )}

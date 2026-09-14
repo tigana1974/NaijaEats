@@ -11,6 +11,7 @@
 
 import { detectRegion, type BillingRegion } from "@/lib/premium";
 import { supabase } from "@/integrations/supabase/client";
+import { readStoredLocation } from "@/hooks/useDeliveryLocation";
 
 export type XoraRole = "user" | "xora";
 
@@ -361,6 +362,14 @@ async function tryServerReply(userText: string, region: BillingRegion, history: 
       body: JSON.stringify({
         message: userText,
         region,
+        // Whatever the customer currently has set as their delivery location,
+        // so Xora answers "near me" from the same place the catalogue does.
+        location: (() => {
+          const current = readStoredLocation();
+          return current
+            ? { lat: current.lat, lng: current.lng, label: current.label, city: current.city }
+            : undefined;
+        })(),
         history: history
           .filter((message) => message.content.trim())
           .slice(-8)
