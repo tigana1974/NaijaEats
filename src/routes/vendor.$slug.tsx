@@ -44,7 +44,7 @@ export const Route = createFileRoute("/vendor/$slug")({
     <div className="min-h-dvh grid place-items-center p-6 text-center bg-white">
       <div>
         <h1 className="font-display text-2xl">Vendor unavailable</h1>
-        <p className="text-zinc-500 mt-2">{error.message}</p>
+        <p className="text-zinc-500 mt-2">{error instanceof Error ? error.message : "Please try again."}</p>
         <Link to="/discover" className="text-[var(--brand-clay)] hover:underline mt-4 inline-block">
           Back to discover
         </Link>
