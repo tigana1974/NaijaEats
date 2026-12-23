@@ -206,7 +206,7 @@ function vendorConfig(type: string) {
       { to: "/vendor/orders", Icon: PiClipboardTextDuotone, title: "Orders", desc: "Accept and manage orders." },
       { to: "/vendor/menu", Icon: PiForkKnifeDuotone, title: "Menu", desc: "Manage your dishes and prices." },
       { to: "/vendor/profile", Icon: PiCalendarCheckDuotone, title: "Availability", desc: "Set dates you can cook." },
-      { to: "/vendor/earnings", Icon: PiChartLineUpDuotone, title: "Earnings", desc: "Revenue and payout requests." },
+      { to: "/vendor/earnings", Icon: PiChartLineUpDuotone, title: "Business wallet", desc: "Your earnings and withdrawals." },
     ],
   };
   if (isGrocery) return {
@@ -215,7 +215,7 @@ function vendorConfig(type: string) {
     quickLinks: [
       { to: "/vendor/orders", Icon: PiClipboardTextDuotone, title: "Orders", desc: "Accept and manage orders." },
       { to: "/vendor/menu", Icon: PiBasketDuotone, title: "Groceries", desc: "Manage inventory and prices." },
-      { to: "/vendor/earnings", Icon: PiChartLineUpDuotone, title: "Earnings", desc: "Revenue and payout requests." },
+      { to: "/vendor/earnings", Icon: PiChartLineUpDuotone, title: "Business wallet", desc: "Your earnings and withdrawals." },
       { to: "/vendor/profile", Icon: PiStorefrontDuotone, title: "Store profile", desc: "Cover, delivery fee, details." },
     ],
   };
@@ -225,7 +225,7 @@ function vendorConfig(type: string) {
     quickLinks: [
       { to: "/vendor/orders", Icon: PiClipboardTextDuotone, title: "Orders queue", desc: "Accept, prepare, and mark ready." },
       { to: "/vendor/menu", Icon: PiForkKnifeDuotone, title: "Menu", desc: "Add items, categories, prices." },
-      { to: "/vendor/earnings", Icon: PiChartLineUpDuotone, title: "Earnings", desc: "Revenue and payout requests." },
+      { to: "/vendor/earnings", Icon: PiChartLineUpDuotone, title: "Business wallet", desc: "Your earnings and withdrawals." },
       { to: "/vendor/profile", Icon: PiStorefrontDuotone, title: "Restaurant profile", desc: "Cover, delivery fee, prep time." },
     ],
   };

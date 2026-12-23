@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { WalletPinDialog } from "@/components/naija/WalletPinDialog";
 
-type PinRequest = { amountLabel: string; onVerified: () => void };
+type PinRequest = { title?: string; amountLabel: string; onVerified: (pin: string) => void };
 
 /**
  * Puts the wallet PIN in front of a payment. Call `askPin` where the charge
@@ -17,13 +17,13 @@ export function useWalletPin() {
     createPortal(
       <WalletPinDialog
         open
-        title="Authorise payment"
+        title={request.title ?? "Authorise payment"}
         amountLabel={request.amountLabel}
         onClose={() => setRequest(null)}
-        onVerified={() => {
+        onVerified={(pin) => {
           // Close first: the caller's own button shows progress from here.
           setRequest(null);
-          request.onVerified();
+          request.onVerified(pin);
         }}
       />,
       document.body,

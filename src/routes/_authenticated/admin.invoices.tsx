@@ -3,6 +3,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { getOrderCommissions } from "@/lib/vendorWallet";
 import { AdminShell } from "@/components/admin/AdminShell";
 import {
   UberPageTitle,
@@ -78,23 +79,26 @@ function AdminInvoices() {
 
       const { data: orders, error } = await supabase
         .from("orders")
-        .select("vendor_id,total,currency,created_at")
+        .select("id,vendor_id,total,currency,created_at")
         .eq("status", "delivered")
         .gte("created_at", periodStart.toISOString())
         .lte("created_at", new Date(periodEnd.getTime() + 86_399_000).toISOString());
       if (error) throw error;
 
-      const byVendor = new Map<string, { sales: number; currency: string }>();
+      const charged = await getOrderCommissions((orders ?? []).map((o) => o.id));
+      const byVendor = new Map<string, { sales: number; commission: number; currency: string }>();
       for (const o of orders ?? []) {
         if (!o.vendor_id) continue;
-        const cur = byVendor.get(o.vendor_id) ?? { sales: 0, currency: o.currency || "NGN" };
+        const cur = byVendor.get(o.vendor_id) ?? { sales: 0, commission: 0, currency: o.currency || "NGN" };
         cur.sales += Number(o.total ?? 0);
+        // The amount already taken from the vendor, or the default rate if there is none.
+        cur.commission += charged.get(o.id) ?? Number(o.total ?? 0) * (commissionPct / 100);
         byVendor.set(o.vendor_id, cur);
       }
       if (byVendor.size === 0) throw new Error("No delivered orders found for last month — nothing to invoice.");
 
       const rows = [...byVendor.entries()].map(([vendorId, v]) => {
-        const commission = v.sales * (commissionPct / 100);
+        const commission = v.commission;
         const tax = commission * (taxPct / 100);
         return {
           vendor_id: vendorId,

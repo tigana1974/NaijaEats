@@ -17,7 +17,8 @@ export function WalletPinDialog({
   open: boolean;
   title?: string;
   amountLabel?: string;
-  onVerified: () => void | Promise<void>;
+  /** Gets the PIN too, for charges the database checks it against again. */
+  onVerified: (pin: string) => void | Promise<void>;
   onClose: () => void;
 }) {
   const [mode, setMode] = useState<"loading" | "enter" | "create">("loading");
@@ -53,7 +54,7 @@ export function WalletPinDialog({
         const ok = await verifyWalletPin(pin);
         if (!ok) throw new Error("Incorrect PIN. Please try again.");
       }
-      await onVerified();
+      await onVerified(pin);
       onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");
@@ -132,7 +133,7 @@ export function WalletPinDialog({
           onClick={() => void submit()}
           className="mt-5 w-full rounded-full bg-[var(--brand-clay)] px-5 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-40"
         >
-          {busy ? "Please wait…" : mode === "create" ? "Set PIN & continue" : "Authorise payment"}
+          {busy ? "Please wait…" : mode === "create" ? "Set PIN & continue" : title === "Authorise payment" || title === "Confirm payment" ? "Authorise payment" : "Confirm"}
         </button>
         <p className="mt-3 text-center text-[11px] text-zinc-400">
           Your PIN is encrypted and never shared — not even with Xora.

@@ -6,6 +6,8 @@ import { AppShell } from "@/components/naija/AppShell";
 import { useMyRole } from "@/hooks/useMyRole";
 import { toast } from "sonner";
 import { useWalletPin } from "@/hooks/useWalletPin";
+import { useVendorStore } from "@/hooks/useVendorStore";
+import { getVendorWallet, vendorMoney } from "@/lib/vendorWallet";
 import {
   Check,
   X,
@@ -39,6 +41,7 @@ export const Route = createFileRoute("/_authenticated/vendor/subscription")({
 
 type Region = "NG" | "UK";
 type Billing = "monthly" | "yearly";
+type PaySource = "earnings" | "personal";
 type PlanKey = "basic" | "premium" | "pro" | "enterprise";
 
 type Plan = {
@@ -261,7 +264,7 @@ const FAQ = [
   },
   {
     q: "Is there a free trial for Premium or Pro?",
-    a: "No. The full price is taken from your wallet when you subscribe. You can stay on Basic for free for as long as you like.",
+    a: "No. The full price is taken from your shop earnings or personal wallet when you subscribe. You can stay on Basic for free for as long as you like.",
   },
 ];
 
@@ -284,6 +287,8 @@ function SubscriptionPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [confirmPlan, setConfirmPlan] = useState<PlanKey | null>(null);
   const { askPin, pinDialog } = useWalletPin();
+  const { activeShopId } = useVendorStore();
+  const [paySource, setPaySource] = useState<PaySource | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") localStorage.setItem("naija-billing-region", region);
@@ -300,26 +305,54 @@ function SubscriptionPage() {
     },
   });
 
+  // Shop earnings in the currency of the chosen region, if there are any.
+  const { data: shopFunds } = useQuery({
+    queryKey: ["vendor-wallet", "plan-funds", activeShopId, region],
+    enabled: !!profile?.uid && !!confirmPlan,
+    retry: false,
+    queryFn: async () => {
+      const { data: shops } = await supabase
+        .from("vendors")
+        .select("id, name")
+        .eq("owner_id", profile!.uid)
+        .order("created_at", { ascending: true });
+      const shop = shops?.find((s) => s.id === activeShopId) ?? shops?.[0];
+      if (!shop) return null;
+      const currency = region === "UK" ? "GBP" : "NGN";
+      const { balances } = await getVendorWallet(shop.id);
+      const available = balances.find((b) => b.currency === currency)?.available ?? 0;
+      return { shopId: shop.id, name: shop.name, currency, available };
+    },
+  });
+  const confirmPrice = confirmPlan
+    ? PLANS.find((p) => p.key === confirmPlan)!.price[region][billing]
+    : 0;
+  const earningsCover = !!shopFunds && shopFunds.available >= confirmPrice;
+  const source: PaySource = earningsCover ? (paySource ?? "earnings") : "personal";
+
   const currentPlan = profile?.plan ?? "basic";
   const regionMeta = REGIONS.find((r) => r.id === region)!;
 
   const upgrade = useMutation({
-    mutationFn: async (plan: PlanKey) => {
+    mutationFn: async ({ plan, from }: { plan: PlanKey; from: PaySource }) => {
       if (!profile?.uid) throw new Error("Not signed in");
-      // Charged from the vendor's wallet; prices are enforced server-side.
-      const { error } = await (supabase as any).rpc("purchase_vendor_plan", {
-        p_plan: plan,
-        p_cadence: billing,
-        p_region: region,
-      });
+      // Prices are enforced server-side, whichever balance pays.
+      const args = { p_plan: plan, p_cadence: billing, p_region: region };
+      const { error } =
+        from === "earnings"
+          ? await (supabase as any).rpc("vendor_plan_pay_from_earnings", {
+              ...args,
+              p_vendor_id: shopFunds!.shopId,
+            })
+          : await (supabase as any).rpc("purchase_vendor_plan", args);
       if (error) throw error;
-      return plan;
+      return { plan, from };
     },
-    onSuccess: (plan) => {
+    onSuccess: ({ plan, from }) => {
       toast.success(
         plan === "basic"
           ? "Switched to Basic plan"
-          : `Welcome to ${plan[0].toUpperCase() + plan.slice(1)}! Paid from your wallet.`,
+          : `Welcome to ${plan[0].toUpperCase() + plan.slice(1)}! Paid from your ${from === "earnings" ? "shop earnings" : "personal wallet"}.`,
       );
       qc.invalidateQueries();
       setConfirmPlan(null);
@@ -328,7 +361,7 @@ function SubscriptionPage() {
     onError: (e: any) => {
       const msg = e?.message ?? "Something went wrong";
       if (/insufficient/i.test(msg)) {
-        toast.error("Not enough wallet balance — top up your wallet first, then upgrade.");
+        toast.error("Not enough in your personal wallet. Top it up first, then upgrade.");
         navigate({ to: "/wallet/top-up" });
       } else {
         toast.error(msg);
@@ -571,13 +604,16 @@ function SubscriptionPage() {
           onConfirm={() => {
             // Any paid plan debits the wallet, even when it is a step down.
             const price = PLANS.find((p) => p.key === confirmPlan)!.price[region][billing];
-            if (price === 0) return upgrade.mutate(confirmPlan);
+            if (price === 0) return upgrade.mutate({ plan: confirmPlan, from: "personal" });
             askPin({
               amountLabel: `${regionMeta.code}${price.toLocaleString()}`,
-              onVerified: () => upgrade.mutate(confirmPlan),
+              onVerified: () => upgrade.mutate({ plan: confirmPlan, from: source }),
             });
           }}
           loading={upgrade.isPending}
+          source={source}
+          onSource={setPaySource}
+          shopFunds={shopFunds ?? null}
         />
       )}
     </AppShell>
@@ -810,6 +846,9 @@ function ConfirmSheet({
   onClose,
   onConfirm,
   loading,
+  source,
+  onSource,
+  shopFunds,
 }: {
   plan: Plan;
   region: Region;
@@ -820,6 +859,9 @@ function ConfirmSheet({
   onClose: () => void;
   onConfirm: () => void;
   loading: boolean;
+  source: PaySource;
+  onSource: (source: PaySource) => void;
+  shopFunds: { name: string; currency: string; available: number } | null;
 }) {
   const price = plan.price[region][billing];
   const isFree = price === 0;
@@ -869,11 +911,48 @@ function ConfirmSheet({
           </div>
         </div>
 
+        {!isFree && !isSame && shopFunds && (
+          <fieldset className="mt-4">
+            <legend className="text-sm font-semibold">Pay from</legend>
+            <div className="mt-2 space-y-2">
+              {(["earnings", "personal"] as const).map((option) => {
+                const short = option === "earnings" && shopFunds.available < price;
+                return (
+                  <label
+                    key={option}
+                    className={`flex items-center gap-3 rounded-2xl p-3 text-sm ${source === option ? "bg-emerald-50" : "bg-muted/50"} ${short ? "opacity-60" : "cursor-pointer"}`}
+                  >
+                    <input
+                      type="radio"
+                      name="pay-source"
+                      checked={source === option}
+                      disabled={short}
+                      onChange={() => onSource(option)}
+                      className="h-4 w-4 accent-[#0f2f27]"
+                    />
+                    <span>
+                      <span className="block font-semibold">
+                        {option === "earnings" ? `${shopFunds.name} earnings` : "Personal wallet"}
+                      </span>
+                      {option === "earnings" && (
+                        <span className="block text-xs text-muted-foreground">
+                          {vendorMoney(shopFunds.available, shopFunds.currency)} available
+                          {short ? ", not enough for this plan" : ""}
+                        </span>
+                      )}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
+
         {!isFree && !isSame && (
           <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-emerald-50 p-3 text-xs text-emerald-800">
             <PiSealCheckDuotone className="h-4 w-4 shrink-0 mt-0.5" />
             <span>
-              The full price is <strong>taken from your wallet today</strong>. Your plan doesn't renew automatically.
+              The full price is <strong>taken from your {source === "earnings" ? "shop earnings" : "personal wallet"} today</strong>. Your plan doesn't renew automatically.
             </span>
           </div>
         )}

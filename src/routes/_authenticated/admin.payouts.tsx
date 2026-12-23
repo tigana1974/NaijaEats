@@ -49,6 +49,8 @@ type PayoutRow = {
   processed_at: string | null;
   payeeName: string;
   payeeType: string;
+  vendor_id?: string | null;
+  shopName?: string;
 };
 
 function AdminPayouts() {
@@ -66,7 +68,7 @@ function AdminPayouts() {
     queryFn: async () => {
       let q = supabase
         .from("payouts")
-        .select("id,user_id,amount,currency,status,payout_method,admin_note,requested_at,processed_at")
+        .select("*")
         .order("requested_at", { ascending: false })
         .limit(200);
       if (regionCurrency) q = q.eq("currency", regionCurrency);
@@ -90,8 +92,15 @@ function AdminPayouts() {
           if (!cur || cur === "customer") roles.set(r.user_id, r.role);
         }
       }
+      // Business wallet withdrawals name the shop the money came from.
+      const shopIds = [...new Set(rows.map((p) => p.vendor_id).filter(Boolean))];
+      const { data: shops } = shopIds.length
+        ? await supabase.from("vendors").select("id, name").in("id", shopIds)
+        : { data: [] };
+      const shopNames = new Map((shops ?? []).map((s) => [s.id, s.name]));
       return rows.map((p) => ({
         ...p,
+        shopName: shopNames.get(p.vendor_id),
         payeeName: names.get(p.user_id) ?? "Unknown",
         payeeType: roles.get(p.user_id) ?? "—",
       })) as PayoutRow[];
@@ -112,7 +121,9 @@ function AdminPayouts() {
       if (error) throw error;
     },
     onSuccess: (_d, vars) => {
-      toast.success(`Payout marked ${vars.status}`);
+      toast.success(
+        vars.status === "rejected" ? "Payout rejected. Vendor money goes back to their balance." : `Payout marked ${vars.status}`,
+      );
       setOpenMenuId(null);
       qc.invalidateQueries({ queryKey: ["admin-payouts-full"] });
     },
@@ -164,7 +175,7 @@ function AdminPayouts() {
       if (payeeTypeFilter && p.payeeType !== payeeTypeFilter) return false;
       if (search) {
         const s = search.toLowerCase();
-        if (![p.id, p.payeeName, p.payout_method ?? ""].some((v) => v.toLowerCase().includes(s))) return false;
+        if (![p.id, p.payeeName, p.payout_method ?? ""].concat(p.shopName ?? "").some((v) => v.toLowerCase().includes(s))) return false;
       }
       return true;
     });
@@ -187,6 +198,7 @@ function AdminPayouts() {
     exportCsv(`payouts_${new Date().toISOString().slice(0, 10)}.csv`, filtered, {
       "Payout ID": "id",
       Payee: "payeeName",
+      Shop: (r) => r.shopName ?? "",
       "Payee type": "payeeType",
       Amount: "amount",
       Currency: "currency",
@@ -202,7 +214,7 @@ function AdminPayouts() {
         <UberPageTitle
           eyebrow="Payments"
           title={`Payouts — ${countryLabel}`}
-          description="Vendor and rider cash-out requests. Settling here records the transfer as paid — move the money via your banking provider."
+          description="Vendor and rider cash-out requests. Vendor withdrawals are checked against their balance. Rider requests are not, so compare those with their deliveries. Marking one paid only records it: send the money through your bank."
           actions={
             <button type="button" className={uberBtn.primary} onClick={() => setIsBatchOpen(true)}>
               <Play className="h-3.5 w-3.5" /> Run payout batch
@@ -275,10 +287,12 @@ function AdminPayouts() {
                     <UberTd className="font-mono text-xs text-neutral-700">#{String(p.id).slice(0, 8)}</UberTd>
                     <UberTd>
                       <div className="font-medium text-[oklch(0.18_0.006_260)]">{p.payeeName}</div>
-                      <div className="text-[11px] capitalize text-neutral-500">{p.payeeType}</div>
+                      <div className="text-[11px] capitalize text-neutral-500">
+                        {p.shopName ?? p.payeeType}
+                      </div>
                     </UberTd>
                     <UberTd className="font-medium">{formatMoney(Number(p.amount ?? 0), p.currency || stats.currency)}</UberTd>
-                    <UberTd className="max-w-[180px] truncate text-neutral-600">{p.payout_method || "—"}</UberTd>
+                    <UberTd className="min-w-[200px] max-w-[280px] whitespace-normal text-neutral-600">{p.payout_method || "—"}</UberTd>
                     <UberTd><UberStatus status={p.status} /></UberTd>
                     <UberTd className="text-neutral-500">
                       {p.requested_at ? new Date(p.requested_at).toLocaleDateString([], { day: "numeric", month: "short" }) : "—"}

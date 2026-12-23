@@ -137,8 +137,8 @@ export function AppShell({ children, hideHeader, hideBottomNav }: { children: Re
         { to: "/vendor/dashboard", label: "Dashboard", Icon: PiSquaresFourDuotone },
         { to: "/vendor/orders", label: "Orders", Icon: PiClipboardTextDuotone },
         { to: "/vendor/menu", label: isGrocery ? "Groceries" : "Menu", Icon: isGrocery ? PiBasketDuotone : PiForkKnifeDuotone },
-        { to: "/vendor/earnings", label: "Earnings", Icon: PiChartLineUpDuotone },
-        { to: "/wallet", label: "Wallet", Icon: PiWalletDuotone },
+        // Business earnings. Their personal wallet is under Workspace.
+        { to: "/vendor/earnings", label: "Wallet", Icon: PiWalletDuotone },
       ];
     })(),
     rider: [
@@ -165,6 +165,7 @@ export function AppShell({ children, hideHeader, hideBottomNav }: { children: Re
       { to: "/xora", label: "Speak to Xora", Icon: PiSparkleDuotone, image: "/xora.jpg" },
       { to: "/vendor/profile", label: vendorType === "grocery" ? "Store profile" : vendorType === "chef" ? "Kitchen profile" : "Restaurant profile", Icon: vendorType === "chef" ? PiChefHatDuotone : PiStorefrontDuotone },
       { to: "/vendor/subscription", label: "Subscription & billing", Icon: PiCrownDuotone },
+      { to: "/wallet", label: "Personal wallet", Icon: PiUserCircleDuotone },
     ],
     rider: [
       { to: "/account", label: "My profile", Icon: PiUserCircleDuotone },

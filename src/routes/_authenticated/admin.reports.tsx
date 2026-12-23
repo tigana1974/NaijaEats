@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { getOrderCommissions } from "@/lib/vendorWallet";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { useAdminRegion } from "@/hooks/useAdminScope";
 import {
@@ -186,7 +187,7 @@ function AdminReports() {
         case "Sales by city": {
           let q = supabase
             .from("orders")
-            .select("total,currency,status,created_at,vendors(name,city)")
+            .select("id,total,currency,status,created_at,vendors(name,city)")
             .gte("created_at", sinceIso)
             .neq("status", "cancelled");
           if (regionCurrency) q = q.eq("currency", regionCurrency);
@@ -223,13 +224,25 @@ function AdminReports() {
             if (template === "Commission summary") {
               const { data: settings } = await supabase.from("platform_settings").select("default_commission_pct").maybeSingle();
               const pct = Number(settings?.default_commission_pct ?? 15);
+              // Charged amounts come from the vendor wallets. Orders not settled
+              // there yet are estimated at the default rate.
+              const charged = await getOrderCommissions((orders as any[]).map((o) => o.id));
+              const byStoreFee = new Map<string, { charged: number; estimated: number }>();
+              for (const o of orders as any[]) {
+                const store = o.vendors?.name || "Unknown";
+                const cur = byStoreFee.get(store) ?? { charged: 0, estimated: 0 };
+                const fee = charged.get(o.id);
+                if (fee === undefined) cur.estimated += (Number(o.total ?? 0) * pct) / 100;
+                else cur.charged += fee;
+                byStoreFee.set(store, cur);
+              }
               exportCsv(
                 file("commission_summary"),
                 rows.map((r) => ({
                   store: r.store,
                   sales: r.sales.toFixed(2),
-                  commission_pct: pct,
-                  commission: ((r.sales * pct) / 100).toFixed(2),
+                  commission_charged: (byStoreFee.get(r.store)?.charged ?? 0).toFixed(2),
+                  commission_estimated_for_other_orders: (byStoreFee.get(r.store)?.estimated ?? 0).toFixed(2),
                 })),
               );
             } else {

@@ -26,6 +26,7 @@ import { CountUp } from "@/components/motion/CountUp";
 
 import { RoleShell } from "@/components/naija/RoleShell";
 import { useMyProfile } from "@/hooks/useMyProfile";
+import { useMyRole } from "@/hooks/useMyRole";
 import {
   claimIncomingTransfers,
   loadWallet,
@@ -133,6 +134,7 @@ const ACTIONS: Array<{
 function WalletPage() {
   const wallet = useWallet();
   const { data: profile } = useMyProfile();
+  const { data: role } = useMyRole();
   useIncomingTransfers();
   const [hidden, setHidden] = useState(false);
   const [filter, setFilter] = useState<"all" | "in" | "out">("all");
@@ -171,6 +173,21 @@ function WalletPage() {
             <ShieldCheck className="h-4 w-4" /> Protected wallet
           </div>
         </header>
+
+        {role === "vendor" && (
+          <Link
+            to="/vendor/earnings"
+            className="mt-5 flex items-center justify-between gap-4 rounded-2xl bg-card p-4 text-sm shadow-card transition hover:shadow-float"
+          >
+            <span>
+              <span className="font-semibold">This is your personal wallet.</span>{" "}
+              <span className="text-muted-foreground">
+                Shop earnings and withdrawals are in your business wallet.
+              </span>
+            </span>
+            <ArrowRight className="h-5 w-5 shrink-0" />
+          </Link>
+        )}
 
         <section className="relative mt-6 overflow-hidden rounded-lg bg-[#1b2350] p-5 text-white shadow-[0_24px_70px_-38px_rgba(27,35,80,0.9)] sm:p-8 lg:p-10">
           {/* Fades out behind the balance so the figure stays easy to read. */}

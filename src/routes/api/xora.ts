@@ -1518,6 +1518,7 @@ function personaInstructions(context: ContextBlock): string {
       ...shared,
       "Persona: bookings co-pilot for a private chef. Terse.",
       "Bookings, offers, availability, earnings. One line answers.",
+      "Vendor money: the Business wallet (/vendor/earnings) holds shop earnings after commission. Paid orders are pending until delivered, then available to withdraw to a verified bank account. NaijaEats reviews each withdrawal. /wallet is only their personal wallet.",
     ].join("\n");
   }
 
@@ -1527,6 +1528,7 @@ function personaInstructions(context: ContextBlock): string {
       ...shared,
       `Persona: a pragmatic business co-pilot for a ${shop} owner on NaijaEats.`,
       "Orders, menu, earnings, payouts. One line answers. Act, don't advise.",
+      "Vendor money: the Business wallet (/vendor/earnings) holds shop earnings after commission. Paid orders are pending until delivered, then available to withdraw to a verified bank account. NaijaEats reviews each withdrawal. /wallet is only their personal wallet.",
     ].join("\n");
   }
 

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { getOrderCommissions } from "@/lib/vendorWallet";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { useAdminRegion } from "@/hooks/useAdminScope";
 import {
@@ -34,7 +35,7 @@ function AdminPayoutsByOrder() {
       let q = supabase
         .from("orders")
         .select(`
-          id, total, delivery_fee, currency, created_at, status, payment_method,
+          id, total, delivery_fee, currency, created_at, status, payment_status,
           vendors (name)
         `)
         .eq('status', 'delivered')
@@ -62,7 +63,8 @@ function AdminPayoutsByOrder() {
         [...riderCuts.values()][0] ??
         80;
 
-      return { orders: ordersRes.data ?? [], commissionPct, riderCutPct };
+      const commissions = await getOrderCommissions((ordersRes.data ?? []).map((o) => o.id));
+      return { orders: ordersRes.data ?? [], commissionPct, riderCutPct, commissions };
     },
   });
 
@@ -80,7 +82,9 @@ function AdminPayoutsByOrder() {
       const delFee = Number(o.delivery_fee || 0);
       const subtotal = total - delFee;
 
-      const commission = subtotal * (commissionPct / 100);
+      // What the vendor was actually charged; the default rate is only an estimate.
+      const charged = data?.commissions.get(o.id);
+      const commission = charged ?? subtotal * (commissionPct / 100);
       const vendorNet = subtotal - commission;
       const riderPayout = delFee * (riderCutPct / 100);
       const platformNet = commission + delFee * (1 - riderCutPct / 100);
@@ -92,6 +96,7 @@ function AdminPayoutsByOrder() {
           delFee,
           total,
           commission,
+          estimated: charged === undefined,
           vendorNet,
           riderPayout,
           platformNet
@@ -112,7 +117,7 @@ function AdminPayoutsByOrder() {
         <UberPageTitle
           eyebrow="Finance"
           title={`Order Reconciliation — ${countryLabel}`}
-          description={`Per-order breakdown using your configured rates: ${commissionPct}% commission, ${riderCutPct}% rider share of delivery fees.`}
+          description={`Commission as charged to each vendor, and a ${riderCutPct}% rider share of delivery fees. Orders not yet in a vendor wallet are estimated at ${commissionPct}%.`}
         />
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mt-8">
@@ -169,25 +174,25 @@ function AdminPayoutsByOrder() {
                         <UberTd>
                           <div className="flex flex-col">
                             <span className="font-medium">{formatMoney(o.financials.total, o.currency || kpiCurrency)}</span>
-                            <span className="text-xs text-neutral-500 capitalize">{o.payment_method.replace('_', ' ')}</span>
+                            <span className="text-xs text-neutral-500 capitalize">{o.payment_status}</span>
                           </div>
                         </UberTd>
                         <UberTd>
                           <div className="flex flex-col">
                             <span className="font-medium text-green-700">{formatMoney(o.financials.vendorNet, o.currency || kpiCurrency)}</span>
-                            <span className="text-[10px] text-neutral-500 uppercase">Less 15% Comm.</span>
+                            <span className="text-[10px] text-neutral-500 uppercase">{o.financials.estimated ? "Estimated" : `Less ${formatMoney(o.financials.commission, o.currency || kpiCurrency)} comm.`}</span>
                           </div>
                         </UberTd>
                         <UberTd>
                           <div className="flex flex-col">
                             <span className="font-medium text-orange-600">{formatMoney(o.financials.riderPayout, o.currency || kpiCurrency)}</span>
-                            <span className="text-[10px] text-neutral-500 uppercase">80% of Del. Fee</span>
+                            <span className="text-[10px] text-neutral-500 uppercase">{riderCutPct}% of Del. Fee</span>
                           </div>
                         </UberTd>
                         <UberTd>
                           <div className="flex flex-col">
                             <span className="font-medium text-brand-core">{formatMoney(o.financials.platformNet, o.currency || kpiCurrency)}</span>
-                            <span className="text-[10px] text-neutral-500 uppercase">Comm. + 20% Fee</span>
+                            <span className="text-[10px] text-neutral-500 uppercase">Comm. + {100 - riderCutPct}% Fee</span>
                           </div>
                         </UberTd>
                         <UberTd>
