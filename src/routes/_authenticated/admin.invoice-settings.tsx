@@ -7,7 +7,7 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import {
   UberPageTitle,
 } from "@/components/admin/AdminUI";
-import { Settings2, Save, FileText, Percent, Image } from "lucide-react";
+import { Settings2, Save, FileText, Percent, Image } from "@/components/icons";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/invoice-settings")({

@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ChevronLeft, MessagesSquare } from "lucide-react";
+import { ChevronLeft, MessagesSquare } from "@/components/icons";
 import {
   IoHome, IoHomeOutline,
   IoBagHandle, IoBagHandleOutline,
@@ -9,7 +9,9 @@ import {
   IoNotifications, IoWalletOutline,
   IoReceiptOutline, IoChatbubbles, IoChatbubblesOutline, IoSearch,
   IoHelpCircleOutline
-} from "react-icons/io5";
+} from "@/components/icons";
+import { motion, useReducedMotion } from "motion/react";
+import { RollingNumber } from "@/components/motion/RollingNumber";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { useCart } from "@/hooks/useCart";
 import { Logo } from "@/components/naija/Logo";
@@ -20,6 +22,7 @@ import { PremiumUpsellDialog } from "@/components/naija/PremiumUpsellDialog";
 import { FloatingXoraButton } from "@/components/naija/FloatingXoraButton";
 import { useUnreadNotifications, formatBadgeCount } from "@/hooks/useUnreadNotifications";
 import { useCountry } from "@/hooks/useCountry";
+import { DeliveryLocationControl } from "@/components/naija/DeliveryLocationControl";
 
 /**
  * Customer shell.
@@ -85,10 +88,10 @@ export function CustomerShell({
         )}
 
         <main
-          className={
+          className={`page-enter ${
             containerClassName ??
             "mx-auto w-full max-w-2xl lg:max-w-4xl px-3 sm:px-5 lg:px-8 pb-28 lg:pb-12 lg:pt-4"
-          }
+          }`}
         >
           {children}
         </main>
@@ -153,13 +156,14 @@ function DesktopSidebar() {
             <Link
               key={item.to}
               to={item.to}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+              className={`relative isolate flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
                 active
-                  ? "bg-foreground/[0.06] text-foreground"
+                  ? "text-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
               aria-current={active ? "page" : undefined}
             >
+              {active && <NavPill id="sidebar-pill" className="rounded-xl bg-foreground/[0.06]" />}
               <Icon className={`h-5 w-5 shrink-0 ${active ? "text-[var(--brand-clay)]" : ""}`} />
               {item.label}
             </Link>
@@ -222,19 +226,33 @@ function DesktopTopBar() {
 
   return (
     <header className="hidden lg:flex sticky top-0 z-30 h-16 items-center gap-4 px-8 bg-background/85 backdrop-blur-md border-b border-border/60">
-      {/* Global search — a real input; Enter (or just typing then Enter)
-          lands on /search seeded with the term */}
+      {/* Delivery location — scopes everything the customer sees. */}
+      <div className="shrink-0 border-r border-border/60 pr-4">
+        <DeliveryLocationControl />
+      </div>
+
+      {/* Global search — the magnifier is a real submit button, so tapping it
+          works as well as pressing Enter. */}
       <form
+        role="search"
         className="relative flex-1 max-w-xl"
         onSubmit={(e) => {
           e.preventDefault();
           navigate({ to: "/search", search: q.trim() ? { q: q.trim() } : {} });
         }}
       >
-        <IoSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <button
+          type="submit"
+          aria-label="Search"
+          className="absolute left-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-clay)] active:scale-95"
+        >
+          <IoSearch className="h-4 w-4" />
+        </button>
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
+          type="search"
+          enterKeyHint="search"
           placeholder="Search Naija Eats"
           aria-label="Search Naija Eats"
           className="w-full rounded-full bg-muted/70 hover:bg-muted focus:bg-card transition pl-11 pr-4 py-2.5 text-sm font-medium text-foreground placeholder:text-muted-foreground outline-none ring-1 ring-transparent focus:ring-border"
@@ -266,14 +284,15 @@ function DesktopTopBar() {
         </Link>
         <Link
           to="/cart"
-          aria-label="Cart"
+          data-cart-target
+          aria-label={itemCount > 0 ? `Cart, ${itemCount} items` : "Cart"}
           className="relative inline-flex items-center gap-2 rounded-full bg-foreground text-background pl-4 pr-5 py-2.5 text-sm font-bold hover:opacity-90 transition"
         >
           <IoCart className="h-4 w-4" />
           Cart
           {itemCount > 0 && (
             <span className="grid min-w-[20px] h-5 px-1 place-items-center rounded-full bg-[var(--brand-clay)] text-white text-[11px] font-bold">
-              {itemCount > 99 ? "99+" : itemCount}
+              <RollingNumber value={itemCount} />
             </span>
           )}
         </Link>
@@ -314,21 +333,20 @@ function HeaderCountryToggle() {
 
 /**
  * Header for the Home (discover) page.
- * Shows the NaijaEats logo + brand name on the left,
- * and a notification bell on the right.
+ * Logo and the delivery-location control on the left, notification bell and
+ * wallet on the right.
  */
 export function CustomerLocationHeader() {
   const { count: unreadCount } = useUnreadNotifications();
   return (
     <div className="flex items-center justify-between gap-3">
-      <Link to="/discover" className="flex items-center gap-2.5 shrink-0 group">
-        <Logo className="h-9 w-9 transition-transform duration-300 group-hover:scale-105" />
-        <div className="min-w-0">
-          <span className="font-display text-lg font-bold tracking-tight text-foreground">
-            Naija<span className="text-[var(--brand-clay)]">Eats</span>
-          </span>
-        </div>
-      </Link>
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Link to="/discover" className="group shrink-0" aria-label="NaijaEats home">
+          <Logo className="h-9 w-9 transition-transform duration-300 group-hover:scale-105" />
+        </Link>
+        {/* The control this header was always named for. */}
+        <DeliveryLocationControl />
+      </div>
       <div className="flex items-center gap-2">
         <Link
           to="/notifications"
@@ -448,6 +466,19 @@ function CustomerBottomNav() {
   );
 }
 
+/** Slides between nav items when the active page changes. */
+function NavPill({ id, className }: { id: string; className: string }) {
+  const reduced = useReducedMotion();
+  return (
+    <motion.span
+      layoutId={reduced ? undefined : id}
+      aria-hidden="true"
+      className={`absolute inset-0 -z-10 ${className}`}
+      transition={{ type: "spring", duration: 0.35, bounce: 0.12 }}
+    />
+  );
+}
+
 function BottomNavButton({
   item,
   active,
@@ -459,13 +490,15 @@ function BottomNavButton({
   return (
     <Link
       to={item.to}
-      className={`relative flex-1 flex flex-col items-center justify-center gap-1 rounded-full text-[10px] font-bold transition px-1 py-1.5 ${
+      data-cart-target={item.to === "/cart" ? "" : undefined}
+      className={`relative isolate flex-1 flex flex-col items-center justify-center gap-1 rounded-full text-[10px] font-bold transition-colors px-1 py-1.5 ${
         active
           ? "text-[var(--brand-clay)]"
           : "text-zinc-500 hover:text-zinc-800"
       }`}
       aria-current={active ? "page" : undefined}
     >
+      {active && <NavPill id="bottom-pill" className="rounded-full bg-[var(--brand-clay)]/10" />}
       {item.avatarUrl ? (
         <img src={item.avatarUrl} alt="Avatar" className={`h-6 w-6 rounded-full object-cover transition-transform ${active ? "scale-110 ring-2 ring-offset-1 ring-[var(--brand-clay)]" : ""}`} />
       ) : (
@@ -476,7 +509,7 @@ function BottomNavButton({
       </span>
       {!!item.badge && item.badge > 0 && (
         <span className="absolute top-0 right-3 grid h-4 min-w-4 place-items-center rounded-full bg-[var(--brand-ink)] px-1 text-[9px] font-bold text-white ring-2 ring-white">
-          {item.badge > 99 ? "99+" : item.badge}
+          <RollingNumber value={item.badge} />
         </span>
       )}
     </Link>

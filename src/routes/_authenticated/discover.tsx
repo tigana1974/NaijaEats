@@ -1,9 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { IoAdd, IoSearch, IoStar, IoTimeOutline, IoBicycleOutline } from "react-icons/io5";
-import { PiChefHatDuotone, PiStorefrontDuotone, PiBasketDuotone } from "react-icons/pi";
+import { ArrowRight } from "@/components/icons";
+import {
+  IoAdd,
+  IoSearch,
+  IoStar,
+  IoTimeOutline,
+  IoBicycleOutline,
+  IoLocationOutline,
+} from "@/components/icons";
+import { PiChefHatDuotone, PiStorefrontDuotone, PiBasketDuotone } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyProfile } from "@/hooks/useMyProfile";
 import { CustomerLocationHeader, CustomerShell } from "@/components/naija/CustomerShell";
@@ -18,7 +25,12 @@ import {
 } from "@/assets/landing-images";
 import { useCart } from "@/hooks/useCart";
 import { useCountry, hasStoredCountry } from "@/hooks/useCountry";
+import { useNearbyVendors, formatDistance } from "@/hooks/useNearbyVendors";
+import { useDeliveryLocation } from "@/hooks/useDeliveryLocation";
 import { toast } from "sonner";
+import { SwiperRail } from "@/components/motion/SwiperRail";
+import { flyToCart } from "@/components/motion/flyToCart";
+import { useTypedPlaceholder } from "@/components/motion/useTypedPlaceholder";
 
 /**
  * Customer Home / Discover — Uber Eats-style layout.
@@ -81,11 +93,20 @@ function CategoryThumb({ photo, emoji }: { photo?: string | null; emoji: string 
   );
 }
 
+const SEARCH_EXAMPLES = [
+  "Search jollof rice",
+  "Search suya near me",
+  "Search egusi soup",
+  "Search plantain and yam",
+];
+
 function DiscoverPage() {
   const { data: profile } = useMyProfile();
   const { addItem } = useCart();
   const navigate = useNavigate();
   const [searchDraft, setSearchDraft] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+  useTypedPlaceholder(searchRef, SEARCH_EXAMPLES);
 
   const [country, setCountry] = useCountry();
   useEffect(() => {
@@ -96,6 +117,8 @@ function DiscoverPage() {
 
   const [category, setCategory] = useState("all");
   const [quickFilter, setQuickFilter] = useState<QuickFilter>(null);
+  const { location } = useDeliveryLocation();
+  const areaLabel = location?.city || location?.label || null;
 
   const { data: foodTypes } = useQuery({
     queryKey: ["global_food_types"],
@@ -145,23 +168,17 @@ function DiscoverPage() {
   const typeFilter = activeCategory.kind ?? null;
   const isFoodType = activeCategory.isFoodType ?? false;
 
-  // Vendors — approved only, filtered by country + optional type.
-  const { data: vendors, isLoading: vendorsLoading } = useQuery({
-    queryKey: ["discover-vendors", country, typeFilter],
-    queryFn: async () => {
-      let q = supabase
-        .from("vendors")
-        .select("*")
-        .eq("status", "approved")
-        .eq("country", country)
-        .order("is_featured", { ascending: false })
-        .order("rating", { ascending: false });
-      if (typeFilter) q = q.eq("type", typeFilter);
-      const { data, error } = await q;
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
+  // Vendors — scoped to the customer's delivery location where we have one,
+  // nearest first. Falls back to the country-wide list when no location is set
+  // or no vendor has been geocoded yet.
+  const {
+    vendors,
+    mode: vendorMode,
+    isLoading: vendorsLoading,
+    radiusKm,
+    widened,
+    widen,
+  } = useNearbyVendors({ country, type: typeFilter });
 
   // Cross-vendor dishes for the food grid.
   const { data: featuredItems, isLoading: itemsLoading } = useQuery({
@@ -201,10 +218,14 @@ function DiscoverPage() {
     return list;
   }, [vendors, quickFilter]);
 
+  // Dishes follow the same rule as vendors — otherwise "Popular near you"
+  // would happily show a dish from a kitchen that can't reach the customer.
   const filteredItems = useMemo(() => {
     const list = featuredItems ?? [];
-    return list;
-  }, [featuredItems]);
+    if (vendorMode !== "nearby") return list;
+    const nearbyIds = new Set(vendors.map((v: any) => v.id));
+    return list.filter((it: any) => it.vendor?.id && nearbyIds.has(it.vendor.id));
+  }, [featuredItems, vendors, vendorMode]);
 
   const featuredVendors = useMemo(
     () =>
@@ -235,13 +256,16 @@ function DiscoverPage() {
             </h1>
           </div>
           <p className="max-w-sm text-sm leading-6 text-muted-foreground sm:text-right">
-            Authentic meals, trusted local kitchens, and specialist groceries near you.
+            {vendorMode === "nearby" && areaLabel
+              ? `Kitchens and stores that deliver to ${areaLabel}, nearest first.`
+              : "Authentic meals, trusted local kitchens, and specialist groceries."}
           </p>
         </header>
         {/* ─── 1 · Search + country (mobile only — the desktop top bar holds
             both the global search and the NG/UK switch) ─── */}
         <div className="flex items-center gap-3 lg:hidden">
           <form
+            role="search"
             className="relative flex-1"
             onSubmit={(e) => {
               e.preventDefault();
@@ -251,10 +275,21 @@ function DiscoverPage() {
               });
             }}
           >
-            <IoSearch className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-400" />
+            {/* Real submit button — tapping the magnifier searches, which is
+                what everyone expects it to do. */}
+            <button
+              type="submit"
+              aria-label="Search"
+              className="absolute left-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-clay)] active:scale-95"
+            >
+              <IoSearch className="h-5 w-5" />
+            </button>
             <input
+              ref={searchRef}
               value={searchDraft}
               onChange={(e) => setSearchDraft(e.target.value)}
+              type="search"
+              enterKeyHint="search"
               placeholder="Search Naija Eats"
               aria-label="Search Naija Eats"
               className="w-full rounded-lg border border-border bg-card py-3.5 pl-12 pr-4 text-sm font-medium text-foreground outline-none transition placeholder:text-muted-foreground focus:border-[var(--brand-clay)]"
@@ -274,7 +309,7 @@ function DiscoverPage() {
                   key={c.id}
                   type="button"
                   onClick={() => setCategory(active ? "all" : c.id)}
-                  className="flex shrink-0 flex-col items-center gap-2 px-2 py-1 transition"
+                  className="flex shrink-0 flex-col items-center gap-2 px-2 py-1"
                   aria-pressed={active}
                 >
                   <span
@@ -387,7 +422,15 @@ function DiscoverPage() {
         {/* ─── 6 · Category / Items Grid ─── */}
         <section>
           <RailHeader
-            title={isFoodType ? `${activeCategory.label} near you` : "Popular near you"}
+            title={
+              vendorMode === "nearby"
+                ? isFoodType
+                  ? `${activeCategory.label} near you`
+                  : "Popular near you"
+                : isFoodType
+                  ? activeCategory.label
+                  : "Popular right now"
+            }
           />
           {itemsLoading ? (
             <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -448,10 +491,14 @@ function DiscoverPage() {
             <RailHeader
               title={
                 typeFilter
-                  ? activeCategory.label
+                  ? areaLabel && vendorMode === "nearby"
+                    ? `${activeCategory.label} in ${areaLabel}`
+                    : activeCategory.label
                   : quickFilter
                     ? "Matching vendors"
-                    : "All restaurants & stores"
+                    : areaLabel && vendorMode === "nearby"
+                      ? `Delivering to ${areaLabel}`
+                      : "All restaurants & stores"
               }
             />
             {vendorsLoading ? (
@@ -461,10 +508,21 @@ function DiscoverPage() {
                 ))}
               </div>
             ) : filteredVendors.length === 0 ? (
-              <EmptyState
-                title="No vendors match"
-                hint={`Clear the filters, or check back soon as Naija Eats expands in ${country === "NG" ? "Nigeria" : "the UK"}.`}
-              />
+              /* Say the true thing: nobody serves this area yet, rather than
+                 showing an empty grid or silently dumping the whole country. */
+              vendorMode === "nearby" && !quickFilter ? (
+                <OutOfAreaState
+                  areaLabel={areaLabel}
+                  radiusKm={radiusKm}
+                  widened={widened}
+                  onWiden={widen}
+                />
+              ) : (
+                <EmptyState
+                  title="No vendors match"
+                  hint={`Clear the filters, or check back soon as Naija Eats expands in ${country === "NG" ? "Nigeria" : "the UK"}.`}
+                />
+              )
             ) : (
               <div className="mt-3 grid gap-x-4 gap-y-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredVendors.map((v: any) => (
@@ -528,6 +586,7 @@ function HomeFoodCard({
           onClick={(event) => {
             event.preventDefault();
             event.stopPropagation();
+            void flyToCart(event.currentTarget, imageUrl);
             onAdd();
           }}
           className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white text-[var(--brand-clay)] shadow-lg transition hover:bg-[var(--brand-clay)] hover:text-white"
@@ -585,19 +644,17 @@ function PromoCarousel({ country }: { country: "NG" | "UK" }) {
     },
   ];
   return (
-    <section>
-      <div className="flex items-end justify-between gap-3">
-        <RailHeader title="Made for your day" />
-        <span className="hidden text-xs font-semibold text-muted-foreground sm:block">
-          Swipe to explore
-        </span>
-      </div>
-      <div className="-mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden">
-        {banners.map((banner) => (
+    <SwiperRail
+      label="Made for your day"
+      header={<RailHeader title="Made for your day" />}
+      slideClassName="!w-[86%] sm:!w-[440px]"
+      items={banners.map((banner) => ({
+        key: banner.id,
+        node: (
           <Link
-            key={banner.id}
             to={banner.to}
-            className={`group relative flex min-h-[210px] w-[88%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-lg p-5 sm:w-[440px] sm:p-6 ${banner.className}`}
+            draggable={false}
+            className={`group relative flex min-h-[210px] w-full flex-col justify-end overflow-hidden rounded-lg p-5 sm:p-6 ${banner.className}`}
           >
             <img
               src={banner.image}
@@ -619,9 +676,9 @@ function PromoCarousel({ country }: { country: "NG" | "UK" }) {
               </span>
             </div>
           </Link>
-        ))}
-      </div>
-    </section>
+        ),
+      }))}
+    />
   );
 }
 
@@ -640,37 +697,25 @@ function VendorRail({
   symbol: (c: string) => string;
   country: "NG" | "UK";
 }) {
-  const railRef = useRef<HTMLDivElement>(null);
-  const scrollBy = (dir: 1 | -1) => {
-    railRef.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
-  };
+  if (!loading && vendors.length > 0) {
+    return (
+      <SwiperRail
+        label={title}
+        header={<RailHeader title={title} />}
+        slideClassName="!w-[290px] sm:!w-[350px]"
+        items={vendors.map((v: any) => ({
+          key: v.id,
+          node: <UberVendorCard v={v} symbol={symbol} />,
+        }))}
+      />
+    );
+  }
 
   return (
     <section>
-      <div className="flex items-center justify-between gap-3">
-        <RailHeader title={title} />
-        <div className="hidden md:flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => scrollBy(-1)}
-            aria-label="Scroll back"
-            className="grid h-9 w-9 place-items-center rounded-full bg-muted hover:bg-muted/70 transition"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollBy(1)}
-            aria-label="Scroll forward"
-            className="grid h-9 w-9 place-items-center rounded-full bg-muted hover:bg-muted/70 transition"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-
+      <RailHeader title={title} />
       {loading ? (
-        <div className="mt-3 flex gap-4 overflow-hidden">
+        <div className="mt-4 flex gap-4 overflow-hidden">
           {Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
@@ -678,22 +723,11 @@ function VendorRail({
             />
           ))}
         </div>
-      ) : vendors.length === 0 ? (
+      ) : (
         <EmptyState
           title="No featured vendors yet"
           hint={`Naija Eats is growing in ${country === "NG" ? "Nigeria" : "the UK"} — check back soon.`}
         />
-      ) : (
-        <div
-          ref={railRef}
-          className="mt-4 -mx-4 flex gap-4 overflow-x-auto snap-x px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden"
-        >
-          {vendors.map((v: any) => (
-            <div key={v.id} className="snap-start shrink-0 w-[290px] sm:w-[350px]">
-              <UberVendorCard v={v} symbol={symbol} />
-            </div>
-          ))}
-        </div>
       )}
     </section>
   );
@@ -705,6 +739,7 @@ export function UberVendorCard({ v, symbol }: { v: any; symbol: (c: string) => s
   const fee = Number(v.delivery_fee ?? 0);
   const feeLabel =
     fee === 0 ? "Free delivery" : `${symbol(v.currency)}${fee.toLocaleString()} delivery`;
+  const distanceLabel = formatDistance(v.distance_km);
   return (
     <Link to="/vendor/$slug" params={{ slug: v.slug }} className="group block">
       <div className="relative aspect-[16/9] rounded-lg overflow-hidden bg-muted">
@@ -730,6 +765,15 @@ export function UberVendorCard({ v, symbol }: { v: any; symbol: (c: string) => s
             {v.name}
           </h3>
           <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+            {distanceLabel && (
+              <>
+                <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+                  <IoLocationOutline className="h-3.5 w-3.5" />
+                  {distanceLabel}
+                </span>
+                <span className="h-1 w-1 rounded-full bg-border" />
+              </>
+            )}
             <span className="inline-flex items-center gap-1">
               <IoBicycleOutline className="h-3.5 w-3.5" />
               {feeLabel}
@@ -752,6 +796,45 @@ export function UberVendorCard({ v, symbol }: { v: any; symbol: (c: string) => s
         )}
       </div>
     </Link>
+  );
+}
+
+/**
+ * Shown when we know where the customer is and nothing serves them. Being
+ * straight about it beats an empty grid — and the widen button keeps the door
+ * open for anyone happy to look further out.
+ */
+function OutOfAreaState({
+  areaLabel,
+  radiusKm,
+  widened,
+  onWiden,
+}: {
+  areaLabel: string | null;
+  radiusKm: number;
+  widened: boolean;
+  onWiden: () => void;
+}) {
+  return (
+    <div className="mt-4 rounded-lg border border-dashed border-border bg-muted/30 p-8 text-center">
+      <IoLocationOutline className="mx-auto mb-2 h-6 w-6 text-muted-foreground" />
+      <p className="font-bold text-foreground">
+        {areaLabel ? `We're not live in ${areaLabel} yet` : "Nothing delivers here yet"}
+      </p>
+      <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">
+        No approved kitchen or store delivers within {Math.round(radiusKm)} km of your location.
+        We're adding vendors all the time — or change your location to look somewhere else.
+      </p>
+      {!widened && (
+        <button
+          type="button"
+          onClick={onWiden}
+          className="mt-4 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-bold transition hover:border-foreground/35"
+        >
+          Browse further away
+        </button>
+      )}
+    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-import { Delete } from "lucide-react";
+import { Delete } from "@/components/icons";
 
 /**
  * Numeric keypad used across the wallet Top-up / Send / Request flows.

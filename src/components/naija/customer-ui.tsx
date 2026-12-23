@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { IoStar, IoTime, IoLocation, IoRemove, IoAdd, IoFlame } from "react-icons/io5";
+import { RollingNumber } from "@/components/motion/RollingNumber";
+import { flyToCart } from "@/components/motion/flyToCart";
+import { IoStar, IoTime, IoLocation, IoRemove, IoAdd, IoFlame } from "@/components/icons";
 
 /* ─── Category Chips ─────────────────────────────────────────────── */
 
@@ -166,6 +168,7 @@ export function FoodCard({
               if (onAdd) {
                 e.preventDefault();
                 e.stopPropagation();
+                void flyToCart(e.currentTarget, imageUrl);
                 onAdd(e);
               }
             }}
@@ -209,6 +212,7 @@ export function VendorCard({
   prepMinutes,
   deliveryLabel,
   isFeatured,
+  distanceLabel,
 }: {
   slug: string;
   name: string;
@@ -218,6 +222,8 @@ export function VendorCard({
   prepMinutes?: number | null;
   deliveryLabel?: string;
   isFeatured?: boolean;
+  /** e.g. "2.4 km" — shown in place of the city when we know the distance. */
+  distanceLabel?: string | null;
 }) {
   return (
     <Link
@@ -261,10 +267,10 @@ export function VendorCard({
                     {rating.toFixed(1)}
                   </span>
                 )}
-                {city && (
+                {(distanceLabel || city) && (
                   <span className="inline-flex items-center gap-1 rounded-lg bg-white/20 backdrop-blur-md px-2 py-1 text-[11px] font-bold text-white shadow-sm">
                     <IoLocation className="h-3 w-3" />
-                    {city}
+                    {distanceLabel ? `${distanceLabel} away` : city}
                   </span>
                 )}
                 {typeof prepMinutes === "number" && prepMinutes > 0 && (
@@ -318,7 +324,7 @@ export function QuantityStepper({
         <IoRemove className={iconSize} />
       </button>
       <span className={`text-center font-extrabold text-zinc-900 tabular-nums ${size === "lg" ? "text-base min-w-[24px]" : "text-sm min-w-[16px]"}`}>
-        {value}
+        <RollingNumber value={value} />
       </span>
       <button
         type="button"

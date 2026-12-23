@@ -17,7 +17,7 @@ import {
   UberStatus,
   uberBtn,
 } from "@/components/admin/AdminUI";
-import { FileCheck2, FileText, ShieldCheck, AlertTriangle, Eye, CheckCircle2, XCircle } from "lucide-react";
+import { FileCheck2, FileText, ShieldCheck, AlertTriangle, Eye, CheckCircle2, XCircle } from "@/components/icons";
 import { toast } from "sonner";
 import { exportCsv } from "@/lib/csv";
 

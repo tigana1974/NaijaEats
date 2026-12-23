@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { useAdminRegion } from "@/hooks/useAdminScope";
 import { UberPageTitle } from "@/components/admin/AdminUI";
-import { MapPin, Wallet, Save } from "lucide-react";
+import { MapPin, Wallet, Save } from "@/components/icons";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/delivery")({

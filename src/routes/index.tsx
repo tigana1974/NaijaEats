@@ -22,7 +22,7 @@ import {
   Facebook,
   Send,
   Mail,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   heroFood as heroJollof,
   dishJollof,
@@ -56,6 +56,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQuery, queryOptions } from "@tanstack/react-query";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { HeroEmbers } from "@/components/motion/HeroEmbers";
+import { JollofStory } from "@/components/motion/JollofStory";
+import { useLandingMotion } from "@/components/motion/useLandingMotion";
+import { useTypedPlaceholder } from "@/components/motion/useTypedPlaceholder";
 
 const landingItemsQuery = queryOptions({
   queryKey: ["landing-items"],
@@ -129,7 +133,16 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+const SEARCH_EXAMPLES = [
+  "Smoky party jollof",
+  "Beef suya with extra yaji",
+  "Egusi and pounded yam",
+  "A chef for Saturday",
+  "Fresh ata rodo and yam",
+];
+
 function Index() {
+  useLandingMotion();
   return (
     <div className="min-h-screen overflow-x-clip bg-[#f6f4ee] text-[#171714]">
       <SearchProvider>
@@ -138,6 +151,7 @@ function Index() {
       </SearchProvider>
       <PremiumTrustStrip />
       <PremiumMarketplace />
+      <JollofStory />
       <PremiumPopularMenu />
       <PremiumExperience />
       <PremiumVendorStory />
@@ -206,6 +220,8 @@ function PremiumLandingHero() {
   const search = useSearchModal();
   const { setInitialQuery } = useContext(SearchSeedContext);
   const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  useTypedPlaceholder(inputRef, SEARCH_EXAMPLES);
 
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
@@ -218,32 +234,48 @@ function PremiumLandingHero() {
       id="top"
       className="relative min-h-[calc(100svh-72px)] overflow-hidden bg-[#171714] text-white"
     >
-      <img
-        src={dishJollof}
-        alt="A generous platter of jollof rice and grilled chicken"
-        className="absolute inset-0 h-full w-full object-cover object-center"
-        fetchPriority="high"
-      />
+      <div data-hero-parallax className="absolute inset-0">
+        <img
+          data-hero-image
+          src={dishJollof}
+          alt="A generous platter of jollof rice and grilled chicken"
+          className="h-full w-full object-cover object-center"
+          fetchPriority="high"
+        />
+      </div>
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,10,8,0.9)_0%,rgba(10,10,8,0.68)_44%,rgba(10,10,8,0.12)_78%)]" />
       <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(10,10,8,0.55)_0%,transparent_42%)]" />
+      <HeroEmbers />
 
       <div className="relative mx-auto flex min-h-[calc(100svh-72px)] max-w-7xl items-end px-4 pb-10 pt-20 sm:px-6 sm:pb-14 lg:items-center lg:pb-16 lg:pt-16">
         <div className="max-w-3xl">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] backdrop-blur-md">
+          <div
+            data-hero-rise
+            className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] backdrop-blur-md"
+          >
             <Star className="h-3.5 w-3.5 fill-[#f0bd43] text-[#f0bd43]" />
             Nigeria and the United Kingdom
           </div>
           <h1 className="max-w-3xl font-display text-5xl font-semibold leading-[0.98] tracking-normal sm:text-6xl lg:text-[76px]">
-            African food,
-            <br />
-            delivered with care.
+            {/* The padding keeps descenders inside each line's mask. */}
+            <span className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
+              <span data-hero-line className="block">
+                African food,
+              </span>
+            </span>
+            <span className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
+              <span data-hero-line className="block">
+                delivered with care.
+              </span>
+            </span>
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-7 text-white/78 sm:text-lg">
+          <p data-hero-rise className="mt-5 max-w-xl text-base leading-7 text-white/78 sm:text-lg">
             Discover independent chefs, trusted restaurants, and specialist grocers bringing
             authentic flavour closer to home.
           </p>
 
           <form
+            data-hero-rise
             onSubmit={submitSearch}
             className="mt-8 flex max-w-2xl flex-col gap-2 rounded-lg bg-white p-2 shadow-2xl sm:flex-row"
           >
@@ -251,6 +283,7 @@ function PremiumLandingHero() {
               <Search className="h-5 w-5 shrink-0 text-[#e34a2f]" />
               <span className="sr-only">Search dishes or vendors</span>
               <input
+                ref={inputRef}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search jollof, suya, chefs or groceries"
@@ -265,7 +298,10 @@ function PremiumLandingHero() {
             </button>
           </form>
 
-          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-white/75">
+          <div
+            data-hero-rise
+            className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-white/75"
+          >
             <span className="inline-flex items-center gap-2">
               <ChefHat className="h-4 w-4 text-[#f0bd43]" /> Local chefs
             </span>
@@ -344,30 +380,31 @@ function PremiumMarketplace() {
         </div>
 
         <div className="mt-10 grid gap-4 lg:grid-cols-3">
-          {paths.map((path) => (
-            <Link
-              key={path.title}
-              to="/auth"
-              search={{ mode: "signup" }}
-              className="group relative min-h-[390px] overflow-hidden rounded-lg bg-[#171714] text-white"
-            >
-              <img
-                src={path.image}
-                alt={path.title}
-                className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(8,8,7,0.9)_0%,rgba(8,8,7,0.08)_72%)]" />
-              <div className="absolute inset-x-0 bottom-0 p-6">
-                <path.Icon className="mb-4 h-6 w-6 text-[#f0bd43]" />
-                <h3 className="font-display text-3xl font-semibold tracking-normal">
-                  {path.title}
-                </h3>
-                <p className="mt-2 max-w-sm text-sm leading-6 text-white/70">{path.copy}</p>
-                <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold">
-                  Explore <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-                </span>
-              </div>
-            </Link>
+          {paths.map((path, index) => (
+            <div key={path.title} data-aos="fade-up" data-aos-delay={index * 70}>
+              <Link
+                to="/auth"
+                search={{ mode: "signup" }}
+                className="group relative block min-h-[390px] overflow-hidden rounded-lg bg-[#171714] text-white"
+              >
+                <img
+                  src={path.image}
+                  alt={path.title}
+                  className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(8,8,7,0.9)_0%,rgba(8,8,7,0.08)_72%)]" />
+                <div className="absolute inset-x-0 bottom-0 p-6">
+                  <path.Icon className="mb-4 h-6 w-6 text-[#f0bd43]" />
+                  <h3 className="font-display text-3xl font-semibold tracking-normal">
+                    {path.title}
+                  </h3>
+                  <p className="mt-2 max-w-sm text-sm leading-6 text-white/70">{path.copy}</p>
+                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold">
+                    Explore <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                  </span>
+                </div>
+              </Link>
+            </div>
           ))}
         </div>
       </div>
@@ -376,7 +413,11 @@ function PremiumMarketplace() {
 }
 
 function PremiumPopularMenu() {
-  const { data: liveItems } = useQuery(landingItemsQuery);
+  // Seeded from the loader so the browser's first render matches the server's.
+  const { data: liveItems } = useQuery({
+    ...landingItemsQuery,
+    initialData: Route.useLoaderData(),
+  });
   const fallback = [
     {
       id: "jollof",
@@ -446,9 +487,14 @@ function PremiumPopularMenu() {
         </div>
 
         <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {items.map((item) => {
+          {items.map((item, index) => {
             return (
-              <article key={item.id} className="min-w-0">
+              <article
+                key={item.id}
+                data-aos="fade-up"
+                data-aos-delay={index * 60}
+                className="min-w-0"
+              >
                 <div className="aspect-[4/5] overflow-hidden rounded-lg bg-[#ece8de]">
                   <img
                     src={item.image_url || dishExtra}
@@ -512,18 +558,27 @@ function PremiumExperience() {
               NaijaEats keeps discovery, payment, and delivery in one calm experience.
             </p>
           </div>
-          <div className="divide-y divide-black/10 border-y border-black/10">
+          <div data-steps className="relative">
+            <span
+              aria-hidden="true"
+              className="absolute bottom-16 left-[27px] top-10 w-0.5 bg-black/10"
+            />
+            <span
+              data-step-line
+              aria-hidden="true"
+              className="absolute bottom-16 left-[27px] top-10 w-0.5 origin-top bg-[#e34a2f]"
+            />
             {steps.map((step) => (
               <div
                 key={step.number}
-                className="grid gap-4 py-7 sm:grid-cols-[64px_48px_1fr] sm:items-center"
+                data-step
+                className="group relative grid grid-cols-[56px_1fr] gap-5 py-6"
               >
-                <span className="text-xs font-extrabold tracking-[0.16em] text-black/35">
-                  {step.number}
+                <span className="grid h-14 w-14 place-items-center rounded-full border border-black/15 bg-[#f6f4ee] text-[#e34a2f] transition-[background-color,color,border-color] duration-300 group-data-[lit]:border-[#e34a2f] group-data-[lit]:bg-[#e34a2f] group-data-[lit]:text-white">
+                  <step.Icon className="h-6 w-6" />
                 </span>
-                <step.Icon className="h-6 w-6 text-[#e34a2f]" />
                 <div>
-                  <h3 className="text-lg font-extrabold">{step.title}</h3>
+                  <h3 className="pt-1 text-xl font-extrabold">{step.title}</h3>
                   <p className="mt-1 text-sm leading-6 text-black/55">{step.copy}</p>
                 </div>
               </div>
@@ -539,16 +594,17 @@ function PremiumVendorStory() {
   return (
     <section id="for-vendors" className="bg-[#173f35] text-white">
       <div className="mx-auto grid max-w-7xl lg:grid-cols-2">
-        <div className="min-h-[380px] lg:min-h-[560px]">
+        <div className="relative min-h-[380px] overflow-hidden lg:min-h-[560px]">
           <img
+            data-drift
             src={illusChef}
             alt="A chef preparing authentic food"
             loading="lazy"
-            className="h-full w-full object-cover"
+            className="absolute inset-x-0 -top-[8%] h-[116%] w-full object-cover"
           />
         </div>
         <div className="flex items-center px-5 py-14 sm:px-10 lg:px-16">
-          <div className="max-w-lg">
+          <div className="max-w-lg" data-aos="fade-up">
             <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#f0bd43]">
               Built for food businesses
             </div>
@@ -633,7 +689,7 @@ function PremiumClosing() {
       />
       <div className="absolute inset-0 bg-black/70" />
       <div className="relative mx-auto flex min-h-[520px] max-w-7xl items-center justify-center px-4 py-20 text-center sm:px-6">
-        <div className="max-w-3xl">
+        <div className="max-w-3xl" data-aos="fade-up">
           <h2 className="font-display text-5xl font-semibold leading-none tracking-normal sm:text-6xl">
             Come hungry.
             <br />
@@ -873,7 +929,7 @@ function SearchDialog({
           {isFetching && <span className="text-xs text-muted-foreground">Searching…</span>}
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto">
+        <div className="max-h-[60vh] overflow-y-auto" data-lenis-prevent>
           {term.length < 2 && (
             <div className="p-6 text-sm text-muted-foreground">
               Type at least 2 letters to search across dishes, chefs and restaurants in Nigeria and

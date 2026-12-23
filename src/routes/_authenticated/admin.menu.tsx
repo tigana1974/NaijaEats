@@ -17,7 +17,7 @@ import {
   uberBtn,
   formatMoney,
 } from "@/components/admin/AdminUI";
-import { UtensilsCrossed, ShoppingBasket, PackageOpen, AlertTriangle, EyeOff, Eye } from "lucide-react";
+import { UtensilsCrossed, ShoppingBasket, PackageOpen, AlertTriangle, EyeOff, Eye } from "@/components/icons";
 import { toast } from "sonner";
 import { exportCsv } from "@/lib/csv";
 

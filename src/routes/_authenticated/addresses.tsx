@@ -5,9 +5,10 @@ import { RoleShell } from "@/components/naija/RoleShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ChevronLeft, MapPin, Plus, Star, Trash2 } from "lucide-react";
+import { ChevronLeft, MapPin, Plus, Star, Trash2 } from "@/components/icons";
 import { useState } from "react";
 import { toast } from "sonner";
+import { geocodeAddress } from "@/lib/geo";
 
 export const Route = createFileRoute("/_authenticated/addresses")({
   component: AddressesPage,
@@ -46,6 +47,15 @@ function AddressesPage() {
     if (!line1 || !city) return toast.error("Address line and city are required");
     setSaving(true);
     const { data: profile } = await supabase.from("profiles").select("country").eq("id", user.id).maybeSingle();
+    const country = (profile?.country ?? "NG") as "NG" | "UK";
+
+    // Resolve to coordinates as we save. Without these the address can't be
+    // used to find nearby vendors or to check a vendor's delivery range.
+    const point = await geocodeAddress(
+      [line1, line2, city, postcode].filter(Boolean).join(", "),
+      country === "UK" ? "gb" : "ng",
+    );
+
     const { error } = await supabase.from("addresses").insert({
       user_id: user.id,
       label: label || null,
@@ -53,7 +63,9 @@ function AddressesPage() {
       line2: line2 || null,
       city,
       postcode: postcode || null,
-      country: (profile?.country ?? "NG") as any,
+      country: country as any,
+      latitude: point?.[0] ?? null,
+      longitude: point?.[1] ?? null,
       is_default: !addresses || addresses.length === 0,
     });
     setSaving(false);
@@ -61,7 +73,14 @@ function AddressesPage() {
     reset();
     setShowForm(false);
     await qc.invalidateQueries({ queryKey: ["addresses", user.id] });
-    toast.success("Address added");
+    if (point) {
+      toast.success("Address added");
+    } else {
+      toast.success("Address added", {
+        description:
+          "We couldn't place it on the map, so it won't be used for 'near me' results yet. Adding a postcode or a nearby landmark usually helps.",
+      });
+    }
   };
 
   const makeDefault = async (id: string) => {

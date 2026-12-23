@@ -9,8 +9,9 @@
  * the same.
  */
 
-import { detectRegion, type BillingRegion } from "@/lib/premium";
+import { detectRegion, NAIJA_ONE_ON_SALE, type BillingRegion } from "@/lib/premium";
 import { supabase } from "@/integrations/supabase/client";
+import { readStoredLocation } from "@/hooks/useDeliveryLocation";
 import type { XoraAction } from "@/lib/xoraActions";
 
 export type XoraRole = "user" | "xora";
@@ -275,8 +276,13 @@ function replyFor(intent: Intent, text: string, region: BillingRegion): Reply {
       };
 
     case "premium":
+      if (!NAIJA_ONE_ON_SALE) {
+        return {
+          content: "**Naija One** isn't on sale right now. We're still getting its benefits ready, so you can't subscribe yet.",
+        };
+      }
       return {
-        content: `**Naija One** is the premium experience on NaijaEats. It includes unlimited free delivery, 10% cashback on every order, VIP invites, and early access to new chefs. ${region === "NG" ? "It costs ₦5,000/mo or ₦48,000/yr." : "It costs £9.99/mo or £95.88/yr."} You can start with a 7-day free trial!`,
+        content: `**Naija One** is the premium experience on NaijaEats. It includes unlimited free delivery, 10% cashback on every order, VIP invites, and early access to new chefs. ${region === "NG" ? "It costs ₦5,000/mo or ₦48,000/yr." : "It costs £9.99/mo or £95.88/yr."} It is paid from your wallet when you subscribe and does not renew automatically.`,
         actions: [{ label: "See plans", to: "/subscription" }],
       };
 
@@ -362,6 +368,14 @@ async function tryServerReply(userText: string, region: BillingRegion, history: 
       body: JSON.stringify({
         message: userText,
         region,
+        // Whatever the customer currently has set as their delivery location,
+        // so Xora answers "near me" from the same place the catalogue does.
+        location: (() => {
+          const current = readStoredLocation();
+          return current
+            ? { lat: current.lat, lng: current.lng, label: current.label, city: current.city }
+            : undefined;
+        })(),
         history: history
           .filter((message) => message.content.trim())
           .slice(-8)

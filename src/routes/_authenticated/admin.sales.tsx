@@ -9,7 +9,7 @@ import {
   UberKpi,
   formatMoney,
 } from "@/components/admin/AdminUI";
-import { DollarSign, Store, ShoppingBasket, ChefHat, BarChart3, PieChart } from "lucide-react";
+import { DollarSign, Store, ShoppingBasket, ChefHat, BarChart3, PieChart } from "@/components/icons";
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart as RechartsPieChart, Pie, Cell, Legend
@@ -76,7 +76,7 @@ function AdminSales() {
     ].filter(d => d.value > 0); // Only show non-zero
 
     const timeData = Object.keys(byHour).map(hour => ({
-      hour: `${hour.padStart(2, '0')}:00`,
+      hour: `${String(hour).padStart(2, '0')}:00`,
       sales: byHour[Number(hour)]
     }));
 

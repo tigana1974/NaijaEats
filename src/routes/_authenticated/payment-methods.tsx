@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { RoleShell } from "@/components/naija/RoleShell";
 import { supabase } from "@/integrations/supabase/client";
-import { ChevronLeft, CreditCard, Wallet, ShieldCheck, Landmark } from "lucide-react";
+import { ChevronLeft, CreditCard, Wallet, ShieldCheck, Landmark } from "@/components/icons";
 
 export const Route = createFileRoute("/_authenticated/payment-methods")({
   component: PaymentMethodsPage,

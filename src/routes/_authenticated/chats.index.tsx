@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { CustomerShell } from "@/components/naija/CustomerShell";
-import { ArrowLeft, Search, X, Plus } from "lucide-react";
+import { ArrowLeft, Search, X, Plus } from "@/components/icons";
 import {
   PiChatCircleDotsDuotone,
   PiMicrophoneDuotone,
@@ -13,7 +13,7 @@ import {
   PiChefHatDuotone,
   PiStorefrontDuotone,
   PiBasketDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import { messagePreview, type PreviewIcon } from "@/lib/chatPreview";
 
 export const Route = createFileRoute("/_authenticated/chats/")({

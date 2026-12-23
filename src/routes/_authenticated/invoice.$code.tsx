@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "@/components/icons";
 import { toast } from "sonner";
 
 import { PayableInvoiceCard } from "@/components/naija/PayableInvoiceCard";
 import { RoleShell } from "@/components/naija/RoleShell";
+import { useWalletPin } from "@/hooks/useWalletPin";
 import { formatInvoiceAmount, lookupChatInvoice, payChatInvoice } from "@/lib/chatInvoices";
 
 export const Route = createFileRoute("/_authenticated/invoice/$code")({
@@ -17,6 +18,7 @@ function SharedInvoicePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [paying, setPaying] = useState(false);
+  const { askPin, pinDialog } = useWalletPin();
 
   const {
     data: invoice,
@@ -47,6 +49,7 @@ function SharedInvoicePage() {
 
   return (
     <RoleShell hideBottomNav>
+      {pinDialog}
       <div className="mx-auto max-w-md px-4 py-8 sm:px-6">
         <Link
           to="/wallet"
@@ -83,7 +86,12 @@ function SharedInvoicePage() {
                 paid={invoice.status === "paid"}
                 paying={paying}
                 canPay={invoice.status === "unpaid"}
-                onPay={pay}
+                onPay={() =>
+                  askPin({
+                    amountLabel: formatInvoiceAmount(invoice.amount, invoice.currency),
+                    onVerified: () => void pay(),
+                  })
+                }
               />
             </div>
           )}

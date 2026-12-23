@@ -10,7 +10,7 @@ import {
   UberKpi,
   formatMoney,
 } from "@/components/admin/AdminUI";
-import { TrendingUp, CheckCircle2, XCircle, Clock, Calendar, BarChart3, Activity } from "lucide-react";
+import { TrendingUp, CheckCircle2, XCircle, Clock, Calendar, BarChart3, Activity } from "@/components/icons";
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar

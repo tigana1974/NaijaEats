@@ -8,7 +8,7 @@ import {
   UberPageTitle,
   UberKpi,
 } from "@/components/admin/AdminUI";
-import { Users, Heart, ArrowUpRight, ShieldCheck, UserCheck } from "lucide-react";
+import { Users, Heart, ArrowUpRight, ShieldCheck, UserCheck } from "@/components/icons";
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from "recharts";

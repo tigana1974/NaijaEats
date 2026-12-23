@@ -12,13 +12,19 @@ import {
   TicketPercent,
   Check,
   CalendarClock,
-} from "lucide-react";
+} from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useCart, type Cart } from "@/hooks/useCart";
-import { loadWallet, walletPayOrder } from "@/lib/wallet";
+import { refreshWallet, walletPayOrder } from "@/lib/wallet";
+import { geocodeAddress, haversineM } from "@/lib/geo";
 import { RoleShell } from "@/components/naija/RoleShell";
 import { QuantityStepper } from "@/components/naija/customer-ui";
 import { toast } from "sonner";
+import { AnimatePresence, motion } from "motion/react";
+import { PlateTumble } from "@/components/motion/PlateTumble";
+import { CountUp } from "@/components/motion/CountUp";
+import { celebrate } from "@/components/motion/celebrate";
+import { WalletPinDialog } from "@/components/naija/WalletPinDialog";
 
 export const Route = createFileRoute("/_authenticated/cart")({
   component: CartPage,
@@ -46,6 +52,7 @@ function CartPage() {
   const [selectedAddressId, setSelectedAddressId] = useState<string>("custom");
   const [note, setNote] = useState("");
   const [placing, setPlacing] = useState(false);
+  const [pinOpen, setPinOpen] = useState(false);
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
@@ -74,17 +81,31 @@ function CartPage() {
     queryFn: async () => {
       const { data } = await supabase
         .from("vendors")
-        .select("id, logo_url, cover_image_url, offers_free_delivery")
+        .select(
+          "id, logo_url, cover_image_url, offers_free_delivery, type, latitude, longitude, delivery_radius_km",
+        )
         .in("id", vendorIds);
       const byId: Record<
         string,
-        { logo_url: string | null; cover_image_url: string | null; offers_free_delivery: boolean }
+        {
+          logo_url: string | null;
+          cover_image_url: string | null;
+          offers_free_delivery: boolean;
+          type?: string | null;
+          latitude?: number | null;
+          longitude?: number | null;
+          delivery_radius_km?: number | null;
+        }
       > = {};
       for (const v of data ?? []) {
         byId[v.id] = {
           logo_url: v.logo_url,
           cover_image_url: v.cover_image_url,
           offers_free_delivery: v.offers_free_delivery,
+          type: (v as any).type ?? null,
+          latitude: (v as any).latitude ?? null,
+          longitude: (v as any).longitude ?? null,
+          delivery_radius_km: (v as any).delivery_radius_km ?? null,
         };
       }
       return byId;
@@ -95,12 +116,51 @@ function CartPage() {
   const formatAddress = (a: any) =>
     [a.line1, a.line2, a.city, a.postcode].filter(Boolean).join(", ");
 
+  const selectedAddress = (addresses ?? []).find((a: any) => a.id === selectedAddressId);
+
   const resolvedAddress =
-    selectedAddressId === "custom"
-      ? address.trim()
-      : formatAddress((addresses ?? []).find((a: any) => a.id === selectedAddressId) ?? {});
+    selectedAddressId === "custom" ? address.trim() : formatAddress(selectedAddress ?? {});
 
   const vendorCarts = Object.values(carts);
+
+  /* ─── Can these vendors actually reach this address? ─── */
+
+  // Where we're delivering, as coordinates: the saved address if it has them,
+  // otherwise geocode whatever was typed. Cached per address string.
+  const { data: deliveryPoint } = useQuery({
+    queryKey: ["cart-delivery-point", resolvedAddress, selectedAddressId],
+    enabled: resolvedAddress.length > 4,
+    staleTime: 30 * 60 * 1000,
+    queryFn: async (): Promise<[number, number] | null> => {
+      if (
+        selectedAddress
+        && typeof selectedAddress.latitude === "number"
+        && typeof selectedAddress.longitude === "number"
+      ) {
+        return [selectedAddress.latitude, selectedAddress.longitude];
+      }
+      const countryCode = selectedAddress?.country === "UK" ? "gb" : "ng";
+      return geocodeAddress(resolvedAddress, countryCode);
+    },
+  });
+
+  const defaultRadiusFor = (type: string | null | undefined) =>
+    type === "grocery" ? 12 : type === "chef" ? 25 : 10;
+
+  // Only vendors we can actually measure are judged. A vendor without
+  // coordinates is left alone rather than blocked on a guess.
+  const outOfRangeVendors = vendorCarts
+    .map((cart) => {
+      const meta = vendorMeta?.[cart.vendorId];
+      if (!deliveryPoint || !meta) return null;
+      if (typeof meta.latitude !== "number" || typeof meta.longitude !== "number") return null;
+      const km = haversineM(deliveryPoint, [meta.latitude, meta.longitude]) / 1000;
+      const radius = Number(meta.delivery_radius_km) || defaultRadiusFor(meta.type);
+      return km > radius ? { cart, km, radius } : null;
+    })
+    .filter((entry): entry is { cart: (typeof vendorCarts)[number]; km: number; radius: number } =>
+      Boolean(entry),
+    );
 
   // Aggregate summary across every vendor in the cart
   const primaryCurrency = vendorCarts[0]?.currency ?? "NGN";
@@ -162,9 +222,15 @@ function CartPage() {
     return sub < c.minOrder;
   });
   const canCheckout =
-    vendorCarts.length > 0 && failingVendors.length === 0 && !!resolvedAddress && !placing;
+    vendorCarts.length > 0
+    && failingVendors.length === 0
+    && outOfRangeVendors.length === 0
+    && !!resolvedAddress
+    && !placing;
 
-  const placeAllOrders = async () => {
+  // Validate first, then ask for the wallet PIN. Nothing is created or charged
+  // until the PIN is verified.
+  const placeAllOrders = () => {
     if (!resolvedAddress) return toast.error("Please enter a delivery address");
     if (failingVendors.length > 0) {
       const v = failingVendors[0];
@@ -172,7 +238,18 @@ function CartPage() {
         `${v.vendorName} needs a minimum order of ${fmtWith(v.minOrder, v.currency)}`,
       );
     }
+    // Catch this before money moves, not after a rider rejects the job.
+    if (outOfRangeVendors.length > 0) {
+      const { cart, radius } = outOfRangeVendors[0];
+      return toast.error(
+        `${cart.vendorName} only delivers within ${Math.round(radius)} km of their kitchen. Change your address or remove them from the cart.`,
+      );
+    }
 
+    setPinOpen(true);
+  };
+
+  const payAndPlaceOrders = async () => {
     setPlacing(true);
     try {
       const { data: userData } = await supabase.auth.getUser();
@@ -182,7 +259,7 @@ function CartPage() {
         return;
       }
 
-      const w = loadWallet();
+      const w = await refreshWallet();
       if (w.balance < grandTotal) {
         toast.error("Insufficient wallet balance. Please top up your wallet.");
         navigate({ to: "/wallet" });
@@ -216,7 +293,10 @@ function CartPage() {
         await walletPayOrder(orderId);
       }
 
-      toast.success(`${orderIds.length} order${orderIds.length > 1 ? "s" : ""} paid from wallet`);
+      celebrate({
+        title: orderIds.length > 1 ? `${orderIds.length} orders placed` : "Order placed",
+        body: "Paid from your wallet. The kitchen has it now.",
+      });
       navigate({ to: "/orders" });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not place order");
@@ -227,6 +307,7 @@ function CartPage() {
   };
 
   return (
+    <>
     <RoleShell
       topBar={<h1 className="font-display text-lg font-bold">Your cart</h1>}
       showBack
@@ -234,9 +315,8 @@ function CartPage() {
       containerClassName="mx-auto w-full max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:pb-16"
     >
       {vendorCarts.length === 0 ? (
-        <div className="mx-auto mt-12 max-w-2xl rounded-lg border border-dashed border-border bg-muted/30 p-10 text-center">
-          <ShoppingCart className="mx-auto h-10 w-10 text-muted-foreground" />
-          <h2 className="font-display text-xl mt-3">Your cart is empty</h2>
+        <div className="relative mx-auto mt-4 max-w-2xl overflow-hidden rounded-lg bg-muted/50 pt-12 text-center">
+          <h2 className="font-display text-3xl font-semibold tracking-tight">Your cart is empty</h2>
           <p className="text-sm text-muted-foreground mt-1">
             Browse vendors and add something delicious.
           </p>
@@ -246,6 +326,7 @@ function CartPage() {
           >
             Browse vendors
           </Link>
+          <PlateTumble className="mt-2 h-64 sm:h-72" />
         </div>
       ) : (
         <div className="grid gap-6 pb-44 lg:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.65fr)] lg:items-start lg:pb-8">
@@ -317,8 +398,15 @@ function CartPage() {
 
                   {/* Items */}
                   <div className="divide-y divide-border">
+                    <AnimatePresence initial={false}>
                     {cart.items.map((item) => (
-                      <div key={item.menuItemId} className="flex items-center gap-3 p-3.5 sm:p-4">
+                      <motion.div
+                        key={item.menuItemId}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                        className="overflow-hidden"
+                      >
+                      <div className="flex items-center gap-3 p-3.5 sm:p-4">
                         <Link
                           to="/vendor/$slug/item/$itemId"
                           params={{ slug: cart.vendorSlug, itemId: item.menuItemId }}
@@ -372,7 +460,9 @@ function CartPage() {
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
+                      </motion.div>
                     ))}
+                    </AnimatePresence>
                   </div>
 
                   {/* Vendor mini-summary — inline, no checkout button */}
@@ -591,9 +681,29 @@ function CartPage() {
               <div className="relative flex items-center justify-between pt-3 mt-2 border-t border-white/10">
                 <span className="font-bold text-white">Grand total</span>
                 <span className="font-display text-3xl font-semibold tabular-nums text-[#f0bd43]">
-                  {fmtWith(grandTotal, primaryCurrency)}
+                  <CountUp
+                    key={primaryCurrency}
+                    value={grandTotal}
+                    format={(n) => fmtWith(n, primaryCurrency)}
+                  />
                 </span>
               </div>
+              {outOfRangeVendors.length > 0 && (
+                <div className="relative mt-4 rounded-lg bg-red-500/15 p-3 text-xs leading-relaxed text-red-100 ring-1 ring-red-400/30">
+                  <p className="font-bold">Out of delivery range</p>
+                  <ul className="mt-1 space-y-0.5">
+                    {outOfRangeVendors.map(({ cart, km, radius }) => (
+                      <li key={cart.vendorId}>
+                        {cart.vendorName} is {km < 10 ? km.toFixed(1) : Math.round(km)} km away but
+                        only delivers within {Math.round(radius)} km.
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-1.5 opacity-80">
+                    Change your delivery address, or remove {outOfRangeVendors.length === 1 ? "it" : "them"} from the cart.
+                  </p>
+                </div>
+              )}
               <button
                 type="button"
                 onClick={placeAllOrders}
@@ -649,5 +759,18 @@ function CartPage() {
         </div>
       )}
     </RoleShell>
+    {/* Outside the shell so it covers the header and bottom nav. */}
+    <WalletPinDialog
+      open={pinOpen}
+      title="Authorise payment"
+      amountLabel={fmtWith(grandTotal, primaryCurrency)}
+      onClose={() => setPinOpen(false)}
+      onVerified={() => {
+        // Close now: the checkout button shows progress from here.
+        setPinOpen(false);
+        void payAndPlaceOrders();
+      }}
+    />
+    </>
   );
 }

@@ -14,7 +14,7 @@ import {
   UberTd,
   UberStatus,
 } from "@/components/admin/AdminUI";
-import { Smartphone, Tablet, Laptop, ShieldAlert, PowerOff, RotateCcw, Search } from "lucide-react";
+import { Smartphone, Tablet, Laptop, ShieldAlert, PowerOff, RotateCcw, Search } from "@/components/icons";
 import { format } from "date-fns";
 import { toast } from "sonner";
 

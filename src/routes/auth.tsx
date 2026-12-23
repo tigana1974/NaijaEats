@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "@/components/icons";
 import { homeForRole, type AppRole } from "@/hooks/useMyRole";
 import { Logo } from "@/components/naija/Logo";
 import authHero from "@/assets/auth-hero.jpg";

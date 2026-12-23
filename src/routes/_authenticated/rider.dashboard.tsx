@@ -9,7 +9,7 @@ import { RiderDeliveryMap, RiderNavigationOverlay } from "@/components/naija/Rid
 import { useState } from "react";
 import { usePublishRiderLocation } from "@/hooks/useRiderLocation";
 import { toast } from "sonner";
-import { MapPin, Navigation, ChefHat } from "lucide-react";
+import { MapPin, Navigation, ChefHat } from "@/components/icons";
 import {
   PiMopedDuotone,
   PiPackageDuotone,
@@ -17,7 +17,7 @@ import {
   PiWalletDuotone,
   PiFilesDuotone,
   PiChartLineUpDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 
 export const Route = createFileRoute("/_authenticated/rider/dashboard")({
   component: RiderDashboard,

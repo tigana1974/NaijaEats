@@ -17,7 +17,7 @@ import {
   Grid3x3,
   List,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   PiStorefrontDuotone,
   PiForkKnifeDuotone,
@@ -30,7 +30,7 @@ import {
   PiEyeDuotone,
   PiSquaresFourDuotone,
   PiLockKeyDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 
 export const Route = createFileRoute("/_authenticated/vendor/shops")({
   component: ShopsPage,

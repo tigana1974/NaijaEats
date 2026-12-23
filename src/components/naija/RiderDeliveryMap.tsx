@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MapContainer, TileLayer, Marker, CircleMarker, Polyline, useMap } from "react-leaflet";
 import L, { Icon as LeafletIcon } from "leaflet";
-import { MapPinOff, X, LocateFixed, CornerUpRight } from "lucide-react";
+import { MapPinOff, X, LocateFixed, CornerUpRight } from "@/components/icons";
 import {
   geocodeAddress,
   fetchDrivingRoute,

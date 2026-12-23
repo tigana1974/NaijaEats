@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { RoleShell } from "@/components/naija/RoleShell";
 import { useMemo, useState } from "react";
-import { ChevronLeft, Copy, Share2, Users, Check, ReceiptText } from "lucide-react";
+import { ChevronLeft, Copy, Share2, Users, Check, ReceiptText } from "@/components/icons";
 import { toast } from "sonner";
 import {
   createRequest,

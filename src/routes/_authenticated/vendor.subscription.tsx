@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/naija/AppShell";
 import { useMyRole } from "@/hooks/useMyRole";
 import { toast } from "sonner";
+import { useWalletPin } from "@/hooks/useWalletPin";
 import {
   Check,
   X,
@@ -16,7 +17,7 @@ import {
   Zap,
   Crown,
   Rocket,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   PiStorefrontDuotone,
   PiHeadsetDuotone,
@@ -30,7 +31,7 @@ import {
   PiUsersThreeDuotone,
   PiTruckDuotone,
   PiClockDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 
 export const Route = createFileRoute("/_authenticated/vendor/subscription")({
   component: SubscriptionPage,
@@ -244,7 +245,7 @@ const FEATURE_TABLE: { section: string; Icon: React.ComponentType<{ className?: 
 const FAQ = [
   {
     q: "Can I switch or cancel anytime?",
-    a: "Yes. Upgrade, downgrade, or cancel from this page. Changes take effect at the end of your current billing cycle; you keep premium access until then.",
+    a: "Yes, from this page. Changes take effect immediately. Switching to Basic ends your paid features straight away, and the time left isn't refunded. Plans don't renew automatically.",
   },
   {
     q: "How does yearly billing save me money?",
@@ -260,7 +261,7 @@ const FAQ = [
   },
   {
     q: "Is there a free trial for Premium or Pro?",
-    a: "New vendors get a 14-day free trial on Premium. Pro trials are available on request via your account manager.",
+    a: "No. The full price is taken from your wallet when you subscribe. You can stay on Basic for free for as long as you like.",
   },
 ];
 
@@ -282,6 +283,7 @@ function SubscriptionPage() {
   const [billing, setBilling] = useState<Billing>("yearly");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [confirmPlan, setConfirmPlan] = useState<PlanKey | null>(null);
+  const { askPin, pinDialog } = useWalletPin();
 
   useEffect(() => {
     if (typeof window !== "undefined") localStorage.setItem("naija-billing-region", region);
@@ -406,7 +408,7 @@ function SubscriptionPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <TrustItem Icon={ShieldCheck} label="PCI-DSS secured" sub="Paystack + Stripe" />
             <TrustItem Icon={PiClockDuotone} label="Cancel anytime" sub="No lock-in" />
-            <TrustItem Icon={PiSealCheckDuotone} label="14-day free trial" sub="Premium only" />
+            <TrustItem Icon={PiSealCheckDuotone} label="No auto-renewal" sub="Pay only when you choose" />
             <TrustItem Icon={PiUsersThreeDuotone} label="Trusted by 800+ vendors" sub="Across NG & UK" />
           </div>
         </div>
@@ -556,6 +558,7 @@ function SubscriptionPage() {
       </div>
 
       {/* Confirmation modal */}
+      {pinDialog}
       {confirmPlan && (
         <ConfirmSheet
           plan={PLANS.find((p) => p.key === confirmPlan)!}
@@ -565,7 +568,15 @@ function SubscriptionPage() {
           isDowngrade={rank(confirmPlan) < rank(currentPlan)}
           isSame={confirmPlan === currentPlan}
           onClose={() => setConfirmPlan(null)}
-          onConfirm={() => upgrade.mutate(confirmPlan)}
+          onConfirm={() => {
+            // Any paid plan debits the wallet, even when it is a step down.
+            const price = PLANS.find((p) => p.key === confirmPlan)!.price[region][billing];
+            if (price === 0) return upgrade.mutate(confirmPlan);
+            askPin({
+              amountLabel: `${regionMeta.code}${price.toLocaleString()}`,
+              onVerified: () => upgrade.mutate(confirmPlan),
+            });
+          }}
           loading={upgrade.isPending}
         />
       )}
@@ -757,7 +768,7 @@ function PlanCard({
           <>Switch to Basic <ArrowRight className="h-4 w-4" /></>
         ) : (
           <>
-            {plan.key === "premium" ? "Start 14-day trial" : `Upgrade to ${plan.name}`}
+            {`Upgrade to ${plan.name}`}
             <ArrowRight className="h-4 w-4" />
           </>
         )}
@@ -858,18 +869,18 @@ function ConfirmSheet({
           </div>
         </div>
 
-        {!isFree && !isDowngrade && !isSame && (
+        {!isFree && !isSame && (
           <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800">
             <PiSealCheckDuotone className="h-4 w-4 shrink-0 mt-0.5" />
             <span>
-              You're starting a <strong>14-day free trial</strong>. Cancel anytime before it ends and you won't be charged.
+              The full price is <strong>taken from your wallet today</strong>. Your plan doesn't renew automatically.
             </span>
           </div>
         )}
 
         {isDowngrade && (
           <div className="mt-4 rounded-2xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
-            Downgrades take effect at the end of your current billing period. You'll keep your current features until then.
+            You'll lose your current plan's extra features immediately.{isFree && " The time left isn't refunded."}
           </div>
         )}
 
@@ -894,7 +905,7 @@ function ConfirmSheet({
           ) : isFree ? (
             "Switch to Basic"
           ) : (
-            "Confirm & subscribe"
+            "Pay & subscribe"
           )}
         </button>
 

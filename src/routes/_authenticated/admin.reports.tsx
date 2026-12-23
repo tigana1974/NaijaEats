@@ -25,7 +25,7 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import { Download, FileText } from "lucide-react";
+import { Download, FileText } from "@/components/icons";
 import { toast } from "sonner";
 import { useState } from "react";
 import { exportCsv, printHtml } from "@/lib/csv";

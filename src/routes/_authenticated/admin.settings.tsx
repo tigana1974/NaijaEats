@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { PageHeader, PageBody, KpiCard, Card, CardHeader, btn } from "@/components/admin/AdminUI";
-import { Settings2, Globe, Coins, Bell, CheckCircle2, XCircle } from "lucide-react";
+import { Settings2, Globe, Coins, Bell, CheckCircle2, XCircle } from "@/components/icons";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 

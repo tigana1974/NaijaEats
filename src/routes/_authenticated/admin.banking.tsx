@@ -16,7 +16,7 @@ import {
   UberTd,
   UberStatus,
 } from "@/components/admin/AdminUI";
-import { Building2, ShieldCheck, AlertTriangle, CheckCircle2, XCircle, Landmark } from "lucide-react";
+import { Building2, ShieldCheck, AlertTriangle, CheckCircle2, XCircle, Landmark } from "@/components/icons";
 import { toast } from "sonner";
 import { exportCsv } from "@/lib/csv";
 

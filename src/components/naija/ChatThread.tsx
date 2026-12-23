@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { Send, X, Check, CheckCheck, Smile, Square } from "lucide-react";
+import { Send, X, Check, CheckCheck, Smile, Square } from "@/components/icons";
 import {
   PiPlusDuotone,
   PiImagesDuotone,
@@ -11,9 +11,10 @@ import {
   PiMicrophoneDuotone,
   PiCameraDuotone,
   PiCurrencyNgnDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import { toast } from "sonner";
-import { loadWallet, sendToUser, walletCharge } from "@/lib/wallet";
+import { refreshWallet, sendToUser, walletCharge } from "@/lib/wallet";
+import { useWalletPin } from "@/hooks/useWalletPin";
 import { useDrawerOpen } from "@/hooks/useDrawerOpen";
 import { PayableInvoiceCard } from "@/components/naija/PayableInvoiceCard";
 import {
@@ -21,6 +22,7 @@ import {
   createChatInvoice,
   loadChatInvoices,
   parseChatInvoiceCode,
+  formatInvoiceAmount,
   payChatInvoice,
 } from "@/lib/chatInvoices";
 
@@ -154,6 +156,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
   const [invoiceAmount, setInvoiceAmount] = useState("");
   const [invoiceNote, setInvoiceNote] = useState("");
   const [payingInvoiceId, setPayingInvoiceId] = useState<string | null>(null);
+  const { askPin, pinDialog } = useWalletPin();
   const [paidInvoices, setPaidInvoices] = useState<Set<string>>(() => loadPaidSet());
   const [pulseInvoiceId, setPulseInvoiceId] = useState<string | null>(null);
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
@@ -467,7 +470,16 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
     }
   };
 
-  const handlePayInvoice = async (msgId: string, amount: number, code?: string) => {
+  const handlePayInvoice = (msgId: string, amount: number, code?: string) => {
+    if (!code && paidInvoices.has(msgId)) return;
+    const currency = (code && invoicesByCode.get(code)?.currency) || "NGN";
+    askPin({
+      amountLabel: formatInvoiceAmount(amount, currency),
+      onVerified: () => void payInvoice(msgId, amount, code),
+    });
+  };
+
+  const payInvoice = async (msgId: string, amount: number, code?: string) => {
     if (code) {
       setPayingInvoiceId(msgId);
       try {
@@ -487,7 +499,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
     if (paidInvoices.has(msgId)) return;
     setPayingInvoiceId(msgId);
     try {
-      const w = loadWallet();
+      const w = await refreshWallet();
       if (w.balance < amount) {
         toast.error("Insufficient wallet balance — top up first");
         return;
@@ -1128,6 +1140,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
         />
       </form>
 
+      {pinDialog}
       {viewInvoice && (
         <InvoiceModal
           invoice={viewInvoice}

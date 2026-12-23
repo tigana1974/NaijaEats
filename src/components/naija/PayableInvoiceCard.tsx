@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
-import { Check, Copy, Send, Share2, ShieldCheck } from "lucide-react";
-import { PiCurrencyNgnDuotone, PiReceiptDuotone, PiWhatsappLogoDuotone } from "react-icons/pi";
+import { Check, Copy, Send, Share2, ShieldCheck } from "@/components/icons";
+import { PiCurrencyNgnDuotone, PiReceiptDuotone, PiWhatsappLogoDuotone } from "@/components/icons";
 import { toast } from "sonner";
 
 import { chatInvoiceUrl, formatInvoiceAmount, shareChatInvoiceWithUser } from "@/lib/chatInvoices";

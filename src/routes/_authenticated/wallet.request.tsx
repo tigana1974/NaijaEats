@@ -16,7 +16,7 @@ import {
   X,
   Trash2,
   CheckCircle2,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   PiWhatsappLogoDuotone,
   PiPaperPlaneTiltDuotone,
@@ -24,7 +24,7 @@ import {
   PiCurrencyNgnDuotone,
   PiClockCounterClockwiseDuotone,
   PiCheckCircleDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import { toast } from "sonner";
 import {
   createRequest,

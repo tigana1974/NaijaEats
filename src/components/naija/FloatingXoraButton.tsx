@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/components/icons";
 
 /**
  * Small round FAB parked in the bottom-right of the viewport. Opens the Xora

@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { PageHeader, PageBody, Card, CardHeader, TableWrap, Thead, Th, Tr, Td } from "@/components/admin/AdminUI";
-import { Star, StarOff } from "lucide-react";
+import { Star, StarOff } from "@/components/icons";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/store-groups")({

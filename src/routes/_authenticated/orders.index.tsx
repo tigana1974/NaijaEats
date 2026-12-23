@@ -1,11 +1,11 @@
-import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ShoppingBag, ChevronRight, Clock3, PackageCheck, XCircle } from "lucide-react";
+import { ShoppingBag, ChevronRight, Clock3, PackageCheck, XCircle } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { CustomerShell } from "@/components/naija/CustomerShell";
 
-export const Route = createFileRoute("/_authenticated/orders")({
+export const Route = createFileRoute("/_authenticated/orders/")({
   component: OrdersPage,
 });
 
@@ -32,14 +32,6 @@ const fmt = (n: number, currency = "NGN") =>
   );
 
 function OrdersPage() {
-  // /orders/$orderId is generated as a CHILD of this route, so navigating to an
-  // order detail renders THIS component as its parent layout. Without yielding
-  // to <Outlet /> the child had nowhere to render and users just saw the orders
-  // list again ("it takes me back to My Orders"). Render only the outlet when a
-  // child route is active.
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isChildRoute = pathname.replace(/\/+$/, "") !== "/orders";
-
   const { user } = Route.useRouteContext();
   const [filter, setFilter] = useState<"all" | "active" | "delivered" | "cancelled">("all");
   const { data: orders, isLoading } = useQuery({
@@ -67,10 +59,6 @@ function OrdersPage() {
     activeStatuses.includes(order.status),
   ).length;
   const deliveredCount = (orders ?? []).filter((order: any) => order.status === "delivered").length;
-
-  // Placed after all hooks so hook order stays stable between the list and the
-  // nested order-detail route.
-  if (isChildRoute) return <Outlet />;
 
   return (
     <CustomerShell
@@ -142,9 +130,10 @@ function OrdersPage() {
           ) : filteredOrders.length > 0 ? (
             <ul className="grid gap-4 md:grid-cols-2">
               {filteredOrders.map((o: any) => (
-                <li key={o.id}>
-                  <a
-                    href={`/orders/${encodeURIComponent(o.id)}`}
+                <li key={o.id} className="min-w-0">
+                  <Link
+                    to="/orders/$orderId"
+                    params={{ orderId: o.id }}
                     className="group flex min-h-28 items-center gap-4 rounded-lg border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 hover:shadow-[0_14px_34px_-26px_rgba(0,0,0,0.5)]"
                   >
                     <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-zinc-100">
@@ -192,7 +181,7 @@ function OrdersPage() {
                       {fmt(Number(o.total), o.currency)}
                     </div>
                     <ChevronRight className="h-4 w-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-zinc-700" />
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

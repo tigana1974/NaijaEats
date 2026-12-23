@@ -31,7 +31,7 @@ import {
   ClipboardList,
   BookOpen,
   Trophy,
-} from "lucide-react";
+} from "@/components/icons";
 
 export const Route = createFileRoute("/_authenticated/admin/dashboard")({
   component: AdminDashboard,

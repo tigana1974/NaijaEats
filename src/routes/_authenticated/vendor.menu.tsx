@@ -6,7 +6,7 @@ import { AppShell } from "@/components/naija/AppShell";
 import { useMyRole } from "@/hooks/useMyRole";
 import { useVendorStore } from "@/hooks/useVendorStore";
 import { toast } from "sonner";
-import { Plus, Trash2, Pencil, Upload, Loader2 } from "lucide-react";
+import { Plus, Trash2, Pencil, Upload, Loader2 } from "@/components/icons";
 
 export const Route = createFileRoute("/_authenticated/vendor/menu")({
   component: VendorMenu,

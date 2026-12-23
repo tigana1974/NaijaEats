@@ -12,15 +12,17 @@ import {
   ShieldCheck,
   Sparkles,
   Users,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   PiClockCounterClockwiseDuotone,
   PiForkKnifeDuotone,
   PiHandCoinsDuotone,
   PiUsersThreeDuotone,
   PiWalletDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import { toast } from "sonner";
+import { AdirePattern } from "@/components/motion/AdirePattern";
+import { CountUp } from "@/components/motion/CountUp";
 
 import { RoleShell } from "@/components/naija/RoleShell";
 import { useMyProfile } from "@/hooks/useMyProfile";
@@ -170,8 +172,13 @@ function WalletPage() {
           </div>
         </header>
 
-        <section className="mt-6 rounded-lg bg-[#171714] p-5 text-white shadow-[0_24px_70px_-38px_rgba(0,0,0,0.7)] sm:p-8 lg:p-10">
-          <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+        <section className="relative mt-6 overflow-hidden rounded-lg bg-[#1b2350] p-5 text-white shadow-[0_24px_70px_-38px_rgba(27,35,80,0.9)] sm:p-8 lg:p-10">
+          {/* Fades out behind the balance so the figure stays easy to read. */}
+          <AdirePattern
+            seed={profile?.username || "naijaeats"}
+            className="opacity-40 [mask-image:linear-gradient(100deg,transparent_30%,black_85%)]"
+          />
+          <div className="relative flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-white/60">
                 <PiWalletDuotone className="h-5 w-5 text-[#e9b949]" /> Available balance
@@ -188,7 +195,7 @@ function WalletPage() {
                     hidden ? "select-none blur-[7px]" : ""
                   }`}
                 >
-                  {fmt(wallet.balance)}
+                  <CountUp value={wallet.balance} format={fmt} />
                 </span>
               </button>
             </div>

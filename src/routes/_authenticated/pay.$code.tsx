@@ -1,10 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ChevronLeft, ShieldCheck, HandCoins } from "lucide-react";
+import { ChevronLeft, ShieldCheck, HandCoins } from "@/components/icons";
 import { RoleShell } from "@/components/naija/RoleShell";
-import { loadWallet, lookupRequest, payRequestByCode } from "@/lib/wallet";
+import { refreshWallet, lookupRequest, payRequestByCode } from "@/lib/wallet";
 import { toast } from "sonner";
+import { useWalletPin } from "@/hooks/useWalletPin";
 
 export const Route = createFileRoute("/_authenticated/pay/$code")({
   component: PayRequestPage,
@@ -18,6 +19,7 @@ function PayRequestPage() {
   const navigate = useNavigate();
   const [paying, setPaying] = useState(false);
   const [done, setDone] = useState(false);
+  const { askPin, pinDialog } = useWalletPin();
 
   const { data: request, isLoading, error } = useQuery({
     queryKey: ["pay-request", code],
@@ -27,14 +29,14 @@ function PayRequestPage() {
 
   const pay = async () => {
     if (!request) return;
-    const w = loadWallet();
-    if (w.balance < request.amount) {
-      toast.error("Insufficient wallet balance — top up first");
-      navigate({ to: "/wallet/top-up" });
-      return;
-    }
     setPaying(true);
     try {
+      const w = await refreshWallet();
+      if (w.balance < request.amount) {
+        toast.error("Insufficient wallet balance — top up first");
+        navigate({ to: "/wallet/top-up" });
+        return;
+      }
       await payRequestByCode(code);
       setDone(true);
       toast.success(`Paid ${fmt(request.amount)} to ${request.requester_name}`);
@@ -47,6 +49,7 @@ function PayRequestPage() {
 
   return (
     <RoleShell hideBottomNav>
+      {pinDialog}
       <div className="mx-auto max-w-md px-4 sm:px-6 py-8">
         <Link to="/wallet" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
           <ChevronLeft className="h-4 w-4" /> Wallet
@@ -96,7 +99,7 @@ function PayRequestPage() {
                 </div>
               )}
               <button
-                onClick={pay}
+                onClick={() => askPin({ amountLabel: fmt(request.amount), onVerified: () => void pay() })}
                 disabled={paying}
                 className="mt-6 w-full h-12 rounded-2xl bg-gradient-to-r from-[var(--brand-clay)] to-[oklch(0.58_0.22_35)] text-white text-sm font-bold shadow-lg hover:shadow-xl active:scale-[0.99] transition disabled:opacity-60"
               >

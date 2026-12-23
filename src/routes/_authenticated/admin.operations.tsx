@@ -8,7 +8,7 @@ import {
   UberPageTitle,
   UberKpi,
 } from "@/components/admin/AdminUI";
-import { Clock, Bike, CheckCircle2, AlertTriangle, Route as RouteIcon, Package } from "lucide-react";
+import { Clock, Bike, CheckCircle2, AlertTriangle, Route as RouteIcon, Package } from "@/components/icons";
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from "recharts";

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AlertCircle, ArrowUpRight, ChevronDown, Download, Filter, Search, Sparkles } from "lucide-react";
+import { AlertCircle, ArrowUpRight, ChevronDown, Download, Filter, Search, Sparkles } from "@/components/icons";
 
 /** Page header with title, description, and action buttons. */
 export function PageHeader({

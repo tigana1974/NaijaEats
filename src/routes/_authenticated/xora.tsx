@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Send, Sparkles, Trash2, RotateCcw, ArrowUp } from "lucide-react";
+import { ArrowLeft, Send, Sparkles, Trash2, RotateCcw, ArrowUp } from "@/components/icons";
 import {
   PiForkKnifeDuotone,
   PiCalendarCheckDuotone,
@@ -8,7 +8,7 @@ import {
   PiPercentDuotone,
   PiStorefrontDuotone,
   PiWalletDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import {
   loadThread,
   saveThread,

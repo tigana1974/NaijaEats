@@ -13,7 +13,7 @@ import {
   UberTd,
   uberBtn,
 } from "@/components/admin/AdminUI";
-import { Copy, KeyRound, ShieldCheck, ScrollText, Lock } from "lucide-react";
+import { Copy, KeyRound, ShieldCheck, ScrollText, Lock } from "@/components/icons";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/access")({

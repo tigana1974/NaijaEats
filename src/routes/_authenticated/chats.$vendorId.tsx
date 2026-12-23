@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { CustomerShell } from "@/components/naija/CustomerShell";
 import { ChatThread } from "@/components/naija/ChatThread";
-import { ArrowLeft, Info, MoreHorizontal, Trash } from "lucide-react";
+import { ArrowLeft, Info, MoreHorizontal, Trash } from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,

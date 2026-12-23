@@ -12,7 +12,7 @@ import {
   ChevronUp,
   Zap,
   Crown,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   PiTruckDuotone,
   PiPercentDuotone,
@@ -27,7 +27,7 @@ import {
   PiGiftDuotone,
   PiCrownDuotone,
   PiForkKnifeDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import { toast } from "sonner";
 import {
   loadCustomerPlan,
@@ -38,7 +38,9 @@ import {
   type CustomerPlan,
   type BillingRegion,
   type BillingCadence,
+  NAIJA_ONE_ON_SALE,
 } from "@/lib/premium";
+import { useWalletPin } from "@/hooks/useWalletPin";
 import { offerPlatter } from "@/assets/landing-images";
 
 export const Route = createFileRoute("/_authenticated/subscription")({
@@ -199,7 +201,7 @@ const COMPARISON: {
 const FAQ = [
   {
     q: "Can I cancel Naija One anytime?",
-    a: "Yes. Cancel from this page and you'll keep your premium benefits until the end of your billing period.",
+    a: "Yes, by switching to Basic on this page. Your benefits end immediately and the time left isn't refunded. Naija One doesn't renew automatically, so to use all the time you've paid for, just let it run out.",
   },
   {
     q: "How does yearly billing save me money?",
@@ -231,6 +233,7 @@ function SubscriptionPage() {
   const [current, setCurrent] = useState<CustomerPlan>(() => loadCustomerPlan());
   const [confirmPlan, setConfirmPlan] = useState<CustomerPlan | null>(null);
   const [processing, setProcessing] = useState(false);
+  const { askPin, pinDialog } = useWalletPin();
 
   useEffect(() => {
     const refresh = () => setCurrent(loadCustomerPlan());
@@ -348,6 +351,13 @@ function SubscriptionPage() {
           </div>
         </div>
 
+        {!NAIJA_ONE_ON_SALE && (
+          <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <strong>Naija One isn't on sale right now.</strong> We're still getting its benefits
+            ready, so you can't subscribe yet.
+          </div>
+        )}
+
         {/* Plans */}
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
           {PLANS.map((plan) => (
@@ -367,7 +377,7 @@ function SubscriptionPage() {
         <div className="mt-6 rounded-lg border border-border bg-card p-5 sm:p-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <TrustItem Icon={ShieldCheck} label="Secure payments" sub="Paystack & Stripe" />
-            <TrustItem Icon={PiSealCheckDuotone} label="7-day free trial" sub="Naija One" />
+            <TrustItem Icon={PiSealCheckDuotone} label="No auto-renewal" sub="Pay only when you choose" />
             <TrustItem Icon={PiConfettiDuotone} label="Cancel anytime" sub="No lock-in" />
             <TrustItem Icon={PiCookingPotDuotone} label="800+ chefs & stores" sub="NG & UK" />
           </div>
@@ -504,6 +514,7 @@ function SubscriptionPage() {
         </div>
       </div>
 
+      {pinDialog}
       {confirmPlan && (
         <ConfirmSheet
           plan={PLANS.find((p) => p.key === confirmPlan)!}
@@ -514,7 +525,15 @@ function SubscriptionPage() {
           isDowngrade={rank(confirmPlan) < rank(current)}
           loading={processing}
           onClose={() => !processing && setConfirmPlan(null)}
-          onConfirm={() => confirmChoice(confirmPlan)}
+          onConfirm={() => {
+            // Downgrading costs nothing, so only a purchase needs the PIN.
+            if (confirmPlan === "basic") return void confirmChoice(confirmPlan);
+            const price = PLANS.find((p) => p.key === confirmPlan)!.price[region][billing];
+            askPin({
+              amountLabel: `${regionMeta.code}${price.toLocaleString()}`,
+              onVerified: () => void confirmChoice(confirmPlan),
+            });
+          }}
         />
       )}
     </CustomerShell>
@@ -619,6 +638,7 @@ function PlanCard({
         : price.toLocaleString();
   const isFree = price === 0;
   const featured = plan.featured;
+  const paused = !NAIJA_ONE_ON_SALE && !isFree && !isCurrent;
 
   return (
     <div
@@ -696,9 +716,9 @@ function PlanCard({
 
       <button
         onClick={onSelect}
-        disabled={isCurrent}
+        disabled={isCurrent || paused}
         className={`mt-6 inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-lg text-sm font-bold transition-all ${
-          isCurrent
+          isCurrent || paused
             ? "bg-zinc-100 text-zinc-500 cursor-default"
             : featured
               ? "bg-[#171714] text-white hover:bg-black active:scale-[0.99]"
@@ -711,6 +731,8 @@ function PlanCard({
           <>
             <Check className="h-4 w-4" strokeWidth={3} /> Current plan
           </>
+        ) : paused ? (
+          "Not on sale right now"
         ) : isFree ? (
           <>
             Switch to Basic <ArrowRight className="h-4 w-4" />
@@ -718,7 +740,7 @@ function PlanCard({
         ) : (
           <>
             {plan.key === "naija_one"
-              ? "Start 7-day trial"
+              ? "Get Naija One"
               : `Upgrade to ${plan.name.split(" ").pop()}`}
             <ArrowRight className="h-4 w-4" />
           </>
@@ -837,15 +859,15 @@ function ConfirmSheet({
           <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
             <PiSealCheckDuotone className="h-4 w-4 shrink-0 mt-0.5" />
             <span>
-              You're starting a <strong>7-day free trial</strong>. Cancel any time before it ends
-              and you won't be charged.
+              The full price is <strong>taken from your wallet today</strong>. Your plan doesn't
+              renew automatically.
             </span>
           </div>
         )}
 
         {isDowngrade && (
           <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-            Downgrades take effect at the end of your current billing period.
+            Your Naija One benefits end immediately and the time left isn't refunded.
           </div>
         )}
 
@@ -870,7 +892,7 @@ function ConfirmSheet({
           ) : isFree ? (
             "Switch to Basic"
           ) : (
-            "Start trial & subscribe"
+            "Pay & subscribe"
           )}
         </button>
 

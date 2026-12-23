@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ChatThread } from "@/components/naija/ChatThread";
 import { useMyRole } from "@/hooks/useMyRole";
 import { RoleShell } from "@/components/naija/RoleShell";
-import { ArrowLeft, Info, MoreHorizontal, Trash } from "lucide-react";
+import { ArrowLeft, Info, MoreHorizontal, Trash } from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,

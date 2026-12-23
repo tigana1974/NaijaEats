@@ -15,7 +15,7 @@ import {
   UberStatus,
   formatMoney
 } from "@/components/admin/AdminUI";
-import { FileText, Percent, Calendar, Download, AlertCircle } from "lucide-react";
+import { FileText, Percent, Calendar, Download, AlertCircle } from "@/components/icons";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { printHtml } from "@/lib/csv";

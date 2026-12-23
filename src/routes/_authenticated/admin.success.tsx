@@ -13,7 +13,7 @@ import {
   UberTr,
   UberTd,
 } from "@/components/admin/AdminUI";
-import { TrendingUp, Star, Store, ShieldCheck } from "lucide-react";
+import { TrendingUp, Star, Store, ShieldCheck } from "@/components/icons";
 import { 
   ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ZAxis
 } from "recharts";

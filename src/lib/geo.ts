@@ -76,6 +76,173 @@ export async function geocodeAddress(
   }
 }
 
+/** A resolved place: coordinates plus the human-readable parts of the address. */
+export type ResolvedPlace = {
+  lat: number;
+  lng: number;
+  /** Short display label, e.g. "Lekki Phase 1, Lagos". */
+  label: string;
+  city: string | null;
+  state: string | null;
+  /** ISO-2 country code where known (NG, GB). */
+  country: string | null;
+};
+
+/**
+ * Coordinates → place. Used after a browser geolocation fix so we can show the
+ * customer what we think we found and let them correct it.
+ */
+export async function reverseGeocode(lat: number, lng: number): Promise<ResolvedPlace | null> {
+  // 1) Google, via our server proxy.
+  try {
+    const res = await fetch(`/api/geocode?lat=${lat}&lng=${lng}`);
+    if (res.ok) {
+      const j = (await res.json()) as Partial<ResolvedPlace> & { label?: string | null };
+      if (typeof j.lat === "number" && typeof j.lng === "number") {
+        return {
+          lat: j.lat,
+          lng: j.lng,
+          label: shortLabel(j.label ?? null, j.city ?? null, j.state ?? null),
+          city: j.city ?? null,
+          state: j.state ?? null,
+          country: normalizeCountry(j.country ?? null),
+        };
+      }
+    }
+  } catch {
+    /* fall through to Nominatim */
+  }
+
+  // 2) Fallback: Nominatim reverse (free, no key).
+  try {
+    const params = new URLSearchParams({
+      format: "jsonv2",
+      lat: String(lat),
+      lon: String(lng),
+      zoom: "14",
+    });
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?${params}`, {
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    const j = (await res.json()) as {
+      display_name?: string;
+      address?: Record<string, string>;
+    };
+    const a = j.address ?? {};
+    const city = a.city || a.town || a.village || a.suburb || a.county || null;
+    const state = a.state || null;
+    return {
+      lat,
+      lng,
+      label: shortLabel(j.display_name ?? null, city, state),
+      city,
+      state,
+      country: normalizeCountry(a.country_code ? a.country_code.toUpperCase() : null),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Free-text place search for the "where" box — returns a handful of candidate
+ * places rather than a single best guess, so the user picks.
+ */
+export async function searchPlaces(
+  query: string,
+  countryCodes?: string,
+  limit = 5,
+): Promise<ResolvedPlace[]> {
+  const q = query.trim();
+  if (q.length < 3) return [];
+
+  try {
+    const params = new URLSearchParams({
+      format: "jsonv2",
+      limit: String(limit),
+      addressdetails: "1",
+      q,
+    });
+    if (countryCodes) params.set("countrycodes", countryCodes);
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) return [];
+    const results = (await res.json()) as {
+      lat: string;
+      lon: string;
+      display_name?: string;
+      address?: Record<string, string>;
+    }[];
+    return (results ?? []).map((r) => {
+      const a = r.address ?? {};
+      const city = a.city || a.town || a.village || a.suburb || a.county || null;
+      const state = a.state || null;
+      return {
+        lat: Number(r.lat),
+        lng: Number(r.lon),
+        label: shortLabel(r.display_name ?? null, city, state),
+        city,
+        state,
+        country: normalizeCountry(a.country_code ? a.country_code.toUpperCase() : null),
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Geocoders return the full postal chain ("12, Allen Avenue, Ikeja, Lagos,
+ * 100271, Nigeria"). Keep the leading two parts — enough to recognise, short
+ * enough for a header chip.
+ */
+function shortLabel(formatted: string | null, city: string | null, state: string | null) {
+  if (formatted) {
+    const parts = formatted
+      .split(",")
+      .map((p) => p.trim())
+      .filter(Boolean);
+    if (parts.length > 2) return parts.slice(0, 2).join(", ");
+    if (parts.length) return parts.join(", ");
+  }
+  return [city, state].filter(Boolean).join(", ") || "Unknown location";
+}
+
+/** The app talks in NG / UK; geocoders say NG / GB. */
+function normalizeCountry(code: string | null) {
+  if (!code) return null;
+  const upper = code.toUpperCase();
+  if (upper === "GB" || upper === "UK") return "UK";
+  return upper;
+}
+
+/**
+ * Turn a vendor's address fields into the coordinate columns `vendors_near()`
+ * searches on. Returns null when the address can't be resolved — callers should
+ * still save the rest of the record; the vendor simply won't appear in
+ * proximity results until their address can be placed.
+ */
+export async function geocodeVendorLocation(parts: {
+  address_line?: string | null;
+  city?: string | null;
+  state?: string | null;
+  country?: string | null;
+}): Promise<{ latitude: number; longitude: number; geocoded_at: string } | null> {
+  const query = [parts.address_line, parts.city, parts.state]
+    .map((p) => (p ?? "").trim())
+    .filter(Boolean)
+    .join(", ");
+  if (!query) return null;
+
+  const countryCodes = parts.country === "UK" ? "gb" : parts.country === "NG" ? "ng" : undefined;
+  const point = await geocodeAddress(query, countryCodes);
+  if (!point) return null;
+
+  return { latitude: point[0], longitude: point[1], geocoded_at: new Date().toISOString() };
+}
+
 export type RouteStep = {
   /** Human instruction, e.g. "Turn left onto Allen Avenue". */
   instruction: string;

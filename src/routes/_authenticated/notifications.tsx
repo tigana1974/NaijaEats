@@ -9,7 +9,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Trash2,
-} from "lucide-react";
+} from "@/components/icons";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";

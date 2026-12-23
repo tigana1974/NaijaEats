@@ -1,3 +1,5 @@
+import type { Database } from "@/integrations/supabase/types";
+
 /**
  * Xora action contract.
  *
@@ -16,12 +18,24 @@ export type XoraAction =
       type: "add_to_cart";
       label: string;
       quantity: number;
-      vendor: { id: string; name: string; slug: string; currency: string; deliveryFee: number; minOrder: number };
+      vendor: {
+        id: string;
+        name: string;
+        slug: string;
+        currency: string;
+        deliveryFee: number;
+        minOrder: number;
+      };
       item: { menuItemId: string; name: string; price: number; imageUrl?: string | null };
     }
   | { type: "open_checkout"; label: string }
   | { type: "confirm_payment"; orderId: string; amount: number; currency: string; label: string }
-  | { type: "set_order_status"; orderId: string; status: string; label: string }
+  | {
+      type: "set_order_status";
+      orderId: string;
+      status: Database["public"]["Enums"]["order_status"];
+      label: string;
+    }
   | {
       type: "fund_wallet";
       label: string;
@@ -42,20 +56,51 @@ export function requiresConfirmation(action: XoraAction): boolean {
 /** Whitelisted in-app destinations Xora may open, per role. */
 export const ALLOWED_ROUTES: Record<string, string[]> = {
   customer: [
-    "/discover", "/chefs", "/restaurants", "/groceries", "/search",
-    "/cart", "/orders", "/wallet", "/wallet/top-up", "/wallet/send",
-    "/wallet/request", "/wallet/split", "/referrals", "/subscription",
-    "/book", "/book/build", "/chats", "/account", "/notifications", "/help",
+    "/discover",
+    "/chefs",
+    "/restaurants",
+    "/groceries",
+    "/search",
+    "/cart",
+    "/orders",
+    "/wallet",
+    "/wallet/top-up",
+    "/wallet/send",
+    "/wallet/request",
+    "/wallet/split",
+    "/referrals",
+    "/subscription",
+    "/book",
+    "/book/build",
+    "/chats",
+    "/account",
+    "/notifications",
+    "/help",
   ],
   vendor: [
-    "/vendor/dashboard", "/vendor/orders", "/vendor/menu", "/vendor/shops",
-    "/vendor/earnings", "/vendor/messages", "/vendor/profile", "/vendor/subscription",
+    "/vendor/dashboard",
+    "/vendor/orders",
+    "/vendor/menu",
+    "/vendor/shops",
+    "/vendor/earnings",
+    "/vendor/messages",
+    "/vendor/profile",
+    "/vendor/subscription",
   ],
   rider: ["/rider/dashboard", "/rider/available", "/rider/earnings", "/rider/documents"],
   admin: [
-    "/admin/dashboard", "/admin/orders", "/admin/stores", "/admin/customers",
-    "/admin/payouts", "/admin/reports", "/admin/riders", "/admin/menu",
-    "/admin/offers", "/admin/users", "/admin/documents", "/admin/reviews",
+    "/admin/dashboard",
+    "/admin/orders",
+    "/admin/stores",
+    "/admin/customers",
+    "/admin/payouts",
+    "/admin/reports",
+    "/admin/riders",
+    "/admin/menu",
+    "/admin/offers",
+    "/admin/users",
+    "/admin/documents",
+    "/admin/reviews",
   ],
 };
 
