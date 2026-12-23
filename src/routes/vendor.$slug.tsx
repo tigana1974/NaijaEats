@@ -388,7 +388,7 @@ function GroceryStoreLayout({
           ),
         }))
         .filter(({ items }: any) => items.length > 0)
-    : grouped;
+    : grouped.filter(({ items }: any) => items.length > 0);
 
   return (
     <div className="min-h-dvh bg-[#f5f7f2] pb-32">
@@ -724,34 +724,18 @@ function MenuSection({ grouped, vendor }: any) {
       <div className="mx-auto mt-8 max-w-7xl space-y-14 px-4 sm:px-6">
         {tab === "menu" ? (
           // Full menu grouped by category
-          grouped.map(({ category, items }: any) => (
-            <section key={category.id} id={`category-${category.id}`} className="scroll-mt-24">
-              <div className="flex items-end justify-between gap-3 mb-6">
-                <h3 className="font-display text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">
-                  {category.name}
-                </h3>
-                <span className="text-xs font-semibold text-zinc-400">
-                  {items.length} item{items.length === 1 ? "" : "s"}
-                </span>
-              </div>
-              {items.length === 0 ? (
-                <div className="rounded-lg bg-white p-10 text-center text-sm text-zinc-400 shadow-card">
-                  Nothing in this section yet.
-                </div>
-              ) : (
-                <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
-                  {items.map((item: any) => (
-                    <HorizontalFoodCard
-                      key={item.id}
-                      vendor={vendor}
-                      item={item}
-                      priceLabel={fmtPrice(item.price)}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
-          ))
+          <MenuShelves
+            grouped={grouped}
+            columns={[1, 2, 2]}
+            renderItem={(item) => (
+              <HorizontalFoodCard
+                key={item.id}
+                vendor={vendor}
+                item={item}
+                priceLabel={fmtPrice(item.price)}
+              />
+            )}
+          />
         ) : (
           // New / Trending flat list
           <FilteredList
@@ -774,33 +758,68 @@ function MenuSection({ grouped, vendor }: any) {
 
 function GroceryMenuSection({ grouped, vendor }: any) {
   return (
-    <div className="mx-auto mt-8 max-w-7xl space-y-12 px-4 sm:px-6">
-      {grouped.map(({ category, items }: any) => (
-        <section key={category.id} id={`category-${category.id}`} className="scroll-mt-24">
-          <div className="flex items-end justify-between mb-5">
-            <h3 className="font-display text-2xl font-bold text-zinc-900 tracking-tight">
-              {category.name}
-            </h3>
-            <span className="text-xs font-semibold text-zinc-400">
-              {items.length} item{items.length === 1 ? "" : "s"}
-            </span>
-          </div>
-          {items.length === 0 ? (
-            <p className="text-zinc-400 text-sm">Nothing in this section yet.</p>
-          ) : (
-            <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
-              {items.map((item: any) => (
-                <GroceryCard
-                  key={item.id}
-                  vendor={vendor}
-                  item={item}
-                  priceLabel={`${vendor.currency === "GBP" ? "£" : "₦"}${Number(item.price).toLocaleString()}`}
-                />
-              ))}
+    <div className="mx-auto mt-8 max-w-7xl px-4 sm:px-6">
+      <MenuShelves
+        grouped={grouped}
+        columns={[2, 4, 5]}
+        renderItem={(item) => (
+          <GroceryCard
+            key={item.id}
+            vendor={vendor}
+            item={item}
+            priceLabel={`${vendor.currency === "GBP" ? "£" : "₦"}${Number(item.price).toLocaleString()}`}
+          />
+        )}
+      />
+    </div>
+  );
+}
+
+/**
+ * Categories as shelves that share rows. Each one is only as wide as its items
+ * need, so a category with a single product sits beside the next instead of
+ * leaving the rest of the row blank.
+ */
+function MenuShelves({
+  grouped,
+  columns,
+  renderItem,
+}: {
+  grouped: { category: { id: string; name: string }; items: any[] }[];
+  /** Columns on phones, tablets and desktops. */
+  columns: [phone: number, tablet: number, desktop: number];
+  renderItem: (item: any) => React.ReactNode;
+}) {
+  const vars = (count: number) =>
+    Object.fromEntries(
+      columns.map((max, i) => [`--${"abc"[i]}`, Math.min(max, count)]),
+    ) as React.CSSProperties;
+  const tracks =
+    "grid gap-x-4 [grid-template-columns:repeat(var(--a),minmax(0,1fr))] md:[grid-template-columns:repeat(var(--b),minmax(0,1fr))] lg:[grid-template-columns:repeat(var(--c),minmax(0,1fr))]";
+
+  return (
+    <div className={`${tracks} grid-flow-row-dense`} style={vars(Infinity)}>
+      {grouped
+        .filter(({ items }) => items.length > 0)
+        .map(({ category, items }) => (
+          <section
+            key={category.id}
+            id={`category-${category.id}`}
+            style={vars(items.length)}
+            // Two shared rows, so headings and cards line up across neighbours.
+            className="row-span-2 grid scroll-mt-24 grid-rows-subgrid pb-10 [grid-column:span_var(--a)] md:[grid-column:span_var(--b)] lg:[grid-column:span_var(--c)]"
+          >
+            <div className="flex items-end justify-between gap-3 pb-4">
+              <h3 className="min-w-0 font-display text-xl font-bold leading-tight tracking-tight text-zinc-900 sm:text-2xl">
+                {category.name}
+              </h3>
+              <span className="shrink-0 pb-0.5 text-xs font-semibold text-zinc-400">
+                {items.length} item{items.length === 1 ? "" : "s"}
+              </span>
             </div>
-          )}
-        </section>
-      ))}
+            <div className={`${tracks} content-start gap-y-4`}>{items.map(renderItem)}</div>
+          </section>
+        ))}
     </div>
   );
 }

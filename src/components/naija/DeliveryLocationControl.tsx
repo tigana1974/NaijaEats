@@ -121,7 +121,7 @@ export function DeliveryLocationControl({ compact }: { compact?: boolean }) {
               "--panel-width": `${PANEL_WIDTH}px`,
             } as CSSProperties
           }
-          className="max-h-[88vh] overflow-y-auto [scrollbar-width:thin] rounded-t-3xl p-0 lg:inset-x-auto lg:bottom-auto lg:left-[var(--anchor-left)] lg:top-[var(--anchor-top)] lg:max-h-[calc(100dvh-var(--anchor-top)-1rem)] lg:w-[var(--panel-width)] lg:origin-top-left lg:rounded-3xl lg:data-[state=closed]:fade-out-0 lg:data-[state=closed]:slide-out-to-bottom-0 lg:data-[state=closed]:zoom-out-95 lg:data-[state=open]:duration-200 lg:data-[state=open]:fade-in-0 lg:data-[state=open]:slide-in-from-bottom-0 lg:data-[state=open]:zoom-in-95"
+          className="max-h-[88vh] overflow-y-auto rounded-t-3xl p-0 lg:inset-x-auto lg:bottom-auto lg:left-[var(--anchor-left)] lg:top-[var(--anchor-top)] lg:max-h-[calc(100dvh-var(--anchor-top)-1rem)] lg:w-[var(--panel-width)] lg:origin-top-left lg:rounded-3xl lg:data-[state=closed]:fade-out-0 lg:data-[state=closed]:slide-out-to-bottom-0 lg:data-[state=closed]:zoom-out-95 lg:data-[state=open]:duration-200 lg:data-[state=open]:fade-in-0 lg:data-[state=open]:slide-in-from-bottom-0 lg:data-[state=open]:zoom-in-95"
         >
           <LocationSheetBody
             introMode={introMode}

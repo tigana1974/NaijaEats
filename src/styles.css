@@ -184,6 +184,14 @@
     border-color: var(--color-border);
   }
 
+  /* No visible scroll bars anywhere. Wheel, touch and keys still scroll. */
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);

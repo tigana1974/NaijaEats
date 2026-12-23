@@ -142,7 +142,7 @@ function CartDrawer({ open }: { open: boolean }) {
                     key={shown}
                     {...slide(shown === "checkout" ? 32 : -32)}
                     transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-                    className="h-full space-y-4 overflow-y-auto overscroll-contain [scrollbar-width:thin] px-5 pb-6 pt-2"
+                    className="h-full space-y-4 overflow-y-auto overscroll-contain px-5 pb-6 pt-2"
                   >
                     {shown === "basket" ? (
                       <Basket checkout={checkout} />
