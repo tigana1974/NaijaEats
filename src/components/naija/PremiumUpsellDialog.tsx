@@ -143,15 +143,15 @@ export function PremiumUpsellDialog() {
           {/* Price teaser */}
           <div className="mt-5 flex items-center justify-between rounded-2xl border border-border bg-muted/40 p-4">
             <div>
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">After trial</div>
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Naija One</div>
               <div className="text-xs text-muted-foreground mt-0.5">from</div>
             </div>
             <div className="text-right">
               <div className="font-display text-2xl font-bold tabular-nums leading-none">
-                ₦1,500
+                ₦5,000
                 <span className="text-sm font-semibold text-muted-foreground ml-1">/ mo</span>
               </div>
-              <div className="text-[10px] text-muted-foreground mt-1">or £4.99 in the UK</div>
+              <div className="text-[10px] text-muted-foreground mt-1">or £9.99 in the UK</div>
             </div>
           </div>
 
@@ -161,7 +161,7 @@ export function PremiumUpsellDialog() {
               onClick={() => setOpen(false)}
               className="w-full h-13 flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[var(--brand-clay)] to-orange-500 text-white font-bold shadow-lg shadow-[var(--brand-clay)]/30 hover:shadow-xl active:scale-[0.99] transition-all py-3.5"
             >
-              Start free trial <ArrowRight className="h-4 w-4" />
+              See plans <ArrowRight className="h-4 w-4" />
             </Link>
             <button
               onClick={close}
@@ -257,10 +257,10 @@ export function PremiumAccountBanner() {
           Naija One Experience
         </h3>
         <p className="text-xs text-white/75 mt-1 max-w-xs">
-          Try Naija One free for 7 days. Cancel anytime.
+          Free delivery and cashback on your orders. No automatic renewal.
         </p>
         <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white text-[#3a1a14] px-4 py-2 text-xs font-bold group-hover:scale-105 transition-transform">
-          Start free trial <ArrowRight className="h-3.5 w-3.5" />
+          See plans <ArrowRight className="h-3.5 w-3.5" />
         </div>
       </div>
     </Link>

@@ -200,7 +200,7 @@ const COMPARISON: {
 const FAQ = [
   {
     q: "Can I cancel Naija One anytime?",
-    a: "Yes. Cancel from this page and you'll keep your premium benefits until the end of your billing period.",
+    a: "Yes, by switching to Basic on this page. Your benefits end immediately and the time left isn't refunded. Naija One doesn't renew automatically, so to use all the time you've paid for, just let it run out.",
   },
   {
     q: "How does yearly billing save me money?",
@@ -369,7 +369,7 @@ function SubscriptionPage() {
         <div className="mt-6 rounded-lg border border-border bg-card p-5 sm:p-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <TrustItem Icon={ShieldCheck} label="Secure payments" sub="Paystack & Stripe" />
-            <TrustItem Icon={PiSealCheckDuotone} label="7-day free trial" sub="Naija One" />
+            <TrustItem Icon={PiSealCheckDuotone} label="No auto-renewal" sub="Pay only when you choose" />
             <TrustItem Icon={PiConfettiDuotone} label="Cancel anytime" sub="No lock-in" />
             <TrustItem Icon={PiCookingPotDuotone} label="800+ chefs & stores" sub="NG & UK" />
           </div>
@@ -729,7 +729,7 @@ function PlanCard({
         ) : (
           <>
             {plan.key === "naija_one"
-              ? "Start 7-day trial"
+              ? "Get Naija One"
               : `Upgrade to ${plan.name.split(" ").pop()}`}
             <ArrowRight className="h-4 w-4" />
           </>
@@ -848,15 +848,15 @@ function ConfirmSheet({
           <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
             <PiSealCheckDuotone className="h-4 w-4 shrink-0 mt-0.5" />
             <span>
-              You're starting a <strong>7-day free trial</strong>. Cancel any time before it ends
-              and you won't be charged.
+              The full price is <strong>taken from your wallet today</strong>. Your plan doesn't
+              renew automatically.
             </span>
           </div>
         )}
 
         {isDowngrade && (
           <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-            Downgrades take effect at the end of your current billing period.
+            Your Naija One benefits end immediately and the time left isn't refunded.
           </div>
         )}
 
@@ -881,7 +881,7 @@ function ConfirmSheet({
           ) : isFree ? (
             "Switch to Basic"
           ) : (
-            "Start trial & subscribe"
+            "Pay & subscribe"
           )}
         </button>
 

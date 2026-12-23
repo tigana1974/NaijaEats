@@ -277,7 +277,7 @@ function replyFor(intent: Intent, text: string, region: BillingRegion): Reply {
 
     case "premium":
       return {
-        content: `**Naija One** is the premium experience on NaijaEats. It includes unlimited free delivery, 10% cashback on every order, VIP invites, and early access to new chefs. ${region === "NG" ? "It costs ₦5,000/mo or ₦48,000/yr." : "It costs £9.99/mo or £95.88/yr."} You can start with a 7-day free trial!`,
+        content: `**Naija One** is the premium experience on NaijaEats. It includes unlimited free delivery, 10% cashback on every order, VIP invites, and early access to new chefs. ${region === "NG" ? "It costs ₦5,000/mo or ₦48,000/yr." : "It costs £9.99/mo or £95.88/yr."} It is paid from your wallet when you subscribe and does not renew automatically.`,
         actions: [{ label: "See plans", to: "/subscription" }],
       };
 

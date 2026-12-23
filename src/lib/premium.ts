@@ -71,7 +71,7 @@ export async function purchasePremium(cadence: BillingCadence, region: BillingRe
   await Promise.all([refreshCustomerPlan(), refreshWallet()]);
 }
 
-/** Downgrade to Basic (no refunds — the plan simply stops renewing). */
+/** Downgrade to Basic (no refunds — benefits end immediately). */
 export async function cancelPremium(): Promise<void> {
   const { error } = await (supabase as any).rpc("cancel_premium");
   if (error) throw new Error(error.message);
