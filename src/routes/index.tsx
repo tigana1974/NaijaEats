@@ -43,6 +43,8 @@ import {
   restaurantDining,
 } from "@/assets/landing-images";
 import { Logo } from "@/components/naija/Logo";
+import { InstallAppCard, INSTALL_PROMPT_CAPTURE } from "@/components/naija/InstallAppCard";
+import { LandingFooter } from "@/components/naija/LandingFooter";
 import {
   useState,
   useEffect,
@@ -94,6 +96,7 @@ export const Route = createFileRoute("/")({
           "The food ecosystem for African & authentic cuisine. Chefs, restaurants, and groceries.",
       },
     ],
+    scripts: [{ children: INSTALL_PROMPT_CAPTURE }],
   }),
   // If the visitor already has a Supabase session, skip the marketing site and
   // hand them straight to their role home. This runs BEFORE the landing page
@@ -157,7 +160,8 @@ function Index() {
       <PremiumVendorStory />
       <PremiumVoices />
       <PremiumClosing />
-      <PremiumLandingFooter />
+      <LandingFooter />
+      <InstallAppCard />
     </div>
   );
 }
@@ -709,39 +713,6 @@ function PremiumClosing() {
         </div>
       </div>
     </section>
-  );
-}
-
-function PremiumLandingFooter() {
-  return (
-    <footer className="bg-[#171714] text-white">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <div className="flex flex-col gap-8 border-b border-white/10 pb-9 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2.5">
-            <Logo className="h-9 w-9" />
-            <span className="font-display text-lg font-bold">NaijaEats</span>
-          </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-white/65">
-            <a href="#marketplace" className="hover:text-white">
-              Explore
-            </a>
-            <a href="#how-it-works" className="hover:text-white">
-              How it works
-            </a>
-            <a href="#for-vendors" className="hover:text-white">
-              For vendors
-            </a>
-            <Link to="/auth" search={{ mode: "signin" }} className="hover:text-white">
-              Sign in
-            </Link>
-          </div>
-        </div>
-        <div className="flex flex-col gap-3 pt-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} NaijaEats. Cooked with culture.</span>
-          <span>Nigeria · United Kingdom</span>
-        </div>
-      </div>
-    </footer>
   );
 }
 

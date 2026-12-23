@@ -1,19 +1,22 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import {
+  AtaRodo,
+  Dodo,
+  Onion,
+  OnionSlice,
+  Plantain,
+  riceGrainGeometry,
+  seeded,
+  Tomato,
+  TomatoSlice,
+} from "./jollof-ingredients";
 import { createJollofTimeline, TIMELINE_LENGTH } from "./jollof-timeline";
 
 type Vec = [number, number, number];
 type Timeline = ReturnType<typeof createJollofTimeline>;
-
-/** Small seeded generator, so the bowl is plated the same way every visit. */
-function seeded(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
 
 /** Height of the mound at a distance from the middle of the bowl. */
 const mound = (r: number) => 0.62 + 0.5 * Math.cos((Math.min(r, 1.75) / 1.75) * (Math.PI / 2));
@@ -69,21 +72,31 @@ function Rice({ timeline }: { timeline: Timeline }) {
       return {
         home,
         away: [home[0] * wide, home[1] + lift, home[2] * wide] as Vec,
-        spin: [rand() * 6, rand() * 6, rand() * 6] as Vec,
+        // Cooked rice settles on its side, pointing every which way.
+        yaw: rand() * Math.PI * 2,
+        tilt: (rand() - 0.5) * 0.9,
+        roll: (rand() - 0.5) * 0.7,
+        drift: (rand() - 0.5) * 5,
         shade: rand(),
       };
     });
   }, []);
-  const dummy = useMemo(() => new THREE.Object3D(), []);
-
-  useLayoutEffect(() => {
-    const mesh = ref.current!;
-    const deep = new THREE.Color("#d2470f");
-    const bright = new THREE.Color("#f59331");
-    const c = new THREE.Color();
-    grains.forEach((g, i) => mesh.setColorAt(i, c.lerpColors(deep, bright, g.shade)));
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  const geometry = useMemo(() => riceGrainGeometry(), []);
+  const dummy = useMemo(() => {
+    const o = new THREE.Object3D();
+    o.rotation.order = "YXZ";
+    return o;
+  }, []);
+  // Each grain is stewed red in the bowl and turns back to golden parboiled
+  // rice as it lifts out.
+  const colors = useMemo(() => {
+    const mix = (a: string, b: string, t: number) => new THREE.Color(a).lerp(new THREE.Color(b), t);
+    return grains.map((g) => ({
+      cooked: mix("#a82a06", "#e0661a", g.shade),
+      raw: mix("#c98a2a", "#f0cd80", g.shade),
+    }));
   }, [grains]);
+  const tint = useMemo(() => new THREE.Color(), []);
 
   useFrame(() => {
     const mesh = ref.current!;
@@ -96,11 +109,17 @@ function Rice({ timeline }: { timeline: Timeline }) {
         g.home[1] + (g.away[1] - g.home[1]) * t,
         g.home[2] + (g.away[2] - g.home[2]) * t,
       );
-      dummy.rotation.set(g.spin[0] + t * 2, g.spin[1], g.spin[2] + t);
+      dummy.rotation.set(
+        g.roll + t * g.drift,
+        g.yaw + t * 1.5,
+        Math.PI / 2 + g.tilt + t * g.drift * 0.6,
+      );
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
+      mesh.setColorAt(i, tint.lerpColors(colors[i].cooked, colors[i].raw, t));
     });
     mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   });
 
   return (
@@ -109,12 +128,11 @@ function Rice({ timeline }: { timeline: Timeline }) {
       <RiceBed timeline={timeline} />
       <instancedMesh
         ref={ref}
-        args={[undefined, undefined, GRAINS]}
+        args={[geometry, undefined, GRAINS]}
         castShadow
         frustumCulled={false}
       >
-        <capsuleGeometry args={[0.025, 0.125, 3, 6]} />
-        <meshStandardMaterial roughness={0.55} />
+        <meshPhysicalMaterial roughness={0.38} clearcoat={0.25} clearcoatRoughness={0.4} />
       </instancedMesh>
     </>
   );
@@ -141,113 +159,54 @@ function RiceBed({ timeline }: { timeline: Timeline }) {
   );
 }
 
-/** Moves its children from a resting spot on the rice to a spot in the air. */
+/**
+ * Moves its children from a resting spot on the rice to a spot in the air. The
+ * whole scene turns as you scroll, so `pose` is measured from the camera: a
+ * floating piece always shows its good side.
+ */
 function Piece({
   at,
   to,
   tilt = [0, 0, 0],
+  pose,
   spread,
+  turn,
+  emerges = false,
   children,
 }: {
   at: Vec;
   to: Vec;
   tilt?: Vec;
+  pose: Vec;
   spread: () => number;
+  turn: () => number;
+  /** Starts hidden inside the rice and grows as it rises. */
+  emerges?: boolean;
   children: React.ReactNode;
 }) {
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     const t = spread();
-    const bob = Math.sin(clock.elapsedTime * 0.9 + at[0] * 3) * 0.06 * t;
+    const time = clock.elapsedTime + at[0] * 3;
     const g = ref.current!;
+    const mix = (a: number, b: number) => a + (b - a) * t;
     g.position.set(
-      at[0] + (to[0] - at[0]) * t,
-      at[1] + (to[1] - at[1]) * t + bob,
-      at[2] + (to[2] - at[2]) * t,
+      mix(at[0], to[0]),
+      mix(at[1], to[1]) + Math.sin(time * 0.9) * 0.06 * t,
+      mix(at[2], to[2]),
     );
-    g.rotation.set(tilt[0] + t * 0.9, tilt[1] + t * 1.6, tilt[2]);
+    if (emerges) {
+      g.visible = t > 0.02;
+      g.scale.setScalar(Math.min(1, 0.15 + t * 1.1));
+    }
+    g.rotation.set(
+      mix(tilt[0], pose[0]) + Math.sin(time * 0.7) * 0.08 * t,
+      mix(tilt[1], pose[1] - turn()) + Math.sin(time * 0.5) * 0.14 * t,
+      mix(tilt[2], pose[2]),
+      "YXZ",
+    );
   });
   return <group ref={ref}>{children}</group>;
-}
-
-/** Ata rodo: a squat, lobed scotch bonnet. */
-function ScotchBonnet({ color }: { color: string }) {
-  const geometry = useMemo(() => {
-    const g = new THREE.SphereGeometry(0.34, 40, 28);
-    const p = g.attributes.position;
-    const v = new THREE.Vector3();
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i);
-      const a = Math.atan2(v.z, v.x);
-      const side = Math.sqrt(Math.max(0, 1 - (v.y / 0.34) ** 2));
-      const lobe = 1 + 0.075 * Math.cos(a * 5) * side;
-      p.setXYZ(i, v.x * lobe, v.y * 0.78 - (1 - side) * 0.06 * Math.sign(v.y), v.z * lobe);
-    }
-    g.computeVertexNormals();
-    return g;
-  }, []);
-  return (
-    <group>
-      <mesh geometry={geometry} castShadow>
-        <meshPhysicalMaterial color={color} roughness={0.22} clearcoat={0.9} />
-      </mesh>
-      <mesh position={[0, 0.3, 0]} rotation={[0, 0, 0.25]} castShadow>
-        <cylinderGeometry args={[0.025, 0.045, 0.2, 10]} />
-        <meshStandardMaterial color="#5c8a2c" roughness={0.6} />
-      </mesh>
-    </group>
-  );
-}
-
-function Tomato() {
-  return (
-    <group>
-      <mesh castShadow scale={[1, 0.86, 1]}>
-        <sphereGeometry args={[0.4, 40, 28]} />
-        <meshPhysicalMaterial color="#dc2f1e" roughness={0.2} clearcoat={0.8} />
-      </mesh>
-      {Array.from({ length: 5 }, (_, i) => (
-        <mesh
-          key={i}
-          rotation={[0, (i / 5) * Math.PI * 2, 0.32]}
-          position={[
-            Math.cos((-i / 5) * Math.PI * 2) * 0.1,
-            0.345,
-            Math.sin((-i / 5) * Math.PI * 2) * 0.1,
-          ]}
-          scale={[1, 0.16, 0.36]}
-        >
-          <sphereGeometry args={[0.13, 14, 10]} />
-          <meshStandardMaterial color="#4f7f28" roughness={0.7} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-/** Dodo: fried plantain, cut on the slant with a caramelised edge. */
-function Plantain() {
-  return (
-    <group scale={[1.3, 1, 0.85]}>
-      <mesh castShadow>
-        <cylinderGeometry args={[0.27, 0.27, 0.11, 36]} />
-        <meshStandardMaterial color="#8f4a14" roughness={0.55} />
-      </mesh>
-      <mesh>
-        <cylinderGeometry args={[0.235, 0.235, 0.122, 36]} />
-        <meshStandardMaterial color="#eda526" roughness={0.45} />
-      </mesh>
-    </group>
-  );
-}
-
-function OnionRing({ size }: { size: number }) {
-  return (
-    <mesh castShadow rotation={[Math.PI / 2, 0, 0]}>
-      <torusGeometry args={[size, 0.035, 12, 44]} />
-      <meshPhysicalMaterial color="#b0527f" roughness={0.3} clearcoat={0.5} />
-    </mesh>
-  );
 }
 
 function Food({ timeline }: { timeline: Timeline }) {
@@ -260,53 +219,147 @@ function Food({ timeline }: { timeline: Timeline }) {
   });
   const pepper = () => timeline.pepper.value.spread;
   const plantain = () => timeline.plantain.value.spread;
+  const turn = () => timeline.bowl.value.turn;
+  // The bowl has turned about a quarter by the time these float, so the side
+  // nearest the camera is -x here and the right of the screen is +z.
   return (
     <group ref={group}>
       <group ref={bowl}>
         <Bowl />
         <Rice timeline={timeline} />
       </group>
-      <Piece at={[0.55, 1.12, 0.62]} to={[1.9, 2.9, 0.9]} tilt={[0.5, 0, -0.5]} spread={pepper}>
-        <ScotchBonnet color="#e0341c" />
+      <Piece
+        at={[0.55, 1.12, 0.62]}
+        to={[-1.7, 2.6, 1.55]}
+        tilt={[0.5, 0, -0.5]}
+        pose={[0.55, 0.2, -0.3]}
+        spread={pepper}
+        turn={turn}
+      >
+        <AtaRodo color="#c81a0c" shoulder="#d24a18" />
       </Piece>
-      <Piece at={[-0.15, 1.2, 0.95]} to={[-0.6, 3, 1.3]} tilt={[0.7, 1, 0.3]} spread={pepper}>
-        <ScotchBonnet color="#ef8a12" />
+      <Piece
+        at={[-0.15, 1.2, 0.95]}
+        to={[-2.1, 1.65, 0.75]}
+        tilt={[0.7, 1, 0.3]}
+        pose={[0.35, -0.4, 0.35]}
+        spread={pepper}
+        turn={turn}
+      >
+        <AtaRodo color="#e87f06" shoulder="#c39a1e" />
       </Piece>
-      <Piece at={[-0.75, 1.02, -0.5]} to={[-1.9, 2.7, -0.4]} tilt={[-0.2, 0, 0.3]} spread={pepper}>
+      <Piece
+        at={[-0.75, 1.03, -0.5]}
+        to={[-2.2, 1.5, -0.85]}
+        tilt={[0.15, 0, 0.2]}
+        pose={[1.15, 0.3, 0.1]}
+        spread={pepper}
+        turn={turn}
+      >
+        <TomatoSlice />
+      </Piece>
+      <Piece
+        at={[0.35, 1.2, -0.65]}
+        to={[-1.6, 1.45, 1.85]}
+        tilt={[0.2, 0, 0.1]}
+        pose={[1.05, -0.35, 0]}
+        spread={pepper}
+        turn={turn}
+      >
+        <OnionSlice size={0.33} />
+      </Piece>
+      <Piece
+        at={[-0.2, 1.21, -0.15]}
+        to={[-1.4, 1.6, -1.95]}
+        tilt={[0.1, 0, 0.2]}
+        pose={[0.9, 0.5, 0]}
+        spread={pepper}
+        turn={turn}
+      >
+        <OnionSlice size={0.22} />
+      </Piece>
+      <Piece
+        emerges
+        at={[-0.5, 0.6, -0.3]}
+        to={[-1.7, 2.6, -1.4]}
+        pose={[0.5, 0.3, 0.2]}
+        spread={pepper}
+        turn={turn}
+      >
         <Tomato />
       </Piece>
-      <Piece at={[0.35, 1.2, -0.65]} to={[1.2, 3.2, -1]} tilt={[0.2, 0, 0.1]} spread={pepper}>
-        <OnionRing size={0.3} />
+      <Piece
+        emerges
+        at={[-0.2, 0.6, 0]}
+        to={[-1.6, 2.95, 0.1]}
+        pose={[0.15, 0, -0.22]}
+        spread={pepper}
+        turn={turn}
+      >
+        <Onion />
       </Piece>
-      <Piece at={[0.4, 1.23, -0.6]} to={[0.35, 3.45, -0.5]} tilt={[0.1, 0, 0.2]} spread={pepper}>
-        <OnionRing size={0.2} />
+      <Piece
+        emerges
+        at={[-0.3, 0.5, -0.2]}
+        to={[-1.9, 2.15, -0.75]}
+        pose={[0.2, 0.15, 1.25]}
+        spread={plantain}
+        turn={turn}
+      >
+        <Plantain />
       </Piece>
       {(
         [
           [
             [-1.1, 0.93, 0.55],
-            [-2.05, 1.4, 1.4],
+            [-2.4, 0.95, 0.35],
           ],
           [
             [-0.85, 0.99, 0.9],
-            [-1.6, 2.2, 2],
+            [-1.85, 1.05, 1.2],
           ],
           [
             [1.2, 0.88, -0.25],
-            [2.8, 1.8, -0.3],
+            [-0.6, 1.1, -2.2],
           ],
           [
             [1.12, 0.93, 0.15],
-            [2.5, 1.1, 1.3],
+            [-1.8, 0.8, -1.65],
           ],
         ] as [Vec, Vec][]
       ).map(([at, to], i) => (
-        <Piece key={i} at={at} to={to} tilt={[0.35, i, -0.3 + i * 0.15]} spread={plantain}>
-          <Plantain />
+        <Piece
+          key={i}
+          at={at}
+          to={to}
+          tilt={[0.35, i, -0.3 + i * 0.15]}
+          pose={[0.95 + (i % 2) * 0.2, 0.4 - i * 0.3, 0.2 - i * 0.12]}
+          spread={plantain}
+          turn={turn}
+        >
+          <Dodo seed={i} />
         </Piece>
       ))}
     </group>
   );
+}
+
+/** Soft studio reflections, generated on the device, so skins look wet and round. */
+function Reflections() {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  useEffect(() => {
+    const generator = new THREE.PMREMGenerator(gl);
+    const target = generator.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = target.texture;
+    scene.environmentIntensity = 0.4;
+    return () => {
+      scene.environment = null;
+      target.dispose();
+      generator.dispose();
+    };
+  }, [gl, scene]);
+  return null;
 }
 
 /** Matches the lg: breakpoint the copy beside the canvas switches at. */
@@ -378,10 +431,11 @@ export default function JollofScene({
       camera={{ fov: 36, position: [0, 4.4, 7.6] }}
       gl={{ antialias: true, alpha: true }}
     >
-      <hemisphereLight args={["#fff6e4", "#dcc9a4", 1.7]} />
+      <Reflections />
+      <hemisphereLight args={["#fff6e4", "#dcc9a4", 0.75]} />
       <directionalLight
         position={[4, 8, 4]}
-        intensity={2.8}
+        intensity={2.3}
         color="#fff1d6"
         castShadow
         shadow-mapSize={[1024, 1024]}
@@ -391,7 +445,7 @@ export default function JollofScene({
         shadow-camera-bottom={-4}
         shadow-bias={-0.0006}
       />
-      <directionalLight position={[-5, 3, -4]} intensity={1.1} color="#ffc48a" />
+      <directionalLight position={[-5, 3, -4]} intensity={0.8} color="#ffc48a" />
       <Director timeline={timeline} progress={progress} />
       <Food timeline={timeline} />
       <FloorShadow />

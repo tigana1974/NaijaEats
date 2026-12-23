@@ -67,10 +67,10 @@ const TRACKS: Record<string, Record<string, Keys>> = {
   Plantain: {
     spread: [
       [0, 0],
-      [4, 0],
-      [6, 1],
-      [7.4, 1],
-      [9.2, 0],
+      [4.8, 0],
+      [6.6, 1],
+      [8.4, 1],
+      [9.7, 0],
       [10, 0],
     ],
   },
