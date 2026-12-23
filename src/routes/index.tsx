@@ -253,13 +253,6 @@ function PremiumLandingHero() {
 
       <div className="relative mx-auto flex min-h-[calc(100svh-72px)] max-w-7xl items-end px-4 pb-10 pt-20 sm:px-6 sm:pb-14 lg:items-center lg:pb-16 lg:pt-16">
         <div className="max-w-3xl">
-          <div
-            data-hero-rise
-            className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] backdrop-blur-md"
-          >
-            <Star className="h-3.5 w-3.5 fill-[#f0bd43] text-[#f0bd43]" />
-            Nigeria and the United Kingdom
-          </div>
           <h1 className="max-w-3xl font-display text-5xl font-semibold leading-[0.98] tracking-normal sm:text-6xl lg:text-[76px]">
             {/* The padding keeps descenders inside each line's mask. */}
             <span className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
@@ -268,7 +261,7 @@ function PremiumLandingHero() {
               </span>
             </span>
             <span className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
-              <span data-hero-line className="block">
+              <span data-hero-line className="block text-balance">
                 delivered with care.
               </span>
             </span>
