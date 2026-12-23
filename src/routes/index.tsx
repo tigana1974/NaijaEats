@@ -61,7 +61,7 @@ import { toast } from "sonner";
 import { useQuery, queryOptions } from "@tanstack/react-query";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { HeroEmbers } from "@/components/motion/HeroEmbers";
-import { JollofStory } from "@/components/motion/JollofStory";
+import { PlateStory } from "@/components/motion/PlateStory";
 import { useLandingMotion } from "@/components/motion/useLandingMotion";
 import { useTypedPlaceholder } from "@/components/motion/useTypedPlaceholder";
 
@@ -156,7 +156,7 @@ function Index() {
       </SearchProvider>
       <PremiumTrustStrip />
       <PremiumMarketplace />
-      <JollofStory />
+      <PlateStory />
       <PremiumPopularMenu />
       <PremiumExperience />
       <PremiumVendorStory />
