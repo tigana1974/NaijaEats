@@ -175,7 +175,7 @@ export function PremiumUpsellDialog() {
 
           <div className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
             <PiConfettiDuotone className="h-3.5 w-3.5 text-[var(--brand-clay)]" />
-            Trusted by <span className="font-bold text-foreground">12,400+</span> members
+            Made for food lovers in Nigeria and the UK
           </div>
         </div>
       </div>

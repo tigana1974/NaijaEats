@@ -15,6 +15,8 @@ import {
   ChevronRight,
   Truck,
   CalendarHeart,
+  MessageCircle,
+  Wallet,
   HomeIcon,
   Heart,
   Instagram,
@@ -158,7 +160,7 @@ function Index() {
       <PremiumPopularMenu />
       <PremiumExperience />
       <PremiumVendorStory />
-      <PremiumVoices />
+      <PremiumPossibilities />
       <PremiumClosing />
       <LandingFooter />
       <InstallAppCard />
@@ -626,48 +628,43 @@ function PremiumVendorStory() {
   );
 }
 
-function PremiumVoices() {
-  const quotes = [
-    [
-      "The jollof tastes like the kind of food you plan your weekend around.",
-      "Tunde",
-      "Customer in Lagos",
-    ],
-    [
-      "NaijaEats gave my kitchen a storefront and customers who value what I cook.",
-      "Rahim",
-      "Independent chef in London",
-    ],
-    [
-      "I can finally find the ingredients and dishes I grew up with in one place.",
-      "Emily",
-      "Customer in Manchester",
-    ],
+function PremiumPossibilities() {
+  const features = [
+    {
+      title: "Plan your week",
+      copy: "Pick your dishes and days, then order the whole plan in one go.",
+      Icon: CalendarHeart,
+    },
+    {
+      title: "Talk to the kitchen",
+      copy: "Message a chef or shop to ask about spice, portions, or a special order.",
+      Icon: MessageCircle,
+    },
+    {
+      title: "Split the bill",
+      copy: "Send each friend a link to pay their share into your wallet.",
+      Icon: Wallet,
+    },
   ];
 
   return (
     <section className="bg-white py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#e34a2f]">
-          Loved across two countries
+          More than a takeaway
         </div>
         <h2 className="mt-3 font-display text-4xl font-semibold tracking-normal sm:text-5xl">
-          Food that feels familiar.
+          Food that fits your life.
         </h2>
-        <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-black/10 bg-black/10 lg:grid-cols-3">
-          {quotes.map(([quote, name, role]) => (
-            <figure key={name} className="bg-white p-7 sm:p-8">
-              <div className="flex gap-1 text-[#f0bd43]">
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <Star key={index} className="h-4 w-4 fill-current" />
-                ))}
-              </div>
-              <blockquote className="mt-6 font-display text-2xl leading-snug">"{quote}"</blockquote>
-              <figcaption className="mt-8 text-sm">
-                <strong>{name}</strong>
-                <span className="ml-2 text-black/45">{role}</span>
-              </figcaption>
-            </figure>
+        <div className="mt-10 grid gap-5 lg:grid-cols-3">
+          {features.map(({ title, copy, Icon }) => (
+            <div key={title} className="rounded-3xl bg-white p-7 shadow-card sm:p-8">
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-[#e34a2f]/10 text-[#e34a2f]">
+                <Icon className="h-6 w-6" />
+              </span>
+              <h3 className="mt-6 font-display text-2xl font-semibold tracking-normal">{title}</h3>
+              <p className="mt-2 text-base leading-7 text-black/60">{copy}</p>
+            </div>
           ))}
         </div>
       </div>

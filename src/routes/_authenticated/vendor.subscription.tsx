@@ -442,7 +442,7 @@ function SubscriptionPage() {
             <TrustItem Icon={ShieldCheck} label="PCI-DSS secured" sub="Paystack + Stripe" />
             <TrustItem Icon={PiClockDuotone} label="Cancel anytime" sub="No lock-in" />
             <TrustItem Icon={PiSealCheckDuotone} label="No auto-renewal" sub="Pay only when you choose" />
-            <TrustItem Icon={PiUsersThreeDuotone} label="Trusted by 800+ vendors" sub="Across NG & UK" />
+            <TrustItem Icon={PiUsersThreeDuotone} label="Built for food businesses" sub="Nigeria & the UK" />
           </div>
         </div>
 
