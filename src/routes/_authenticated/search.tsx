@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/search")({
 
 const POPULAR_SEARCHES = ["Jollof Rice", "Suya", "Plantain", "Shawarma", "Burger"];
 const ITEM_SEARCH_SELECT =
-  "id, name, description, tags, price, image_url, is_available, is_featured, food_type:global_food_types(name), category:menu_categories(name), vendor:vendors!inner(id, slug, name, city, type, currency, country, status)";
+  "id, name, description, tags, price, image_url, is_available, is_featured, food_type:global_food_types(name), category:menu_categories(name), vendor:vendors!inner(id, slug, name, city, state, type, currency, country, status)";
 
 type SearchVendor = {
   id: string;
@@ -82,6 +82,7 @@ function itemMatchesSearch(item: SearchItem, searchTerm: string) {
       item.category?.name,
       item.vendor?.name,
       item.vendor?.city,
+      (item.vendor as { state?: string | null } | undefined)?.state,
       ...(Array.isArray(item.tags) ? item.tags : []),
     ].join(" "),
   );
@@ -197,32 +198,52 @@ function SearchPage() {
     if (q !== undefined) setSearch(q);
   }, [q]);
 
-  const { data: vendors, isLoading: vendorsLoading } = useQuery<SearchVendor[]>({
+  const { data: vendors, isLoading: vendorsLoading, error: vendorsError } = useQuery<SearchVendor[]>({
     queryKey: ["search-vendors", search, filter],
     queryFn: async () => {
       if (!search.trim()) return [];
       const like = makeIlikePattern(search);
-      let query = supabase
-        .from("vendors")
-        .select("*")
-        .eq("status", "approved")
-        .eq("country", country)
-        .or(`name.ilike.${like},tagline.ilike.${like},city.ilike.${like},state.ilike.${like},address_line.ilike.${like}`);
-        
-      if (filter !== "All" && filter !== "pickup" && filter !== "shopping") {
-        query = query.eq("type", filter);
-      }
+      const matchCols = `name.ilike.${like},tagline.ilike.${like},cuisine.ilike.${like},city.ilike.${like},state.ilike.${like},address_line.ilike.${like},description.ilike.${like}`;
 
-      const { data, error } = await query
-        .order("rating", { ascending: false })
-        .limit(10);
-      if (error) throw error;
-      return data ?? [];
+      // Columns that might not exist yet in a database missing a migration
+      // (e.g. vendors.state). PostgREST rejects the WHOLE .or() with a 400 if
+      // any referenced column is unknown, which silently turned every search
+      // into "No results found". So we degrade instead of failing.
+      const fullMatch = matchCols;
+      const safeMatch = `name.ilike.${like},tagline.ilike.${like},city.ilike.${like},address_line.ilike.${like}`;
+
+      const build = (scopeToCountry: boolean, cols: string) => {
+        let q = supabase.from("vendors").select("*").eq("status", "approved").or(cols);
+        if (scopeToCountry) q = q.eq("country", country);
+        if (filter !== "All" && filter !== "pickup" && filter !== "shopping") {
+          q = q.eq("type", filter);
+        }
+        return q.order("rating", { ascending: false }).limit(10);
+      };
+
+      const run = async (scopeToCountry: boolean) => {
+        const res = await build(scopeToCountry, fullMatch);
+        if (!res.error) return res.data ?? [];
+        console.warn(
+          "[search] vendor query failed with the full column set — retrying without optional columns:",
+          res.error.message,
+        );
+        const fallback = await build(scopeToCountry, safeMatch);
+        if (fallback.error) throw fallback.error;
+        return fallback.data ?? [];
+      };
+
+      const inCountry = await run(true);
+      if (inCountry.length > 0) return inCountry;
+
+      // Nothing in the selected region. The landing page searches every market,
+      // so a place like "Port Harcourt" resolved there but looked empty here.
+      return await run(false);
     },
     enabled: search.trim().length > 1,
   });
 
-  const { data: items, isLoading: itemsLoading } = useQuery<SearchItemWithVendor[]>({
+  const { data: items, isLoading: itemsLoading, error: itemsError } = useQuery<SearchItemWithVendor[]>({
     queryKey: ["search-items", search, filter],
     queryFn: async () => {
       const term = search.trim();
@@ -250,9 +271,13 @@ function SearchPage() {
         mergedItems.set(it.id, it as SearchItem);
       });
 
-      const filtered = Array.from(mergedItems.values())
-        .filter(hasApprovedVendor)
-        .filter((it) => it.vendor.country === country)
+      const approved = Array.from(mergedItems.values()).filter(hasApprovedVendor);
+      const inRegion = approved.filter((it) => it.vendor.country === country);
+      // Same fallback as vendors: if the selected region has no match, widen to
+      // every market instead of reporting "No results found".
+      const pool = inRegion.length > 0 ? inRegion : approved;
+
+      const filtered = pool
         .filter((it) => {
           if (filter !== "All" && filter !== "pickup" && filter !== "shopping") {
             return it.vendor.type === filter;
@@ -312,7 +337,7 @@ function SearchPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 type="search"
                 enterKeyHint="search"
-                placeholder="Restaurants, groceries, dishes..."
+                placeholder="Dishes, chefs, restaurants, groceries, city or state"
                 className="w-full rounded-full bg-zinc-50 border-transparent ring-1 ring-zinc-200 pl-10 pr-10 py-2.5 text-sm font-medium placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-clay)] transition"
               />
               {search && (
@@ -339,10 +364,11 @@ function SearchPage() {
             hasLocation={Boolean(location)}
           />
           {/* Chips */}
-          <div className="flex gap-2 overflow-x-auto pb-1 hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="flex gap-2 overflow-x-auto scrollbar-hide [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-4 px-4 sm:mx-0 sm:px-0">
             {[
               { id: "All", label: "All" },
               { id: "restaurant", label: "Restaurants" },
+              { id: "chef", label: "Chefs" },
               { id: "grocery", label: "Groceries" },
               { id: "shopping", label: "Shopping" },
               { id: "pickup", label: "Pickup" },
@@ -375,7 +401,7 @@ function SearchPage() {
               onChange={(e) => setSearch(e.target.value)}
               type="search"
               enterKeyHint="search"
-              placeholder="Restaurants, groceries, dishes..."
+              placeholder="Dishes, chefs, restaurants, groceries, city or state"
               autoFocus
               className="w-full rounded-full bg-zinc-50 border-transparent ring-1 ring-zinc-200 pl-10 pr-10 py-3 text-sm font-medium placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-clay)] transition"
             />
@@ -400,6 +426,7 @@ function SearchPage() {
             {[
               { id: "All", label: "All" },
               { id: "restaurant", label: "Restaurants" },
+              { id: "chef", label: "Chefs" },
               { id: "grocery", label: "Groceries" },
               { id: "shopping", label: "Shopping" },
               { id: "pickup", label: "Pickup" },
@@ -531,10 +558,22 @@ function SearchPage() {
             {!vendorsLoading && !itemsLoading && !hasResults && hiddenByLocation === 0 && (
               <div className="mt-12 rounded-3xl border border-dashed border-zinc-200 bg-zinc-50/50 p-8 text-center">
                 <SearchIcon className="h-8 w-8 text-zinc-300 mx-auto mb-3" />
-                <p className="font-semibold text-zinc-700">No results found</p>
-                <p className="mt-1 text-sm text-zinc-500">
-                  We couldn't find anything matching "{search}". Try searching for something else.
-                </p>
+                {vendorsError || itemsError ? (
+                  <>
+                    <p className="font-semibold text-red-700">Search is unavailable</p>
+                    <p className="mt-1 text-sm text-zinc-500">
+                      {((vendorsError ?? itemsError) as Error)?.message ||
+                        "Something went wrong running the search."}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-semibold text-zinc-700">No results found</p>
+                    <p className="mt-1 text-sm text-zinc-500">
+                      We couldn't find anything matching "{search}". Try searching for something else.
+                    </p>
+                  </>
+                )}
               </div>
             )}
 

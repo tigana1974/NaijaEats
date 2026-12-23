@@ -55,7 +55,19 @@ function MenuItemPage() {
       if (iErr) throw iErr;
       if (!item) throw notFound();
 
-      return { vendor, item };
+      // Vendors have no phone column — the contact number lives on the owner's
+      // profile. Fetched here so the call button can be real (or hidden).
+      let ownerPhone: string | null = null;
+      if (vendor.owner_id) {
+        const { data: owner } = await supabase
+          .from("profiles")
+          .select("phone")
+          .eq("id", vendor.owner_id)
+          .maybeSingle();
+        ownerPhone = (owner as { phone?: string | null } | null)?.phone ?? null;
+      }
+
+      return { vendor, item, ownerPhone };
     },
   });
 
@@ -65,7 +77,7 @@ function MenuItemPage() {
     );
   }
   if (!data) return null;
-  const { vendor, item } = data;
+  const { vendor, item, ownerPhone } = data;
   const fmt = (n: number) => `${vendor.currency === "GBP" ? "£" : "₦"}${Number(n).toLocaleString()}`;
 
   const handleAddToCart = async () => {
@@ -108,6 +120,7 @@ function MenuItemPage() {
     setIsFavorite,
     handleAddToCart,
     fmt,
+    ownerPhone,
   };
 
   if (vendor.type === "grocery") {
@@ -116,13 +129,15 @@ function MenuItemPage() {
   return <FoodItemLayout {...commonProps} />;
 }
 
-function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, setIsFavorite, handleAddToCart, fmt }: any) {
+function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, setIsFavorite, handleAddToCart, fmt, ownerPhone }: any) {
+  const navigate = useNavigate();
+  const [descOpen, setDescOpen] = useState(false);
   return (
-    <div className="min-h-dvh bg-gradient-to-br from-[#d4cdbd] via-[#faede6] to-[#eae5da] pb-[100px] font-sans relative overflow-x-hidden">
+    <div className="min-h-dvh bg-gradient-to-br from-[#d4cdbd] via-[#faede6] to-[#eae5da] pb-[100px] lg:pb-16 font-sans relative overflow-x-hidden">
       
       {/* Header */}
-      <div className="absolute top-0 inset-x-0 z-20">
-        <div className="mx-auto max-w-md px-5 py-5 flex items-center justify-between pt-safe">
+      <div className="absolute top-0 inset-x-0 z-20 lg:static">
+        <div className="mx-auto max-w-md lg:max-w-6xl px-5 lg:px-8 py-5 lg:py-6 flex items-center justify-between pt-safe">
           <Link
             to="/vendor/$slug"
             params={{ slug }}
@@ -136,18 +151,35 @@ function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, s
           
           <button
             type="button"
+            onClick={async () => {
+              const url = typeof window !== "undefined" ? window.location.href : "";
+              const title = `${item.name} · ${vendor.name} on NaijaEats`;
+              try {
+                if (navigator.share) {
+                  await navigator.share({ title, url });
+                } else {
+                  await navigator.clipboard.writeText(url);
+                  toast.success("Link copied");
+                }
+              } catch {
+                /* user dismissed the share sheet */
+              }
+            }}
             className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-zinc-800 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition hover:scale-105"
-            aria-label="More options"
+            aria-label="Share this dish"
           >
             <IoEllipsisVertical className="h-5 w-5" />
           </button>
         </div>
       </div>
 
+      {/* Desktop: image left, everything else right. Mobile: unchanged stack. */}
+      <div className="lg:mx-auto lg:max-w-6xl lg:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 lg:items-start">
+
       {/* Floating Hero Image */}
-      <div className="relative mx-auto max-w-md pt-20 pb-2">
+      <div className="relative mx-auto max-w-md w-full pt-20 pb-2 lg:max-w-none lg:pt-0 lg:sticky lg:top-8">
         {item.image_url ? (
-          <div className="relative w-full h-[360px] flex justify-center items-center px-6">
+          <div className="relative w-full h-[360px] lg:h-[520px] flex justify-center items-center px-6 lg:px-0">
              <img 
                src={item.image_url} 
                alt={item.name} 
@@ -160,7 +192,7 @@ function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, s
       </div>
 
       {/* Details Section (No background, sits directly on gradient) */}
-      <div className="mx-auto max-w-md px-6 relative z-10">
+      <div className="mx-auto max-w-md w-full px-6 relative z-10 lg:max-w-none lg:px-0 lg:pt-2">
         
         {/* Title and Favorite */}
         <div className="flex items-start justify-between gap-4">
@@ -213,10 +245,27 @@ function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, s
             </div>
           </div>
           <div className="flex gap-2">
-            <button className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.05)] text-zinc-600 hover:bg-zinc-50 transition">
+            <button
+              type="button"
+              onClick={() => {
+                if (ownerPhone) {
+                  window.location.href = `tel:${ownerPhone}`;
+                } else {
+                  toast.info("No phone number on file — send a message instead.");
+                  navigate({ to: "/chats/$vendorId", params: { vendorId: vendor.id } });
+                }
+              }}
+              aria-label={`Call ${vendor.name}`}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.05)] text-zinc-600 hover:bg-zinc-50 transition"
+            >
               <IoCallOutline className="h-4 w-4" />
             </button>
-            <button className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.05)] text-zinc-600 hover:bg-zinc-50 transition">
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/chats/$vendorId", params: { vendorId: vendor.id } })}
+              aria-label={`Message ${vendor.name}`}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.05)] text-zinc-600 hover:bg-zinc-50 transition"
+            >
               <IoChatbubbleEllipsesOutline className="h-4 w-4" />
             </button>
           </div>
@@ -225,11 +274,27 @@ function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, s
         {/* Description */}
         <div className="mt-7">
           <h3 className="text-[15px] font-medium text-zinc-900 mb-2">Description</h3>
-          <p className="text-[12px] text-zinc-500 leading-relaxed font-normal">
-            {item.description || "This looks like a rich, indulgent dish built for serious flavor. Fresh ingredients and expert preparation bring irresistible taste to every bite."}
-            {" "}
-            <button className="font-medium text-zinc-900 ml-1 capitalize hover:underline">Read more...</button>
-          </p>
+          {(() => {
+            const text =
+              item.description ||
+              "This looks like a rich, indulgent dish built for serious flavor. Fresh ingredients and expert preparation bring irresistible taste to every bite.";
+            const isLong = text.length > 180;
+            const shown = descOpen || !isLong ? text : `${text.slice(0, 180).trimEnd()}…`;
+            return (
+              <p className="text-[12px] text-zinc-500 leading-relaxed font-normal">
+                {shown}
+                {isLong && (
+                  <button
+                    type="button"
+                    onClick={() => setDescOpen((v) => !v)}
+                    className="font-medium text-zinc-900 ml-1 hover:underline"
+                  >
+                    {descOpen ? "Read less" : "Read more..."}
+                  </button>
+                )}
+              </p>
+            );
+          })()}
         </div>
 
         {/* Macros */}
@@ -257,9 +322,9 @@ function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, s
 
       </div>
 
-      {/* Bottom Action Bar (No background, sits on main gradient) */}
-      <div className="fixed bottom-0 inset-x-0 z-30 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-2 px-6">
-        <div className="mx-auto max-w-md flex items-center justify-between gap-4">
+      {/* Bottom Action Bar — fixed on mobile, inline beside the image on desktop */}
+      <div className="fixed bottom-0 inset-x-0 z-30 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-2 px-6 lg:static lg:z-auto lg:col-start-2 lg:px-0 lg:pb-0 lg:pt-8">
+        <div className="mx-auto max-w-md lg:max-w-none flex items-center justify-between gap-4">
           
           {/* Custom Stepper */}
           <div className="flex items-center justify-between bg-white rounded-full p-1 shadow-[0_4px_14px_rgba(0,0,0,0.05)] w-[115px] shrink-0 border border-zinc-100/50">
@@ -289,17 +354,18 @@ function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, s
           </button>
         </div>
       </div>
+      </div>
     </div>
   );
 }
 
 function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, setIsFavorite, handleAddToCart, fmt }: any) {
   return (
-    <div className="min-h-dvh bg-white pb-[100px] font-sans relative overflow-x-hidden">
+    <div className="min-h-dvh bg-white pb-[100px] lg:pb-16 font-sans relative overflow-x-hidden">
       
       {/* Header */}
       <div className="absolute top-0 inset-x-0 z-20">
-        <div className="mx-auto max-w-md px-5 py-5 flex items-center justify-between pt-safe">
+        <div className="mx-auto max-w-md lg:max-w-6xl px-5 lg:px-8 py-5 lg:py-6 flex items-center justify-between pt-safe">
           <Link
             to="/vendor/$slug"
             params={{ slug }}
@@ -317,8 +383,22 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
             </button>
             <button
               type="button"
+              onClick={async () => {
+                const url = typeof window !== "undefined" ? window.location.href : "";
+                const title = `${item.name} · ${vendor.name} on NaijaEats`;
+                try {
+                  if (navigator.share) {
+                    await navigator.share({ title, url });
+                  } else {
+                    await navigator.clipboard.writeText(url);
+                    toast.success("Link copied");
+                  }
+                } catch {
+                  /* user dismissed the share sheet */
+                }
+              }}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-md text-zinc-800 shadow-[0_2px_10px_rgba(0,0,0,0.06)] ring-1 ring-zinc-200 transition hover:scale-105"
-              aria-label="More options"
+              aria-label="Share this item"
             >
               <IoEllipsisVertical className="h-5 w-5" />
             </button>
@@ -327,7 +407,9 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
       </div>
 
       {/* Grocery Image Product Shot */}
-      <div className="relative mx-auto max-w-md bg-zinc-50 rounded-b-[2.5rem] pt-24 pb-8 px-8 shadow-sm">
+      <div className="lg:mx-auto lg:max-w-6xl lg:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 lg:items-start">
+
+      <div className="relative mx-auto max-w-md w-full bg-zinc-50 rounded-b-[2.5rem] lg:rounded-[2rem] pt-24 lg:pt-8 pb-8 px-8 shadow-sm lg:max-w-none lg:sticky lg:top-8">
         {item.image_url ? (
           <div className="relative w-full h-[280px] flex justify-center items-center">
              <img 
@@ -344,7 +426,7 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
       </div>
 
       {/* Details Section */}
-      <div className="mx-auto max-w-md px-6 pt-6 relative z-10">
+      <div className="mx-auto max-w-md w-full px-6 pt-6 relative z-10 lg:max-w-none lg:px-0 lg:pt-2">
         
         {/* Brand / Vendor Label */}
         <div className="flex items-center gap-2 mb-2">
@@ -395,8 +477,8 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
       </div>
 
       {/* Bottom Action Bar */}
-      <div className="fixed bottom-0 inset-x-0 z-30 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-3 px-6 bg-white border-t border-zinc-100">
-        <div className="mx-auto max-w-md flex items-center justify-between gap-4">
+      <div className="fixed bottom-0 inset-x-0 z-30 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-3 px-6 bg-white border-t border-zinc-100 lg:static lg:z-auto lg:col-start-2 lg:border-0 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-8">
+        <div className="mx-auto max-w-md lg:max-w-none flex items-center justify-between gap-4">
           
           {/* Custom Stepper */}
           <div className="flex items-center justify-between bg-zinc-50 rounded-2xl p-1 w-[120px] shrink-0 border border-zinc-200/60">
@@ -425,6 +507,7 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
             {adding ? "Adding…" : "Add to cart"}
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

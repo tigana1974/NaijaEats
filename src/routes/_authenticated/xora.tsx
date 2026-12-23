@@ -19,6 +19,11 @@ import {
   type XoraMessage,
 } from "@/lib/xora";
 import { useMyRole } from "@/hooks/useMyRole";
+import { useCart } from "@/hooks/useCart";
+import { walletPayOrder } from "@/lib/wallet";
+import { toast } from "sonner";
+import { requiresConfirmation, type XoraAction } from "@/lib/xoraActions";
+import { WalletPinDialog } from "@/components/naija/WalletPinDialog";
 import { XoraAvatar } from "@/components/naija/XoraAvatar";
 import { RoleShell } from "@/components/naija/RoleShell";
 import { useQuery } from "@tanstack/react-query";
@@ -82,6 +87,56 @@ function suggestionsFor(role: string | undefined, vendorType?: string | null): S
 
 function XoraChatPage() {
   const navigate = useNavigate();
+  const { addItem } = useCart();
+  // Actions Xora prepared that need an explicit tap (money / status changes).
+  const [pendingActions, setPendingActions] = useState<XoraAction[]>([]);
+  // Payment Xora prepared, waiting on the user's PIN.
+  const [pinFor, setPinFor] = useState<Extract<XoraAction, { type: "confirm_payment" }> | null>(null);
+  // Insufficient-funds prompt: ask, then choose an amount, then go to top-up.
+  const [fundFor, setFundFor] = useState<Extract<XoraAction, { type: "fund_wallet" }> | null>(null);
+  const [fundStep, setFundStep] = useState<"ask" | "amount">("ask");
+
+  /** Runs an action for real. Auto-run for safe ones; tap-to-confirm for the rest. */
+  const runAction = async (a: XoraAction) => {
+    try {
+      if (a.type === "navigate") {
+        navigate({ to: a.to as never });
+        return;
+      }
+      if (a.type === "add_to_cart") {
+        for (let i = 0; i < Math.max(1, a.quantity); i++) addItem(a.vendor, a.item);
+        toast.success(`Added ${a.quantity}× ${a.item.name} to your cart`);
+        return;
+      }
+      if (a.type === "open_checkout") {
+        navigate({ to: "/cart" as never });
+        return;
+      }
+      if (a.type === "confirm_payment") {
+        // Never charge straight from a chat message: the user must enter their
+        // wallet PIN so we know the instruction really came from them.
+        setPinFor(a);
+        return;
+      }
+      if (a.type === "fund_wallet") {
+        setFundFor(a);
+        setFundStep(a.suggested > 0 ? "amount" : "ask");
+        return;
+      }
+      if (a.type === "set_order_status") {
+        const { error } = await supabase
+          .from("orders")
+          .update({ status: a.status })
+          .eq("id", a.orderId);
+        if (error) throw error;
+        toast.success(`Order marked ${a.status}`);
+        setPendingActions((p) => p.filter((x) => x !== a));
+        return;
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not complete that action");
+    }
+  };
   const { intent, q } = Route.useSearch();
   const { data: role } = useMyRole();
   const region = useMemo(() => getRegion(), []);
@@ -175,6 +230,53 @@ function XoraChatPage() {
             messages: prev.messages.map((m) => (m.id === xoraId ? { ...m, content: acc } : m)),
             updatedAt: new Date().toISOString(),
           }));
+        }
+        // Safety net: if Xora *claims* it did something but produced no action,
+        // say so plainly instead of leaving the user waiting for a button that
+        // will never appear.
+        if (chunk.done) {
+          // Money claims are checked ALWAYS, not only when no action came back:
+          // fund_wallet/prepare_payment return an action but change nothing, so
+          // a "topped up" or "paid" claim is false either way.
+          const falseMoneyClaim =
+            /\b(topped up|top up complete|funded|wallet funded|has been paid|payment (?:complete|successful|done))\b/i.test(
+              acc,
+            );
+          if (falseMoneyClaim) {
+            const note =
+              " — correction: nothing has been charged or added yet. Use the buttons below to complete it.";
+            setThread((prev) => ({
+              ...prev,
+              messages: prev.messages.map((m) =>
+                m.id === xoraId && !m.content.includes(note)
+                  ? { ...m, content: m.content + note }
+                  : m,
+              ),
+              updatedAt: new Date().toISOString(),
+            }));
+          }
+        }
+        if (chunk.done && !chunk.xoraActions?.length) {
+          const claimed = /\b(payment ready|confirm below|added|opened|placed your order)\b/i.test(acc);
+          if (claimed) {
+            const note = " (Nothing was actually carried out — please try again.)";
+            setThread((prev) => ({
+              ...prev,
+              messages: prev.messages.map((m) =>
+                m.id === xoraId && !m.content.includes(note)
+                  ? { ...m, content: m.content + note }
+                  : m,
+              ),
+              updatedAt: new Date().toISOString(),
+            }));
+          }
+        }
+        if (chunk.done && chunk.xoraActions?.length) {
+          // Safe actions fire immediately; money / status changes wait for a tap.
+          const auto = chunk.xoraActions.filter((a) => !requiresConfirmation(a));
+          const confirm = chunk.xoraActions.filter(requiresConfirmation);
+          setPendingActions(confirm);
+          for (const a of auto) await runAction(a);
         }
         if (chunk.done && chunk.actions) {
           setThread((prev) => ({
@@ -281,6 +383,138 @@ function XoraChatPage() {
           thread.messages.map((m) => <MessageBubble key={m.id} msg={m} region={region} />)
         )}
       </div>
+
+      <WalletPinDialog
+        open={pinFor !== null}
+        title="Authorise payment"
+        amountLabel={
+          pinFor
+            ? `${pinFor.currency === "GBP" ? "£" : "₦"}${Number(pinFor.amount).toLocaleString()}`
+            : undefined
+        }
+        onClose={() => setPinFor(null)}
+        onVerified={async () => {
+          if (!pinFor) return;
+          await walletPayOrder(pinFor.orderId);
+          toast.success("Payment complete");
+          const paid = pinFor;
+          setPendingActions((p) => p.filter((x) => x !== paid));
+          setPinFor(null);
+          navigate({ to: "/orders/$orderId" as never, params: { orderId: paid.orderId } as never });
+        }}
+      />
+
+      {/* ─── Insufficient funds: Yes/No, then amount, then top-up ─── */}
+      {fundFor && (
+        <div className="shrink-0 border-t border-border bg-amber-50/80 px-3 sm:px-4 py-3 lg:px-[max(1rem,calc((100%-48rem)/2))]">
+          {fundStep === "ask" ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[13px] font-semibold text-amber-900">
+                Not enough in your wallet. Do you want to fund it?
+              </span>
+              <button
+                type="button"
+                onClick={() => setFundStep("amount")}
+                className="rounded-full bg-[var(--brand-clay)] px-4 py-1.5 text-xs font-bold text-white hover:opacity-90"
+              >
+                Yes
+              </button>
+              <button
+                type="button"
+                onClick={() => setFundFor(null)}
+                className="rounded-full bg-white px-4 py-1.5 text-xs font-bold text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-50"
+              >
+                No
+              </button>
+            </div>
+          ) : (
+            <div>
+              <div className="text-[13px] font-semibold text-amber-900">
+                How much do you want to add?
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                {Array.from(
+                  new Set(
+                    [
+                      fundFor.shortfall > 0 ? fundFor.shortfall : 0,
+                      ...(fundFor.currency === "GBP" ? [10, 25, 50, 100] : [5000, 10000, 20000, 50000]),
+                    ].filter((n) => n > 0),
+                  ),
+                )
+                  .slice(0, 5)
+                  .map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() =>
+                        navigate({
+                          to: "/wallet/top-up" as never,
+                          search: { amount: amt } as never,
+                        })
+                      }
+                      className="rounded-full bg-[var(--brand-clay)] px-4 py-1.5 text-xs font-bold text-white hover:opacity-90"
+                    >
+                      {fundFor.currency === "GBP" ? "£" : "₦"}
+                      {amt.toLocaleString()}
+                    </button>
+                  ))}
+                <button
+                  type="button"
+                  onClick={() => navigate({ to: "/wallet/top-up" as never })}
+                  className="rounded-full bg-white px-4 py-1.5 text-xs font-bold text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-50"
+                >
+                  Another amount
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFundFor(null)}
+                  className="rounded-full px-3 py-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-700"
+                >
+                  Cancel
+                </button>
+              </div>
+              <p className="mt-1.5 text-[11px] text-amber-800/80">
+                You'll be taken to {fundFor.currency === "GBP" ? "Stripe" : "Paystack"} to complete
+                the payment securely.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ─── Pending confirmations (money / status changes) ─── */}
+      {pendingActions.length > 0 && (
+        <div className="shrink-0 border-t border-border bg-amber-50/70 px-3 sm:px-4 py-2.5 lg:px-[max(1rem,calc((100%-48rem)/2))]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-amber-800">
+              Needs your confirmation
+            </span>
+            {pendingActions.filter((a) => a.type !== "fund_wallet").map((a, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => void runAction(a)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-clay)] px-3.5 py-1.5 text-xs font-bold text-white hover:opacity-90 transition"
+              >
+                {a.label}
+                {a.type === "confirm_payment" && (
+                  <span className="tabular-nums">
+                    · {a.currency === "GBP" ? "£" : "₦"}
+                    {Number(a.amount).toLocaleString()}
+                  </span>
+                )}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setPendingActions([])}
+              className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-50 transition"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ─── Composer ─── */}
       <form
