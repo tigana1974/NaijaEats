@@ -94,7 +94,7 @@ function OrderDetailPage() {
   if (isError || !data) {
     return (
       <div className="min-h-dvh bg-white grid place-items-center px-6">
-        <div className="w-full max-w-sm rounded-3xl ring-1 ring-zinc-100 shadow-sm p-8 text-center">
+        <div className="w-full max-w-sm rounded-3xl shadow-sm p-8 text-center">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[var(--brand-clay)]/10 text-[var(--brand-clay)]">
             <ShoppingCart className="h-7 w-7" />
           </div>
@@ -166,7 +166,7 @@ function OrderDetailPage() {
         >
           <ChevronLeft className="h-5 w-5" />
         </Link>
-        <div className="flex-1 flex items-center gap-2 rounded-full bg-white shadow-md ring-1 ring-zinc-100 px-4 py-2.5">
+        <div className="flex-1 flex items-center gap-2 rounded-full bg-white shadow-md px-4 py-2.5">
           <Bike className="h-4 w-4 text-[var(--brand-clay)]" />
           <div className="min-w-0 flex-1">
             <div className="text-[10px] uppercase tracking-wide text-zinc-500">Order</div>
@@ -199,7 +199,7 @@ function OrderDetailPage() {
 
       {/* Floating tracking sheet — collapses/expands */}
       <div className="absolute inset-x-0 bottom-0 z-20 pb-[max(env(safe-area-inset-bottom),1rem)] px-3">
-        <div className="mx-auto max-w-md rounded-3xl bg-white shadow-[0_-12px_30px_-8px_rgba(0,0,0,0.18)] ring-1 ring-zinc-100">
+        <div className="mx-auto max-w-md rounded-3xl bg-white shadow-[0_-12px_30px_-8px_rgba(0,0,0,0.18)] ">
           {/* Drag handle */}
           <button
             type="button"
@@ -214,6 +214,11 @@ function OrderDetailPage() {
           <div className="px-5 pt-2">
             <div className="text-center">
               <h2 className="font-display text-xl font-bold">{headline}</h2>
+              {data.refunded_amount != null && (
+                <Link to="/wallet" className="mt-1 block text-sm font-medium text-emerald-700">
+                  {fmt(Number(data.refunded_amount), data.currency)} returned to your wallet
+                </Link>
+              )}
               {!isCancelled && !isDelivered && (
                 <p className="text-xs text-zinc-500 mt-0.5">
                   Estimated delivery time at {etaTime}
@@ -286,7 +291,7 @@ function OrderDetailPage() {
                   {(data.order_items ?? []).map((it: any) => (
                     <li
                       key={it.id}
-                      className="flex items-center gap-3 rounded-2xl bg-white ring-1 ring-zinc-100 px-3 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
+                      className="flex items-center gap-3 rounded-2xl bg-white px-3 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
                     >
                       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--brand-clay)]/10 text-[var(--brand-clay)] text-sm font-extrabold tabular-nums">
                         {it.quantity}×
@@ -307,7 +312,7 @@ function OrderDetailPage() {
 
               <section>
                 <h3 className="text-xs font-bold uppercase tracking-wide text-zinc-500 mb-2">Invoice</h3>
-                <div className="rounded-2xl bg-zinc-50/50 ring-1 ring-zinc-100 px-4 py-3 space-y-1.5 text-sm">
+                <div className="rounded-2xl bg-zinc-50/50 px-4 py-3 space-y-1.5 text-sm">
                   <Row label="Invoice no." value={`INV-${data.id.slice(0, 8).toUpperCase()}`} />
                   <Row label="Date" value={new Date(data.created_at).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })} />
                   <Row label="Payment" value={(data.payment_status ?? "unpaid").toUpperCase()} />
@@ -343,7 +348,7 @@ function OrderDetailPage() {
                     );
                     if (!ok) toast.error("Popup blocked — allow popups to download the invoice");
                   }}
-                  className="mt-2 w-full rounded-2xl border border-zinc-200 bg-white py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 transition"
+                  className="mt-2 w-full rounded-2xl bg-white py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 transition shadow-card"
                 >
                   Download / print invoice
                 </button>
@@ -352,14 +357,14 @@ function OrderDetailPage() {
               {data.delivery_address && (
                 <section>
                   <h3 className="text-xs font-bold uppercase tracking-wide text-zinc-500 mb-2">Delivering to</h3>
-                  <p className="text-sm rounded-2xl bg-zinc-50/50 ring-1 ring-zinc-100 px-4 py-3">{data.delivery_address}</p>
+                  <p className="text-sm rounded-2xl bg-zinc-50/50 px-4 py-3">{data.delivery_address}</p>
                 </section>
               )}
 
               {data.customer_note && (
                 <section>
                   <h3 className="text-xs font-bold uppercase tracking-wide text-zinc-500 mb-2">Your note</h3>
-                  <p className="text-sm italic rounded-2xl bg-zinc-50/50 ring-1 ring-zinc-100 px-4 py-3">{data.customer_note}</p>
+                  <p className="text-sm italic rounded-2xl bg-zinc-50/50 px-4 py-3">{data.customer_note}</p>
                 </section>
               )}
 

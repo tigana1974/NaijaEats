@@ -362,7 +362,7 @@ function ShopsPage() {
             )}
           </div>
         ) : (
-          <div className="mt-6 rounded-3xl bg-card border border-border overflow-hidden">
+          <div className="mt-6 rounded-3xl bg-card overflow-hidden shadow-card">
             {filtered.map((s, i) => (
               <ShopRow
                 key={s.id}
@@ -381,7 +381,7 @@ function ShopsPage() {
 
         {/* Upgrade banner — mobile: stacked, sm+: side-by-side */}
         {!canAdd && (
-          <div className="mt-8 relative overflow-hidden rounded-3xl bg-gradient-to-br from-amber-50 via-white to-white border border-amber-200 p-4 sm:p-6">
+          <div className="mt-8 relative overflow-hidden rounded-3xl bg-gradient-to-br from-amber-50 via-white to-white p-4 sm:p-6">
             <div className="pointer-events-none absolute -top-16 -right-16 h-52 w-52 rounded-full bg-amber-200/50 blur-3xl" />
             <div className="relative flex flex-col sm:flex-row sm:items-center gap-4">
               <div className="flex items-start gap-3 sm:flex-1 sm:min-w-0">
@@ -415,7 +415,7 @@ function ShopsPage() {
 
 function HeroStat({ label, value, sub, accent }: { label: string; value: string | number; sub?: string; accent?: boolean }) {
   return (
-    <div className="rounded-2xl bg-white/8 backdrop-blur border border-white/10 p-4">
+    <div className="rounded-2xl bg-white/8 backdrop-blur p-4">
       <div className="text-[10px] uppercase tracking-widest text-white/60 font-bold">{label}</div>
       <div className={`mt-1 font-display text-2xl font-bold tabular-nums ${accent ? "text-[var(--brand-gold)]" : ""}`}>
         {value}
@@ -475,8 +475,8 @@ function ShopCard({
 
   return (
     <div
-      className={`group relative rounded-3xl overflow-hidden bg-card border transition-all duration-300 ${
-        active ? "border-[var(--brand-clay)] ring-2 ring-[var(--brand-clay)]/15 shadow-lg" : "border-border hover:border-[var(--brand-clay)]/40 hover:shadow-[0_16px_44px_-16px_rgba(0,0,0,0.14)] hover:-translate-y-1"
+      className={`group relative rounded-3xl overflow-hidden bg-card transition-all duration-300 ${
+        active ? "ring-2 ring-[var(--brand-clay)] shadow-float" : "shadow-card hover:shadow-[0_16px_44px_-16px_rgba(0,0,0,0.14)] hover:-translate-y-1"
       }`}
     >
       {/* Cover */}
@@ -514,7 +514,7 @@ function ShopCard({
         )}
 
         {/* Logo */}
-        <div className="absolute -bottom-8 left-5 h-16 w-16 rounded-2xl bg-white p-1 shadow-xl ring-1 ring-black/5">
+        <div className="absolute -bottom-8 left-5 h-16 w-16 rounded-2xl bg-white p-1 shadow-xl ">
           <div className="h-full w-full rounded-xl bg-muted overflow-hidden grid place-items-center">
             {shop.logo_url ? (
               <img src={shop.logo_url} alt="" className="h-full w-full object-cover" />
@@ -719,7 +719,7 @@ function AddShopCard({ onClick, remaining }: { onClick: () => void; remaining: n
 
 function EmptyState({ onCreate }: { onCreate: () => void }) {
   return (
-    <div className="mt-8 relative overflow-hidden rounded-3xl border border-border bg-card p-10 text-center">
+    <div className="mt-8 relative overflow-hidden rounded-3xl bg-card p-10 text-center shadow-card">
       <div className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-[var(--brand-clay)]/10 blur-3xl" />
       <div className="relative">
         <span className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-gradient-to-br from-[var(--brand-clay)] to-orange-600 text-white shadow-xl">
@@ -742,7 +742,7 @@ function EmptyState({ onCreate }: { onCreate: () => void }) {
 
 function NoMatchesState({ onClear }: { onClear: () => void }) {
   return (
-    <div className="mt-8 rounded-3xl border border-dashed border-border p-10 text-center">
+    <div className="mt-8 rounded-3xl p-10 text-center bg-muted/60">
       <PiTargetDuotone className="h-10 w-10 mx-auto text-muted-foreground" />
       <div className="mt-3 font-semibold">No shops match those filters</div>
       <div className="text-sm text-muted-foreground mt-1">Try clearing your filters or search term.</div>
@@ -759,7 +759,7 @@ function NoMatchesState({ onClear }: { onClear: () => void }) {
 function ShopsSkeleton({ view }: { view: "grid" | "list" }) {
   if (view === "list") {
     return (
-      <div className="mt-6 rounded-3xl bg-card border border-border overflow-hidden">
+      <div className="mt-6 rounded-3xl bg-card overflow-hidden shadow-card">
         {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="flex items-center gap-4 p-4 border-b border-border last:border-b-0 animate-pulse">
             <div className="h-14 w-14 rounded-2xl bg-muted" />
@@ -776,7 +776,7 @@ function ShopsSkeleton({ view }: { view: "grid" | "list" }) {
   return (
     <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="rounded-3xl bg-card border border-border overflow-hidden animate-pulse">
+        <div key={i} className="rounded-3xl bg-card overflow-hidden animate-pulse shadow-card">
           <div className="h-32 bg-muted" />
           <div className="p-5 space-y-3">
             <div className="h-4 w-2/3 bg-muted rounded-full" />

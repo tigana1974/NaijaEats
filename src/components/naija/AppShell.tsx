@@ -31,7 +31,6 @@ import {
   PiCrownDuotone,
   PiSparkleDuotone,
 } from "@/components/icons";
-import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useMyRole, type AppRole } from "@/hooks/useMyRole";
@@ -41,7 +40,6 @@ import { VendorStoreSwitcher } from "./VendorStoreSwitcher";
 import { Logo } from "@/components/naija/Logo";
 
 export function AppShell({ children, hideHeader, hideBottomNav }: { children: React.ReactNode; hideHeader?: boolean; hideBottomNav?: boolean }) {
-  const navVisible = useHideOnScroll();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -282,7 +280,7 @@ export function AppShell({ children, hideHeader, hideBottomNav }: { children: Re
   return (
     <div className="min-h-screen bg-background text-foreground">
       {!hideHeader && (
-        <header className="sticky top-0 z-30 bg-background/80 backdrop-blur border-b border-border">
+        <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-md">
           <div className="mx-auto max-w-7xl px-3 sm:px-6 py-3 flex items-center gap-2 sm:gap-6">
             <Link to="/" className="flex items-center gap-2 shrink-0 group">
               <Logo className="h-8 w-8 transition-transform duration-300 group-hover:scale-105" />
@@ -305,7 +303,7 @@ export function AppShell({ children, hideHeader, hideBottomNav }: { children: Re
                 <Link
                   to="/cart"
                   aria-label="Cart"
-                  className="relative inline-flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-border hover:ring-[var(--brand-clay)] transition text-foreground"
+                  className="relative inline-flex h-9 w-9 items-center justify-center rounded-full hover:ring-[var(--brand-clay)] transition text-foreground"
                 >
                   <ShoppingBag className="h-4 w-4" />
                   {itemCount > 0 && (
@@ -319,7 +317,7 @@ export function AppShell({ children, hideHeader, hideBottomNav }: { children: Re
                 <Link
                   to={chatLink}
                   aria-label="Messages"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-border hover:ring-[var(--brand-clay)] transition text-foreground"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:ring-[var(--brand-clay)] transition text-foreground"
                 >
                   <MessageCircle className="h-4 w-4" />
                 </Link>
@@ -327,7 +325,7 @@ export function AppShell({ children, hideHeader, hideBottomNav }: { children: Re
               <Link
                 to="/notifications"
                 aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-border hover:ring-[var(--brand-clay)] transition text-foreground"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full hover:ring-[var(--brand-clay)] transition text-foreground"
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
@@ -339,7 +337,7 @@ export function AppShell({ children, hideHeader, hideBottomNav }: { children: Re
               <Link
                 to="/account"
                 aria-label="Profile"
-                className="rounded-full ring-1 ring-border hover:ring-[var(--brand-clay)] transition"
+                className="rounded-full hover:ring-[var(--brand-clay)] transition"
               >
                 <Avatar className="h-9 w-9">
                   {displayAvatar ? <AvatarImage src={displayAvatar} alt={me?.full_name ?? "Profile"} /> : null}
@@ -356,10 +354,10 @@ export function AppShell({ children, hideHeader, hideBottomNav }: { children: Re
       {role === "customer" && navItems.length > 0 && !hideBottomNav && (
         <div
           data-bottom-nav
-          className={`md:hidden fixed bottom-0 inset-x-0 z-30 pb-[max(env(safe-area-inset-bottom),0.75rem)] px-4 pointer-events-none transition-transform duration-300 will-change-transform ${
-            navVisible ? "translate-y-0" : "translate-y-[150%]"
-          }`}
+          className={`md:hidden fixed bottom-0 inset-x-0 z-30 pb-[max(env(safe-area-inset-bottom),0.75rem)] px-4 pointer-events-none`}
         >
+          {/* Frosted area behind the bar, so page content never shows around it. */}
+          <div aria-hidden="true" className="nav-scrim absolute inset-x-0 -top-7 bottom-0 -z-10" />
           <nav className="pointer-events-auto mx-auto max-w-sm flex items-stretch bg-[#1a1a1a] rounded-full px-2 py-1.5 shadow-2xl will-change-transform [transform:translateZ(0)]">
             {navItems.map((n) => (
               <span key={n.to} className="flex-1 flex">{mobileNavItem(n.to, n.label, n.Icon)}</span>

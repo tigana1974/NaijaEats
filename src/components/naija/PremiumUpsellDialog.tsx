@@ -143,7 +143,7 @@ export function PremiumUpsellDialog() {
           </div>
 
           {/* Price teaser */}
-          <div className="mt-5 flex items-center justify-between rounded-2xl border border-border bg-muted/40 p-4">
+          <div className="mt-5 flex items-center justify-between rounded-2xl bg-muted/40 p-4">
             <div>
               <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Naija One</div>
               <div className="text-xs text-muted-foreground mt-0.5">from</div>

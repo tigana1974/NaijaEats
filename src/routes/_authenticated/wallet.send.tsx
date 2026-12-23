@@ -147,7 +147,7 @@ function SendPage() {
           <div className="flex items-center justify-between gap-3">
             <button
               onClick={goBack}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-black/5 hover:bg-zinc-50 transition"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-card hover:bg-zinc-50 transition"
               aria-label="Back"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -386,7 +386,7 @@ function PickStep({
       <div className="mt-5 grid grid-cols-2 gap-2">
         <button
           onClick={onOpenAdd}
-          className="flex items-center gap-3 rounded-2xl bg-white border border-zinc-200 p-3.5 hover:border-[var(--brand-clay)]/40 hover:bg-zinc-50 transition text-left"
+          className="flex items-center gap-3 rounded-2xl bg-white p-3.5 hover:bg-zinc-50 transition text-left shadow-card"
         >
           <span className="grid h-11 w-11 place-items-center rounded-xl bg-[var(--brand-clay)]/10 text-[var(--brand-clay)]">
             <UserPlus className="h-5 w-5" />
@@ -398,7 +398,7 @@ function PickStep({
         </button>
         <Link
           to="/wallet/request"
-          className="flex items-center gap-3 rounded-2xl bg-white border border-zinc-200 p-3.5 hover:border-emerald-500/40 hover:bg-zinc-50 transition"
+          className="flex items-center gap-3 rounded-2xl bg-white p-3.5 hover:bg-zinc-50 transition shadow-card"
         >
           <span className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
             <PiLightningDuotone className="h-5 w-5" />
@@ -437,7 +437,7 @@ function PickStep({
           <div className="text-[11px] font-bold uppercase tracking-widest text-emerald-700 mb-2 inline-flex items-center gap-1.5">
             <AtSign className="h-3 w-3" /> Naija Eats users
           </div>
-          <div className="rounded-2xl bg-white border border-emerald-200 divide-y divide-emerald-100 overflow-hidden">
+          <div className="rounded-2xl bg-white divide-y divide-emerald-100 overflow-hidden">
             {users.map((u) => (
               <button
                 key={u.id}
@@ -449,7 +449,7 @@ function PickStep({
                     <img
                       src={u.avatar_url}
                       alt=""
-                      className="h-full w-full rounded-full object-cover ring-1 ring-black/5"
+                      className="h-full w-full rounded-full object-cover "
                     />
                   ) : (
                     <span className="grid h-full w-full place-items-center rounded-full font-display font-bold bg-emerald-100 text-emerald-700">
@@ -473,7 +473,7 @@ function PickStep({
 
       {/* No users found for a valid @-query */}
       {usernameQuery.length >= 2 && !searchingUsers && users.length === 0 && (
-        <div className="mt-6 rounded-2xl border border-dashed border-zinc-200 bg-white p-5 text-center">
+        <div className="mt-6 rounded-2xl bg-white p-5 text-center shadow-card">
           <AtSign className="h-8 w-8 mx-auto text-zinc-300" />
           <div className="mt-2 text-sm font-semibold text-zinc-700">
             No Naija Eats user with @{usernameQuery}
@@ -489,14 +489,14 @@ function PickStep({
         </div>
         {filteredExcludingDupes.length === 0 ? (
           users.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-zinc-200 bg-white p-8 text-center">
+            <div className="rounded-2xl bg-white p-8 text-center shadow-card">
               <PiUserCircleDuotone className="h-10 w-10 mx-auto text-zinc-300" />
               <div className="mt-2 text-sm font-semibold text-zinc-700">No matches</div>
               <div className="text-xs text-zinc-500">Try a different search or add a new contact.</div>
             </div>
           )
         ) : (
-          <div className="rounded-2xl bg-white border border-zinc-100 divide-y divide-zinc-100 overflow-hidden">
+          <div className="rounded-2xl bg-white divide-y divide-zinc-100 overflow-hidden shadow-card">
             {filteredExcludingDupes.map((c) => (
               <button
                 key={c.id}
@@ -536,7 +536,7 @@ function AmountStep({
   return (
     <>
       {/* Recipient card */}
-      <div className="mt-3 sm:mt-6 flex items-center gap-3 rounded-2xl bg-white border border-zinc-200 p-3.5">
+      <div className="mt-3 sm:mt-6 flex items-center gap-3 rounded-2xl bg-white p-3.5 shadow-card">
         <Avatar contact={recipient} />
         <div className="flex-1 min-w-0">
           <div className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Sending to</div>
@@ -630,7 +630,7 @@ function ReviewStep({
   return (
     <>
       {/* Big amount */}
-      <div className="mt-6 relative overflow-hidden rounded-2xl sm:rounded-[28px] p-7 text-center bg-gradient-to-br from-emerald-50 via-white to-white border border-emerald-100">
+      <div className="mt-6 relative overflow-hidden rounded-2xl sm:rounded-[28px] p-7 text-center bg-gradient-to-br from-emerald-50 via-white to-white">
         <div className="pointer-events-none absolute -top-16 -right-16 h-52 w-52 rounded-full bg-emerald-200/30 blur-3xl" />
         <div className="relative">
           <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-white shadow-lg ring-1 ring-emerald-100">
@@ -638,7 +638,7 @@ function ReviewStep({
           </div>
           <div className="font-display text-5xl font-bold text-zinc-900 tabular-nums">{fmt(amount)}</div>
           <div className="mt-2 text-sm text-zinc-500">to</div>
-          <div className="mt-1.5 inline-flex items-center gap-2 rounded-full bg-white border border-zinc-200 px-3 py-1.5 shadow-sm">
+          <div className="mt-1.5 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 shadow-card">
             <span className={`grid h-6 w-6 place-items-center rounded-full font-display text-[10px] font-bold ${TONE_MAP[recipient.tone]}`}>
               {recipient.initials}
             </span>
@@ -673,7 +673,7 @@ function ReviewStep({
       </div>
 
       {/* Breakdown */}
-      <div className="mt-5 rounded-2xl bg-white border border-zinc-200 overflow-hidden">
+      <div className="mt-5 rounded-2xl bg-white overflow-hidden shadow-card">
         <BreakdownRow label="Amount" value={fmt(amount)} />
         <BreakdownRow label="Fee" value="Free" tone="emerald" />
         <BreakdownRow label="Balance after" value={fmt(Math.max(0, balance - amount))} bold />
@@ -698,7 +698,7 @@ function BreakdownRow({ label, value, tone, bold }: { label: string; value: stri
 function SuccessStep({ recipient, amount, balance }: { recipient: Contact; amount: number; balance: number }) {
   return (
     <div className="mt-8">
-      <div className="relative overflow-hidden rounded-3xl sm:rounded-[32px] bg-gradient-to-br from-emerald-50 via-white to-white border border-emerald-100 p-7 text-center">
+      <div className="relative overflow-hidden rounded-3xl sm:rounded-[32px] bg-gradient-to-br from-emerald-50 via-white to-white p-7 text-center">
         <div className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-emerald-300/25 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 -left-20 h-56 w-56 rounded-full bg-lime-200/40 blur-3xl" />
 
@@ -709,7 +709,7 @@ function SuccessStep({ recipient, amount, balance }: { recipient: Contact; amoun
         <div className="relative">
           <div className="text-[10px] uppercase tracking-widest text-emerald-700 font-extrabold">Money sent</div>
           <div className="font-display text-4xl font-bold text-zinc-900 mt-2 tabular-nums">{fmt(amount)}</div>
-          <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-white border border-zinc-200 px-3 py-1.5">
+          <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 shadow-card">
             <span className={`grid h-6 w-6 place-items-center rounded-full font-display text-[10px] font-bold ${TONE_MAP[recipient.tone]}`}>
               {recipient.initials}
             </span>
@@ -719,7 +719,7 @@ function SuccessStep({ recipient, amount, balance }: { recipient: Contact; amoun
         </div>
       </div>
 
-      <div className="mt-4 rounded-2xl bg-white border border-zinc-200 p-4 flex items-center justify-between">
+      <div className="mt-4 rounded-2xl bg-white p-4 flex items-center justify-between shadow-card">
         <div>
           <div className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">New balance</div>
           <div className="font-display text-xl font-bold tabular-nums mt-0.5">{fmt(balance)}</div>
@@ -736,7 +736,7 @@ function SuccessStep({ recipient, amount, balance }: { recipient: Contact; amoun
         </Link>
         <Link
           to="/wallet/send"
-          className="w-full h-13 flex items-center justify-center gap-2 rounded-2xl bg-white border border-zinc-200 text-zinc-900 font-bold hover:bg-zinc-50 transition py-3.5"
+          className="w-full h-13 flex items-center justify-center gap-2 rounded-2xl bg-white text-zinc-900 font-bold hover:bg-zinc-50 transition py-3.5 shadow-card"
           onClick={(e) => {
             e.preventDefault();
             window.location.reload();

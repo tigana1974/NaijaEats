@@ -38,7 +38,7 @@ export function WalletKeypad({
           key={k}
           type="button"
           onClick={() => press(k)}
-          className="h-[3.75rem] sm:h-16 rounded-3xl bg-white border border-zinc-100 text-zinc-900 font-display text-xl sm:text-2xl font-semibold hover:bg-zinc-50 active:scale-95 transition-all shadow-sm"
+          className="h-[3.75rem] sm:h-16 rounded-3xl bg-white text-zinc-900 font-display text-xl sm:text-2xl font-semibold hover:bg-zinc-50 active:scale-95 transition-all shadow-card"
         >
           {k === "back" ? <Delete className="h-6 w-6 mx-auto text-zinc-500" /> : k}
         </button>

@@ -1,3 +1,4 @@
+import { PiForkKnifeDuotone } from "@/components/icons";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -37,7 +38,7 @@ import { useTypedPlaceholder } from "@/components/motion/useTypedPlaceholder";
  *
  * Structure (top to bottom):
  *  1. Search bar + country toggle
- *  2. Category icon rail (emoji circles, horizontal scroll)
+ *  2. Category icon rail (photo circles, horizontal scroll)
  *  3. Filter chips (functional: top rated / under 30 min / free delivery)
  *  4. Promo banner carousel (horizontal scroll, snap)
  *  5. "Featured on Naija Eats" vendor rail (horizontal scroll on mobile,
@@ -67,15 +68,15 @@ function photoForFoodType(name: string, imageUrl?: string | null): string | null
 
 /**
  * Category rail thumbnail. Shows ONLY the photo when one is available (no
- * layer behind it); falls back to the emoji only if there is no photo or the
+ * layer behind it); falls back to an icon only if there is no photo or the
  * image fails to load.
  */
-function CategoryThumb({ photo, emoji }: { photo?: string | null; emoji: string }) {
+function CategoryThumb({ photo }: { photo?: string | null }) {
   const [failed, setFailed] = useState(false);
   if (!photo || failed) {
     return (
       <span aria-hidden className="text-2xl leading-none">
-        {emoji}
+        <PiForkKnifeDuotone className="h-6 w-6 text-[var(--brand-clay)]" />
       </span>
     );
   }
@@ -134,11 +135,10 @@ function DiscoverPage() {
   });
 
   const CATEGORIES = useMemo(() => {
-    const base: any[] = [{ id: "all", label: "All", emoji: "🍽️", photo: categoryPhotos.all }];
+    const base: any[] = [{ id: "all", label: "All", photo: categoryPhotos.all }];
     const dynamic = (foodTypes ?? []).map((ft) => ({
       id: ft.id,
       label: ft.name,
-      emoji: ft.emoji || "🍲",
       isFoodType: true,
       // Food types come from the DB with UUID ids, so we can't key the photo
       // map by id — resolve by the type's admin image or its name slug instead.
@@ -148,15 +148,13 @@ function DiscoverPage() {
       {
         id: "grocery",
         label: "Grocery",
-        emoji: "🥬",
         kind: "grocery",
         photo: categoryPhotos.grocery,
       },
-      { id: "chefs", label: "Chefs", emoji: "👨🏾‍🍳", kind: "chef", photo: categoryPhotos.chefs },
+      { id: "chefs", label: "Chefs", kind: "chef", photo: categoryPhotos.chefs },
       {
         id: "restaurants",
         label: "Restaurants",
-        emoji: "🏪",
         kind: "restaurant",
         photo: categoryPhotos.restaurants,
       },
@@ -299,7 +297,7 @@ function DiscoverPage() {
         </div>
 
         {/* ─── 2 · Category icon rail ─── */}
-        <section className="border-y border-border py-6">
+        <section className="py-2">
           <RailHeader title="Explore by craving" />
           <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden">
             {CATEGORIES.map((c) => {
@@ -316,10 +314,10 @@ function DiscoverPage() {
                     className={`relative grid h-16 w-16 place-items-center overflow-hidden rounded-full transition sm:h-[72px] sm:w-[72px] ${
                       active
                         ? "ring-2 ring-[var(--brand-clay)] ring-offset-2 ring-offset-background"
-                        : "ring-1 ring-border"
+                        : "shadow-card"
                     }`}
                   >
-                    <CategoryThumb photo={(c as any).photo} emoji={c.emoji} />
+                    <CategoryThumb photo={(c as any).photo} />
                   </span>
                   <span
                     className={`max-w-[84px] truncate text-xs font-bold ${active ? "text-foreground" : "text-muted-foreground"}`}
@@ -343,10 +341,10 @@ function DiscoverPage() {
                 type="button"
                 onClick={() => setQuickFilter((current) => (current === value ? null : value))}
                 aria-pressed={quickFilter === value}
-                className={`shrink-0 rounded-full border px-4 py-2 text-xs font-extrabold transition ${
+                className={`h-10 shrink-0 rounded-full px-4 text-xs font-bold transition-colors ${
                   quickFilter === value
-                    ? "border-[#171714] bg-[#171714] text-white"
-                    : "border-border bg-card hover:border-foreground/35"
+                    ? "bg-[#171714] text-white"
+                    : "bg-card shadow-card hover:bg-muted"
                 }`}
               >
                 {label}
@@ -397,7 +395,7 @@ function DiscoverPage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
                 <div className="relative min-w-0">
                   <entry.Icon className="mb-2 h-5 w-5 text-[#f0bd43]" />
-                  <span className="block truncate text-sm font-extrabold sm:text-lg">
+                  <span className="block truncate text-[13px] font-bold tracking-tight sm:text-lg">
                     {entry.label}
                   </span>
                   <span className="mt-1 hidden text-xs text-white/65 sm:block">{entry.detail}</span>
@@ -816,7 +814,7 @@ function OutOfAreaState({
   onWiden: () => void;
 }) {
   return (
-    <div className="mt-4 rounded-lg border border-dashed border-border bg-muted/30 p-8 text-center">
+    <div className="mt-4 rounded-lg bg-muted/30 p-8 text-center">
       <IoLocationOutline className="mx-auto mb-2 h-6 w-6 text-muted-foreground" />
       <p className="font-bold text-foreground">
         {areaLabel ? `We're not live in ${areaLabel} yet` : "Nothing delivers here yet"}
@@ -829,7 +827,7 @@ function OutOfAreaState({
         <button
           type="button"
           onClick={onWiden}
-          className="mt-4 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-bold transition hover:border-foreground/35"
+          className="mt-4 rounded-full bg-card px-5 py-2.5 text-sm font-bold transition shadow-card"
         >
           Browse further away
         </button>
@@ -856,7 +854,7 @@ function EmptyState({
   icon?: React.ComponentType<{ className?: string }>;
 }) {
   return (
-    <div className="mt-4 rounded-lg border border-dashed border-border bg-muted/30 p-8 text-center">
+    <div className="mt-4 rounded-lg bg-muted/30 p-8 text-center">
       {Icon && <Icon className="mx-auto mb-2 h-6 w-6 text-muted-foreground" />}
       <p className="font-bold text-foreground">{title}</p>
       <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{hint}</p>
@@ -885,7 +883,7 @@ function CountryToggle({
         <img
           src="https://flagcdn.com/w40/ng.png"
           alt="NG"
-          className="h-[18px] w-[26px] rounded-sm object-cover shadow-sm ring-1 ring-black/5"
+          className="h-[18px] w-[26px] rounded-sm object-cover shadow-sm "
         />
       </button>
       <button
@@ -897,7 +895,7 @@ function CountryToggle({
         <img
           src="https://flagcdn.com/w40/gb.png"
           alt="UK"
-          className="h-[18px] w-[26px] rounded-sm object-cover shadow-sm ring-1 ring-black/5"
+          className="h-[18px] w-[26px] rounded-sm object-cover shadow-sm "
         />
       </button>
     </div>

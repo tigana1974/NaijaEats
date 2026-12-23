@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { CustomerShell } from "@/components/naija/CustomerShell";
+import { ChatsPane, VENDOR_KIND } from "@/components/naija/ChatsPane";
 import { ChatThread } from "@/components/naija/ChatThread";
 import { ArrowLeft, Info, MoreHorizontal, Trash } from "@/components/icons";
 import {
@@ -26,7 +27,7 @@ function ChatPage() {
       if (!uid) return null;
       const { data: vendor } = await supabase
         .from("vendors")
-        .select("id, name, logo_url, cover_image_url, slug")
+        .select("id, name, logo_url, cover_image_url, slug, type, city")
         .eq("id", vendorId)
         .maybeSingle();
       if (!vendor) return null;
@@ -51,18 +52,22 @@ function ChatPage() {
 
   return (
     <CustomerShell hideBottomNav>
-      {/* Desktop: sit beside the sidebar and centre the thread at reading width */}
-      <div className="fixed inset-0 lg:left-60 z-20 flex flex-col bg-[#f5f1ea]">
+      {/* Desktop: the conversation list stays open beside the thread. */}
+      <div className="fixed inset-0 z-20 flex bg-background lg:left-60 lg:top-16">
+        <div className="hidden w-[400px] shrink-0 overflow-y-auto p-6 lg:block">
+          <ChatsPane activeVendorId={vendorId} />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden lg:my-6 lg:mr-6 lg:rounded-3xl lg:bg-card lg:shadow-card">
         {/* WhatsApp-style header */}
-        <div className="sticky top-0 z-10 px-3 py-2.5 bg-[#f5f1ea] border-b border-black/5 flex items-center gap-2 lg:px-[max(0.75rem,calc((100%-48rem)/2))]">
+        <div className="relative z-10 flex items-center gap-2 bg-card px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] shadow-card lg:px-5">
           <Link
             to="/chats"
-            className="h-9 w-9 grid place-items-center rounded-full hover:bg-black/5 shrink-0"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors hover:bg-muted lg:hidden"
             aria-label="Back"
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <div className="h-10 w-10 rounded-full overflow-hidden bg-muted shrink-0">
+          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-muted">
             {data?.vendor && (data.vendor.logo_url || data.vendor.cover_image_url) ? (
               <img
                 src={data.vendor.logo_url ?? data.vendor.cover_image_url ?? ""}
@@ -74,27 +79,26 @@ function ChatPage() {
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="font-semibold text-[15px] truncate leading-tight text-foreground">
+            <h1 className="truncate text-base font-bold leading-tight tracking-normal text-foreground">
               {data?.vendor?.name ?? "Chef"}
             </h1>
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground leading-tight">
-              <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/50" />
-              Offline
+            <div className="mt-0.5 truncate text-[13px] leading-tight text-muted-foreground">
+              {[VENDOR_KIND[data?.vendor?.type ?? ""], data?.vendor?.city].filter(Boolean).join(", ")}
             </div>
           </div>
           {data?.vendor?.slug && (
             <Link
               to="/vendor/$slug"
               params={{ slug: data.vendor.slug }}
-              className="h-9 w-9 grid place-items-center rounded-full hover:bg-black/5"
-              aria-label="Info"
+              className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-muted"
+              aria-label="View menu"
             >
               <Info className="h-5 w-5" />
             </Link>
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="h-9 w-9 grid place-items-center rounded-full hover:bg-black/5" aria-label="More">
+              <button className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-muted" aria-label="More">
                 <MoreHorizontal className="h-5 w-5" />
               </button>
             </DropdownMenuTrigger>
@@ -118,7 +122,7 @@ function ChatPage() {
 
         {isLoading || !data?.conversation ? (
           <div className="flex-1 grid place-items-center text-muted-foreground text-sm">
-            {isLoading ? "Opening chat…" : "Chef not found."}
+            {isLoading ? "Opening chat…" : "We couldn't find this chef."}
           </div>
         ) : (
           <ChatThread
@@ -130,6 +134,7 @@ function ChatPage() {
             isVendor={false}
           />
         )}
+        </div>
       </div>
     </CustomerShell>
   );

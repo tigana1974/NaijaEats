@@ -124,12 +124,18 @@ function XoraChatPage() {
         return;
       }
       if (a.type === "set_order_status") {
-        const { error } = await supabase
+        const { data: updated, error } = await supabase
           .from("orders")
           .update({ status: a.status })
-          .eq("id", a.orderId);
+          .eq("id", a.orderId)
+          .select("payment_status")
+          .maybeSingle();
         if (error) throw error;
-        toast.success(`Order marked ${a.status}`);
+        toast.success(
+          a.status === "cancelled" && updated?.payment_status === "refunded"
+            ? "Order cancelled. The customer has been refunded."
+            : `Order marked ${a.status}`,
+        );
         setPendingActions((p) => p.filter((x) => x !== a));
         return;
       }
@@ -422,7 +428,7 @@ function XoraChatPage() {
               <button
                 type="button"
                 onClick={() => setFundFor(null)}
-                className="rounded-full bg-white px-4 py-1.5 text-xs font-bold text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-50"
+                className="rounded-full bg-white px-4 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-50 shadow-card"
               >
                 No
               </button>
@@ -461,7 +467,7 @@ function XoraChatPage() {
                 <button
                   type="button"
                   onClick={() => navigate({ to: "/wallet/top-up" as never })}
-                  className="rounded-full bg-white px-4 py-1.5 text-xs font-bold text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-50"
+                  className="rounded-full bg-white px-4 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-50 shadow-card"
                 >
                   Another amount
                 </button>
@@ -508,7 +514,7 @@ function XoraChatPage() {
             <button
               type="button"
               onClick={() => setPendingActions([])}
-              className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-50 transition"
+              className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-50 transition shadow-card"
             >
               Cancel
             </button>
@@ -600,7 +606,7 @@ function MessageBubble({ msg, region }: { msg: ChatMsg; region: ReturnType<typeo
           className={`rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed shadow-sm break-words whitespace-pre-wrap ${
             mine
               ? "bg-gradient-to-br from-[var(--brand-clay)] to-[oklch(0.58_0.22_35)] text-white rounded-br-md shadow-[var(--brand-clay)]/25"
-              : "bg-card border border-border text-foreground rounded-bl-md"
+              : "bg-card text-foreground rounded-bl-md shadow-card"
           }`}
         >
           {msg.role === "xora" && msg.content.length === 0 ? (
@@ -692,7 +698,7 @@ function EmptyState({
             key={s.label}
             type="button"
             onClick={() => onPick(s.prompt)}
-            className="flex flex-col items-start gap-1.5 rounded-2xl border border-border bg-card p-3 text-left hover:border-[var(--brand-clay)]/40 hover:bg-muted/40 transition"
+            className="flex flex-col items-start gap-1.5 rounded-2xl bg-card p-3 text-left hover:bg-muted/40 transition shadow-card"
           >
             <span className="grid h-8 w-8 place-items-center rounded-xl bg-[var(--brand-clay)]/10 text-[var(--brand-clay)]">
               <s.Icon className="h-4 w-4" />

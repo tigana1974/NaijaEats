@@ -167,7 +167,7 @@ function WalletPage() {
               Top up, pay people, collect money, and manage food spending from one place.
             </p>
           </div>
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-700/20 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+          <div className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
             <ShieldCheck className="h-4 w-4" /> Protected wallet
           </div>
         </header>
@@ -227,7 +227,7 @@ function WalletPage() {
               <Link
                 key={action.label}
                 to={action.to}
-                className={`group min-h-32 rounded-lg border border-border bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-lg sm:min-h-40 sm:p-5 ${
+                className={`group min-h-32 rounded-lg bg-card p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lg sm:min-h-40 sm:p-5 ${
                   index === ACTIONS.length - 1 ? "col-span-2 sm:col-span-1" : ""
                 }`}
               >
@@ -307,7 +307,7 @@ function WalletPage() {
             </div>
           </div>
 
-          <div className="mt-4 overflow-hidden rounded-lg border border-border bg-card">
+          <div className="mt-4 overflow-hidden rounded-2xl bg-card shadow-card">
             {filtered.length === 0 ? (
               <EmptyActivity hasAny={wallet.txns.length > 0} />
             ) : (
@@ -343,7 +343,7 @@ function BenefitRow({
   return (
     <Link
       to={to}
-      className="group flex items-start gap-4 rounded-lg border border-border bg-card p-4 transition hover:border-foreground/20 hover:shadow-md"
+      className="group flex items-start gap-4 rounded-2xl bg-card p-4 transition hover:shadow-md shadow-card"
     >
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[var(--brand-clay)]/10 text-[var(--brand-clay)]">
         <Icon className="h-5 w-5" />

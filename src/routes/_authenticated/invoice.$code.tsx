@@ -60,11 +60,11 @@ function SharedInvoicePage() {
 
         <div className="mt-6">
           {isLoading ? (
-            <div className="rounded-3xl border border-border bg-white p-8 text-center text-sm text-muted-foreground">
+            <div className="rounded-3xl bg-white p-8 text-center text-sm text-muted-foreground shadow-card">
               Loading invoice...
             </div>
           ) : error || !invoice ? (
-            <div className="rounded-3xl border border-border bg-white p-8 text-center">
+            <div className="rounded-3xl bg-white p-8 text-center shadow-card">
               <h1 className="font-display text-xl font-semibold">Invoice not found</h1>
               <p className="mt-1 text-sm text-muted-foreground">
                 This payment code is invalid or no longer available.

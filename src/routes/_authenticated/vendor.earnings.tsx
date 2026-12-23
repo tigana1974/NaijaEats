@@ -140,13 +140,13 @@ function VendorEarnings() {
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {Object.entries(data?.totals ?? {}).length === 0 && !isLoading && (
-            <div className="rounded-2xl border border-border bg-card p-6 text-center sm:col-span-2">
+            <div className="rounded-2xl bg-card p-6 text-center sm:col-span-2 shadow-card">
               <Wallet className="h-8 w-8 mx-auto text-muted-foreground" />
               <p className="mt-2 text-muted-foreground">No paid orders yet.</p>
             </div>
           )}
           {Object.entries(data?.totals ?? {}).map(([cur, amt]) => (
-            <div key={cur} className="rounded-2xl border border-border bg-card p-5">
+            <div key={cur} className="rounded-2xl bg-card p-5 shadow-card">
               <div className="text-sm text-muted-foreground">Lifetime paid revenue ({cur})</div>
               <div className="mt-1 font-display text-3xl font-semibold">
                 {cur === "GBP" ? "£" : "₦"}{Number(amt).toLocaleString()}
@@ -163,13 +163,13 @@ function VendorEarnings() {
                     placeholder={`Amount (max ${availableByCurrency[cur] ?? 0})`}
                     value={amountInput}
                     onChange={(e) => setAmountInput(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                    className="w-full rounded-lg bg-muted px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--brand-clay)]/35"
                   />
                   <input
                     placeholder="Payout method (e.g. bank, account no.)"
                     value={methodInput}
                     onChange={(e) => setMethodInput(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                    className="w-full rounded-lg bg-muted px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--brand-clay)]/35"
                   />
                   <div className="flex gap-2">
                     <button
@@ -194,7 +194,7 @@ function VendorEarnings() {
                     setAmountInput(String(availableByCurrency[cur] ?? 0));
                   }}
                   disabled={(availableByCurrency[cur] ?? 0) <= 0}
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-40"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-muted px-4 py-2.5 text-xs font-semibold hover:bg-foreground/10 disabled:opacity-40"
                 >
                   <Banknote className="h-3.5 w-3.5" /> Request payout
                 </button>
@@ -206,7 +206,7 @@ function VendorEarnings() {
         {payouts && payouts.length > 0 && (
           <section className="mt-8">
             <h2 className="font-display text-xl font-semibold">Payout history</h2>
-            <div className="mt-3 rounded-2xl border border-border bg-card divide-y divide-border">
+            <div className="mt-3 rounded-2xl bg-card divide-y divide-border shadow-card">
               {payouts.map((p: any) => {
                 const meta = payoutStatusMeta[p.status] ?? payoutStatusMeta.requested;
                 return (

@@ -55,7 +55,7 @@ function ErrorComponent({ error: thrown, reset }: { error: unknown; reset: () =>
         <p className="mt-2 text-sm text-muted-foreground">
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
-        <div className="mt-4 p-4 bg-red-50 text-red-900 text-xs rounded-md text-left overflow-auto border border-red-200">
+        <div className="mt-4 p-4 bg-red-50 text-red-900 text-xs rounded-md text-left overflow-auto">
           <strong>Error details:</strong>
           <br />
           {error?.message || "Unknown error occurred"}
@@ -75,7 +75,7 @@ function ErrorComponent({ error: thrown, reset }: { error: unknown; reset: () =>
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className="inline-flex items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent shadow-card"
           >
             Go home
           </a>
@@ -119,7 +119,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400..800;1,400..800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400..800;1,400..800&display=swap" },
     ],
   }),
   shellComponent: RootShell,

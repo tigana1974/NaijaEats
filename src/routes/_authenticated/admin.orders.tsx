@@ -144,18 +144,30 @@ function AdminOrders() {
     }
   });
 
-  const updatePayment = useMutation({
-    mutationFn: async ({ id, payment_status }: { id: string, payment_status: "unpaid" | "paid" | "refunded" | "failed" }) => {
-      const { error } = await supabase.from("orders").update({ payment_status }).eq("id", id);
+  // The database moves the money: it returns what the customer's wallet paid.
+  const refundOrder = useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase
+        .from("orders")
+        .update({ payment_status: "refunded" })
+        .eq("id", id)
+        .select("refunded_amount")
+        .single();
       if (error) throw error;
+      return data.refunded_amount;
     },
-    onSuccess: () => {
-      toast.success("Payment status updated");
+    onSuccess: (amount) => {
+      if (amount) toast.success("Refunded to the customer's wallet");
+      else
+        toast.warning(
+          "Marked as refunded, but no money moved because this wasn't paid from a wallet. Refund it with the payment provider.",
+          { duration: 12_000 },
+        );
       qc.invalidateQueries({ queryKey: ["admin-orders-full"] });
       setOpenMenuId(null);
     },
     onError: (err: any) => {
-      toast.error(err.message || "Failed to update payment");
+      toast.error(err.message || "Failed to refund order");
       setOpenMenuId(null);
     }
   });
@@ -357,20 +369,35 @@ function AdminOrders() {
                                   <CheckCircle className="h-4 w-4" /> Mark Delivered
                                 </button>
                               )}
-                              <button
-                                onClick={() => updateStatus.mutate({ id: o.id, status: "cancelled" })}
-                                className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted text-rose-600"
-                              >
-                                <Ban className="h-4 w-4" /> Cancel Order
-                              </button>
-                              <div className="my-1 border-t border-border" />
-                              <div className="px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Payment Status</div>
-                              <button
-                                onClick={() => updatePayment.mutate({ id: o.id, payment_status: "refunded" })}
-                                className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted text-amber-600"
-                              >
-                                <RotateCcw className="h-4 w-4" /> Mark Refunded
-                              </button>
+                              {o.status !== "cancelled" && (
+                                <button
+                                  onClick={() => {
+                                    const question =
+                                      o.payment_status === "paid"
+                                        ? "Cancel this order and refund the customer's wallet? This can't be undone."
+                                        : "Cancel this order? This can't be undone.";
+                                    if (window.confirm(question)) updateStatus.mutate({ id: o.id, status: "cancelled" });
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted text-rose-600"
+                                >
+                                  <Ban className="h-4 w-4" /> Cancel Order
+                                </button>
+                              )}
+                              {o.payment_status === "paid" && (
+                                <>
+                                  <div className="my-1 border-t border-border" />
+                                  <div className="px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Payment</div>
+                                  <button
+                                    onClick={() => {
+                                      if (window.confirm("Refund this order to the customer's wallet? This can't be undone."))
+                                        refundOrder.mutate(o.id);
+                                    }}
+                                    className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted text-amber-600"
+                                  >
+                                    <RotateCcw className="h-4 w-4" /> Refund to Wallet
+                                  </button>
+                                </>
+                              )}
                             </div>
                           )}
                         </div>

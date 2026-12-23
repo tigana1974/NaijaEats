@@ -112,7 +112,7 @@ function AddressesPage() {
         </div>
 
         {showForm && (
-          <form onSubmit={add} className="mt-4 space-y-3 rounded-2xl border border-border bg-card p-4">
+          <form onSubmit={add} className="mt-4 space-y-3 rounded-2xl bg-card p-4 shadow-card">
             <div className="space-y-1.5">
               <Label>Label</Label>
               <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Home, Office…" />
@@ -146,7 +146,7 @@ function AddressesPage() {
             <li className="text-sm text-muted-foreground">Loading…</li>
           ) : addresses && addresses.length > 0 ? (
             addresses.map((a: any) => (
-              <li key={a.id} className="rounded-2xl border border-border bg-card p-4">
+              <li key={a.id} className="rounded-2xl bg-card p-4 shadow-card">
                 <div className="flex items-start gap-3">
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-muted text-foreground shrink-0">
                     <MapPin className="h-5 w-5" />
@@ -176,7 +176,7 @@ function AddressesPage() {
               </li>
             ))
           ) : (
-            <li className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+            <li className="rounded-2xl p-8 text-center text-sm text-muted-foreground bg-muted/60">
               No addresses yet. Add one to speed up checkout.
             </li>
           )}

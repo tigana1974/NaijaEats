@@ -76,7 +76,7 @@ export function RiderDeliveryMap({
   const fitPoints: LatLng[] = [pickup, dropoff, ...(myPos ? [myPos] : [])];
 
   return (
-    <div className="relative overflow-hidden rounded-xl ring-1 ring-border">
+    <div className="relative overflow-hidden rounded-xl ">
       <MapContainer
         center={pickup}
         zoom={13}
@@ -110,14 +110,14 @@ export function RiderDeliveryMap({
       </MapContainer>
 
       {route && (
-        <div className="absolute left-2 top-2 z-[500] rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold shadow-md ring-1 ring-black/5">
+        <div className="absolute left-2 top-2 z-[500] rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold shadow-md ">
           {route.distanceKm.toFixed(1)} km · ~{Math.max(1, Math.round(route.durationMin))} min drive
         </div>
       )}
       <div className="absolute bottom-1 right-2 z-[500] text-[9px] text-zinc-500">
         © OpenStreetMap
       </div>
-      <div className="absolute right-2 top-2 z-[500] rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-semibold shadow-md ring-1 ring-black/5">
+      <div className="absolute right-2 top-2 z-[500] rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-semibold shadow-md ">
         {phase === "to_pickup" ? "Head to pickup" : "Delivering to customer"}
       </div>
     </div>

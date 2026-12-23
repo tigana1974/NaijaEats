@@ -31,10 +31,7 @@ export function FloatingXoraButton() {
       aria-label="Ask Xora — the Naija Eats AI"
       className="group fixed z-30 bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] right-4 sm:bottom-6 sm:right-6"
     >
-      {/* Gentle animated ring so it draws the eye without being obnoxious */}
-      <span className="absolute inset-0 rounded-full bg-[var(--brand-clay)]/40 blur-md opacity-70 animate-pulse pointer-events-none" />
-
-      <span className="relative flex items-center gap-2 rounded-full h-14 pl-1.5 pr-4 bg-gradient-to-br from-[var(--brand-clay)] to-[oklch(0.58_0.22_35)] text-white shadow-[0_12px_30px_-8px_rgba(255,77,77,0.55)] ring-2 ring-white/30 hover:scale-105 active:scale-95 transition-transform duration-200">
+      <span className="relative flex items-center gap-2 rounded-full h-14 bg-[var(--brand-clay)] px-1.5 text-white shadow-float sm:pr-4 hover:scale-105 active:scale-95 transition-transform duration-200">
         {/* Xora portrait inside a white circle */}
         <span className="relative h-11 w-11 shrink-0 rounded-full overflow-hidden bg-white shadow-inner">
           <img
@@ -52,12 +49,8 @@ export function FloatingXoraButton() {
             X
           </span>
         </span>
-        <span className="flex flex-col leading-tight pr-1">
-          <span className="text-[9px] font-bold uppercase tracking-widest text-[var(--brand-gold)]">
-            AI
-          </span>
-          <span className="text-sm font-extrabold">Ask Xora</span>
-        </span>
+        {/* Phones get just the portrait, so it never sits over page content. */}
+        <span className="hidden pr-1 text-sm font-bold sm:block">Ask Xora</span>
       </span>
     </Link>
   );

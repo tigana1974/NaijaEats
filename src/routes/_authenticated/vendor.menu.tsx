@@ -107,7 +107,7 @@ function VendorMenu() {
                   value={newCat}
                   onChange={(e) => setNewCat(e.target.value)}
                   placeholder={data?.vendor?.type === "grocery" ? "e.g. Produce, Dairy, Beverages" : "e.g. Mains, Drinks"}
-                  className="flex-1 rounded-lg border border-border bg-card px-3 py-2 text-sm"
+                  className="flex-1 rounded-lg bg-muted px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--brand-clay)]/35"
                 />
                 <button onClick={addCategory} className="rounded-lg bg-[var(--brand-clay)] text-[var(--brand-cream)] px-4 py-2 text-sm font-semibold inline-flex items-center gap-1">
                   <Plus className="h-4 w-4" /> Add
@@ -144,7 +144,7 @@ function VendorMenu() {
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {data.items?.map((it: any) => (
-                  <div key={it.id} className="rounded-xl border border-border bg-card p-4 flex gap-4">
+                  <div key={it.id} className="rounded-xl bg-card p-4 flex gap-4 shadow-card">
                     {it.image_url ? (
                       <img src={it.image_url} alt={it.name} className="h-20 w-20 rounded-lg object-cover shrink-0" />
                     ) : (
@@ -317,7 +317,7 @@ function ItemModal({ vendor, categories, item, onClose, onSaved }: { vendor: any
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-card border border-border rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-card rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto shadow-card" onClick={(e) => e.stopPropagation()}>
         <h3 className="font-display text-xl font-semibold mb-4">
           {item ? (isGrocery ? "Edit product" : "Edit item") : (isGrocery ? "Add product" : "Add item")}
         </h3>
@@ -336,7 +336,7 @@ function ItemModal({ vendor, categories, item, onClose, onSaved }: { vendor: any
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-card px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-50 shadow-card"
               >
                 {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
                 {form.image_url ? "Replace photo" : "Upload photo"}

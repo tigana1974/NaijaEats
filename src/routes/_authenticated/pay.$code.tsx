@@ -55,7 +55,7 @@ function PayRequestPage() {
           <ChevronLeft className="h-4 w-4" /> Wallet
         </Link>
 
-        <div className="mt-6 rounded-3xl border border-border bg-card p-6 text-center">
+        <div className="mt-6 rounded-3xl bg-card p-6 text-center shadow-card">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[var(--brand-gold)]/25 text-[var(--brand-clay)]">
             <HandCoins className="h-6 w-6" />
           </span>
@@ -71,7 +71,7 @@ function PayRequestPage() {
             </>
           ) : done ? (
             <>
-              <h1 className="font-display text-xl font-semibold mt-4">Payment sent 🎉</h1>
+              <h1 className="font-display text-xl font-semibold mt-4">Payment sent</h1>
               <p className="text-sm text-muted-foreground mt-1">
                 {fmt(request.amount)} has been sent to {request.requester_name}.
               </p>

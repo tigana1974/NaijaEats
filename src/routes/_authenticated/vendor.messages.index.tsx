@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/naija/AppShell";
 import { useMyRole } from "@/hooks/useMyRole";
 import { useVendorStore } from "@/hooks/useVendorStore";
-import { ArrowLeft, Search, X } from "@/components/icons";
+import { Search, X } from "@/components/icons";
 import { PiChatCircleDotsDuotone, PiUserCircleDuotone, PiMicrophoneDuotone, PiReceiptDuotone, PiImageDuotone, PiPaperclipDuotone } from "@/components/icons";
 import { messagePreview, type PreviewIcon } from "@/lib/chatPreview";
 
@@ -111,80 +111,58 @@ function VendorInbox() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-2xl px-0 sm:px-4 pb-24">
-        {/* Sticky X-style header */}
-        <header className="sticky top-0 z-20 backdrop-blur-xl bg-white/85 border-b border-border/70">
-          <div className="flex items-center gap-3 px-4 pt-3 pb-2.5">
-            <Link
-              to="/vendor/dashboard"
-              aria-label="Back"
-              className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-muted transition"
+      <div className="mx-auto max-w-2xl px-4 pb-32 pt-6 lg:pt-8">
+        <h1 className="font-display text-[28px] font-bold leading-tight sm:text-3xl">Messages</h1>
+
+        <div className="relative mt-5">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search messages"
+            aria-label="Search messages"
+            className="h-12 w-full rounded-full bg-card pl-11 pr-11 text-base shadow-card outline-none transition-shadow focus:ring-2 focus:ring-[var(--brand-clay)]/35 sm:text-sm"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-muted hover:bg-foreground/10"
+              aria-label="Clear search"
             >
-              <ArrowLeft className="h-5 w-5" />
-            </Link>
-            <h1 className="font-display text-xl font-extrabold tracking-tight">Messages</h1>
-            {totalUnread > 0 && (
-              <span className="ml-auto inline-flex items-center rounded-full bg-[var(--brand-clay)] text-white px-2 py-0.5 text-[11px] font-bold">
-                {totalUnread}
-              </span>
-            )}
-          </div>
-
-          <nav className="flex text-sm font-semibold">
-            {(["all", "unread"] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                className={`relative flex-1 h-11 capitalize transition ${
-                  tab === t ? "text-foreground" : "text-muted-foreground hover:bg-muted/40"
-                }`}
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  {t}
-                  {t === "unread" && totalUnread > 0 && (
-                    <span className="rounded-full bg-[var(--brand-clay)]/10 text-[var(--brand-clay)] px-1.5 py-0.5 text-[10px]">
-                      {totalUnread}
-                    </span>
-                  )}
-                </span>
-                <span
-                  className={`absolute inset-x-1/2 -translate-x-1/2 bottom-0 h-[3px] w-12 rounded-full transition-all ${
-                    tab === t ? "bg-[var(--brand-clay)]" : "bg-transparent"
-                  }`}
-                />
-              </button>
-            ))}
-          </nav>
-        </header>
-
-        {/* Search bar */}
-        <div className="px-4 pt-3">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search Messages"
-              className="w-full h-11 rounded-full bg-muted/70 pl-10 pr-9 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[var(--brand-clay)]/25 border border-transparent focus:border-border transition"
-            />
-            {query && (
-              <button
-                onClick={() => setQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 h-6 w-6 grid place-items-center rounded-full bg-black/5 hover:bg-black/10"
-                aria-label="Clear"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            )}
-          </div>
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
 
-        {/* List */}
-        <div className="mt-2">
+        <div className="mt-4 flex gap-2">
+          {(["all", "unread"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={tab === t}
+              onClick={() => setTab(t)}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold transition-colors ${
+                tab === t
+                  ? "bg-[#171714] text-white"
+                  : "bg-foreground/[0.06] text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {t === "all" ? "All" : "Unread"}
+              {t === "unread" && totalUnread > 0 && (
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[var(--brand-clay)] px-1.5 text-[11px] tabular-nums text-white">
+                  {totalUnread}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-4 rounded-3xl bg-card p-2 shadow-card">
           {filtered.length === 0 ? (
             <EmptyState hasQuery={!!query || tab === "unread"} />
           ) : (
-            <ul className="divide-y divide-border/70">
+            <ul>
               {filtered.map((c: any) => (
                 <ChatRow key={c.id} convo={c} />
               ))}
@@ -209,20 +187,20 @@ function ChatRow({ convo }: { convo: any }) {
       <Link
         to="/vendor/messages/$conversationId"
         params={{ conversationId: convo.id }}
-        className="flex items-start gap-3 px-4 py-3.5 hover:bg-muted/40 transition-colors"
+        className="flex items-center gap-3.5 rounded-2xl p-3 transition-colors hover:bg-muted/70"
       >
         <div className="relative shrink-0">
-          <div className="h-12 w-12 rounded-full overflow-hidden bg-muted ring-1 ring-black/[0.06]">
+          <div className="h-14 w-14 overflow-hidden rounded-full bg-muted">
             {cust?.avatar_url ? (
               <img src={cust.avatar_url} alt={name} className="h-full w-full object-cover" />
             ) : (
-              <div className="h-full w-full grid place-items-center bg-[var(--brand-forest)] text-[var(--brand-ink)] font-display font-bold text-lg">
+              <div className="h-full w-full grid place-items-center bg-[var(--brand-clay)] text-white font-display font-bold text-lg">
                 {initial}
               </div>
             )}
           </div>
           {unread > 0 && (
-            <span className="absolute -bottom-0.5 -right-0.5 grid h-5 min-w-[1.25rem] px-1 place-items-center rounded-full bg-[var(--brand-clay)] text-white text-[10px] font-bold ring-2 ring-white">
+            <span className="absolute -bottom-0.5 -right-0.5 grid h-5 min-w-[1.25rem] px-1 place-items-center rounded-full bg-[var(--brand-clay)] text-white text-[10px] font-bold ring-2 ring-card">
               {unread > 9 ? "9+" : unread}
             </span>
           )}
@@ -265,7 +243,7 @@ function PreviewIconGlyph({ kind }: { kind: PreviewIcon }) {
 function EmptyState({ hasQuery }: { hasQuery: boolean }) {
   if (hasQuery) {
     return (
-      <div className="rounded-3xl border border-dashed border-border bg-white p-10 text-center">
+      <div className="rounded-3xl bg-white p-10 text-center shadow-card">
         <PiChatCircleDotsDuotone className="h-10 w-10 mx-auto text-muted-foreground" />
         <p className="mt-3 font-semibold">No chats match</p>
         <p className="text-xs text-muted-foreground mt-1">Try clearing your filter or search.</p>
@@ -273,7 +251,7 @@ function EmptyState({ hasQuery }: { hasQuery: boolean }) {
     );
   }
   return (
-    <div className="rounded-3xl border border-border bg-white p-10 text-center">
+    <div className="rounded-3xl bg-white p-10 text-center shadow-card">
       <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[var(--brand-clay)]/10 text-[var(--brand-clay)]">
         <PiUserCircleDuotone className="h-8 w-8" />
       </div>

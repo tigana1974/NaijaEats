@@ -277,7 +277,7 @@ function RestaurantLayout({ vendor, grouped, cartIsForThisVendor, itemCount, sub
                   <PiMedalDuotone className="h-3.5 w-3.5" /> Featured
                 </span>
               )}
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/15 backdrop-blur-md px-2.5 py-1 border border-white/10">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/15 backdrop-blur-md px-2.5 py-1">
                 <PiSealCheckDuotone className="h-3.5 w-3.5 text-emerald-300" /> Verified kitchen
               </span>
               <span
@@ -305,7 +305,7 @@ function RestaurantLayout({ vendor, grouped, cartIsForThisVendor, itemCount, sub
 
       {/* Info panel */}
       <div className="relative z-10 mx-auto -mt-5 max-w-7xl px-4 sm:px-6">
-        <div className="grid gap-5 rounded-lg border border-black/5 bg-white p-5 shadow-[0_18px_50px_-32px_rgba(0,0,0,0.45)] lg:grid-cols-[1fr_auto] lg:items-center lg:p-6">
+        <div className="grid gap-5 rounded-lg bg-white p-5 shadow-[0_18px_50px_-32px_rgba(0,0,0,0.45)] lg:grid-cols-[1fr_auto] lg:items-center lg:p-6">
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
             <InfoStat
               Icon={IoStar}
@@ -345,7 +345,7 @@ function RestaurantLayout({ vendor, grouped, cartIsForThisVendor, itemCount, sub
             >
               <IoChatbubbleEllipses className="h-4 w-4" /> Message the kitchen
             </Link>
-            <button className="inline-flex h-11 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-5 text-sm font-semibold text-zinc-800 transition hover:bg-zinc-50">
+            <button className="inline-flex h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-zinc-800 transition hover:bg-zinc-50 shadow-card">
               <PiCookingPotDuotone className="h-4 w-4" /> About the chef
             </button>
           </div>
@@ -406,7 +406,7 @@ function GroceryStoreLayout({
         <div className="relative mx-auto mt-4 max-w-7xl px-4 sm:px-6">
           <div className="grid gap-7 lg:grid-cols-[1fr_420px] lg:items-end">
             <div className="flex items-center gap-5">
-              <div className="h-24 w-24 shrink-0 rounded-lg bg-white p-1 shadow-xl ring-1 ring-white/30">
+              <div className="h-24 w-24 shrink-0 rounded-lg bg-white p-1 shadow-xl ">
                 {vendor.logo_url || vendor.cover_image_url ? (
                   <img
                     src={vendor.logo_url || vendor.cover_image_url}
@@ -474,10 +474,10 @@ function GroceryStoreLayout({
                   .getElementById(`category-${category.id}`)
                   ?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+              className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
                 i === 0
-                  ? "bg-[#163d2b] text-white border-[#163d2b]"
-                  : "bg-white text-zinc-700 border-zinc-200 hover:border-emerald-400"
+                  ? "bg-[#163d2b] text-white"
+                  : "bg-card text-zinc-700 shadow-card hover:text-zinc-900"
               }`}
             >
               {category.name}
@@ -532,10 +532,10 @@ function ChefProfileLayout({
         </div>
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 pt-24 sm:px-6 sm:pt-40">
-          <div className="rounded-lg border border-black/5 bg-white p-6 shadow-[0_28px_70px_-44px_rgba(0,0,0,0.5)] sm:p-8 lg:p-10">
+          <div className="rounded-lg bg-white p-6 shadow-[0_28px_70px_-44px_rgba(0,0,0,0.5)] sm:p-8 lg:p-10">
             <div className="grid gap-8 lg:grid-cols-[180px_1fr_auto] lg:items-center">
               <div className="relative">
-                <div className="mx-auto h-36 w-36 overflow-hidden rounded-lg bg-zinc-200 shadow-xl ring-1 ring-black/5 lg:mx-0 lg:h-44 lg:w-44">
+                <div className="mx-auto h-36 w-36 overflow-hidden rounded-lg bg-zinc-200 shadow-xl lg:mx-0 lg:h-44 lg:w-44">
                   {vendor.logo_url || vendor.cover_image_url ? (
                     <img
                       src={vendor.logo_url || vendor.cover_image_url}
@@ -598,7 +598,7 @@ function ChefProfileLayout({
                       .getElementById(`category-${grouped[0]?.category?.id}`)
                       ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white px-6 text-sm font-bold text-zinc-900 transition hover:bg-zinc-50"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-white px-6 text-sm font-bold text-zinc-900 transition hover:bg-zinc-50 shadow-card"
                 >
                   See menu
                 </a>
@@ -734,7 +734,7 @@ function MenuSection({ grouped, vendor }: any) {
                 </span>
               </div>
               {items.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-zinc-200 bg-white p-10 text-center text-sm text-zinc-400">
+                <div className="rounded-lg bg-white p-10 text-center text-sm text-zinc-400 shadow-card">
                   Nothing in this section yet.
                 </div>
               ) : (
@@ -833,7 +833,7 @@ function FilteredList({
         </span>
       </div>
       {items.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-zinc-200 bg-white p-10 text-center text-sm text-zinc-400">
+        <div className="rounded-lg bg-white p-10 text-center text-sm text-zinc-400 shadow-card">
           {emptyMsg}
         </div>
       ) : (
@@ -909,9 +909,9 @@ function HorizontalFoodCard({ vendor, item, priceLabel }: any) {
 
   const content = (
     <div
-      className={`group relative flex gap-4 rounded-lg bg-white p-4 shadow-[0_2px_16px_-8px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.05] transition-all duration-300 ${
+      className={`group relative flex gap-4 rounded-2xl bg-white p-4 shadow-card transition-all duration-300 ${
         isAvailable
-          ? "hover:shadow-[0_16px_44px_-12px_rgba(0,0,0,0.18)] hover:-translate-y-1 hover:ring-[var(--brand-clay)]/25"
+          ? "hover:shadow-[0_16px_44px_-12px_rgba(0,0,0,0.18)] hover:-translate-y-1"
           : "opacity-55 grayscale"
       }`}
     >
@@ -941,7 +941,7 @@ function HorizontalFoodCard({ vendor, item, priceLabel }: any) {
           )}
         </div>
       </div>
-      <div className="relative h-[120px] w-[120px] shrink-0 overflow-hidden rounded-lg bg-zinc-100 ring-1 ring-black/[0.05] sm:h-[132px] sm:w-[132px]">
+      <div className="relative h-[120px] w-[120px] shrink-0 overflow-hidden rounded-lg bg-zinc-100 sm:h-[132px] sm:w-[132px]">
         {item.image_url ? (
           <img
             src={item.image_url}
@@ -1001,7 +1001,7 @@ function GroceryCard({ vendor, item, priceLabel }: any) {
 
   const content = (
     <div
-      className={`group relative overflow-hidden rounded-lg bg-white shadow-[0_2px_10px_-4px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.05] transition-all duration-300 ${
+      className={`group relative overflow-hidden rounded-lg bg-white shadow-[0_2px_10px_-4px_rgba(0,0,0,0.12)] transition-all duration-300 ${
         isAvailable
           ? "hover:shadow-[0_12px_30px_-10px_rgba(6,78,59,0.25)] hover:-translate-y-0.5 hover:ring-emerald-400/40"
           : "opacity-55 grayscale"

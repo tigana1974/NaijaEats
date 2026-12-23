@@ -38,7 +38,7 @@ function PaymentMethodsPage() {
         </Link>
         <h1 className="mt-3 font-display text-2xl font-semibold">Payment Methods</h1>
 
-        <Link to="/wallet" className="mt-4 flex items-center gap-3 rounded-2xl border border-border bg-card p-4 hover:border-[var(--brand-clay)]/40 transition">
+        <Link to="/wallet" className="mt-4 flex items-center gap-3 rounded-2xl bg-card p-4 transition shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-gold)]/20 text-[var(--brand-clay)]">
             <Wallet className="h-5 w-5" />
           </span>
@@ -48,7 +48,7 @@ function PaymentMethodsPage() {
           </div>
         </Link>
 
-        <div className="mt-4 rounded-2xl border border-border bg-card p-4">
+        <div className="mt-4 rounded-2xl bg-card p-4 shadow-card">
           <div className="flex items-center gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-muted">
               <CreditCard className="h-5 w-5" />
@@ -75,12 +75,12 @@ function PaymentMethodsPage() {
             {isLoading ? (
               <li className="rounded-2xl border border-border p-6 text-center text-sm text-muted-foreground">Loading…</li>
             ) : (payments ?? []).length === 0 ? (
-              <li className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+              <li className="rounded-2xl p-8 text-center text-sm text-muted-foreground bg-muted/60">
                 No card payments yet — pay for an order or top up your wallet to see them here.
               </li>
             ) : (
               (payments ?? []).map((p: any) => (
-                <li key={p.id} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
+                <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-card">
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-muted">
                     <Landmark className="h-5 w-5" />
                   </span>

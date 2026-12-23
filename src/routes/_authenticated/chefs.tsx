@@ -125,7 +125,7 @@ function ChefsPage() {
             ) : topStores.length === 0 ? (
               <EmptyState title="No chefs yet" hint={`Check back soon as we expand in ${country === "NG" ? "Nigeria" : "the UK"}.`} />
             ) : (
-              <div className="-mx-4 sm:mx-0 px-4 sm:px-0 mt-4 flex gap-4 overflow-x-auto snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="-mx-4 sm:mx-0 px-4 sm:px-0 mt-4 flex gap-4 overflow-x-auto pb-6 snap-x scroll-px-4 sm:scroll-px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {topStores.map((v: any) => (
                   <div key={v.id} className="snap-start shrink-0 w-[280px] sm:w-[320px]">
                     <UberVendorCard v={v} symbol={symbol} />
@@ -167,7 +167,7 @@ function SectionHeader({ title }: { title: string }) {
 
 function EmptyState({ title, hint }: { title: string; hint: string }) {
   return (
-    <div className="mt-4 rounded-[1.75rem] border border-dashed border-zinc-200 bg-gradient-to-br from-zinc-50/80 to-white p-8 text-center">
+    <div className="mt-4 rounded-[1.75rem] bg-gradient-to-br from-zinc-50/80 to-white p-8 text-center">
       <p className="font-bold text-zinc-700">{title}</p>
       <p className="mt-1.5 text-sm text-zinc-500 leading-relaxed">{hint}</p>
     </div>
@@ -186,7 +186,7 @@ function CountryToggle({ value, onChange }: { value: "NG" | "UK"; onChange: (v: 
         className={`relative z-10 flex flex-1 items-center justify-center rounded-full transition-opacity duration-300 ${value === "NG" ? "opacity-100" : "opacity-50 hover:opacity-80"}`}
         aria-label="Switch to Nigeria"
       >
-        <img src="https://flagcdn.com/w40/ng.png" alt="NG" className="h-[18px] w-[26px] rounded-sm object-cover shadow-sm ring-1 ring-black/5" />
+        <img src="https://flagcdn.com/w40/ng.png" alt="NG" className="h-[18px] w-[26px] rounded-sm object-cover shadow-sm " />
       </button>
       <button
         type="button"
@@ -194,7 +194,7 @@ function CountryToggle({ value, onChange }: { value: "NG" | "UK"; onChange: (v: 
         className={`relative z-10 flex flex-1 items-center justify-center rounded-full transition-opacity duration-300 ${value === "UK" ? "opacity-100" : "opacity-50 hover:opacity-80"}`}
         aria-label="Switch to United Kingdom"
       >
-        <img src="https://flagcdn.com/w40/gb.png" alt="UK" className="h-[18px] w-[26px] rounded-sm object-cover shadow-sm ring-1 ring-black/5" />
+        <img src="https://flagcdn.com/w40/gb.png" alt="UK" className="h-[18px] w-[26px] rounded-sm object-cover shadow-sm " />
       </button>
     </div>
   );

@@ -116,7 +116,7 @@ function SearchScopeBar({
     // Nothing to scope by yet — offer to set it rather than silently
     // searching the entire country.
     return (
-      <div className="flex items-center gap-2 rounded-2xl bg-zinc-50 px-3 py-2 ring-1 ring-zinc-200">
+      <div className="flex items-center gap-2 rounded-2xl bg-zinc-50 px-3 py-2 ">
         <MapPin className="h-4 w-4 shrink-0 text-[var(--brand-clay)]" />
         <span className="text-xs font-medium text-zinc-600">
           Searching everywhere in this market.
@@ -536,7 +536,7 @@ function SearchPage() {
             {/* Results exist, they just can't reach the customer. Say so and
                 offer the way out, instead of a flat "no results". */}
             {!vendorsLoading && !itemsLoading && !hasResults && hiddenByLocation > 0 && (
-              <div className="mt-12 rounded-3xl border border-dashed border-zinc-200 bg-zinc-50/50 p-8 text-center">
+              <div className="mt-12 rounded-3xl bg-zinc-50/50 p-8 text-center">
                 <MapPin className="h-8 w-8 text-zinc-300 mx-auto mb-3" />
                 <p className="font-semibold text-zinc-700">
                   Nothing matching "{search}" delivers to {areaLabel ?? "your area"}
@@ -556,7 +556,7 @@ function SearchPage() {
             )}
 
             {!vendorsLoading && !itemsLoading && !hasResults && hiddenByLocation === 0 && (
-              <div className="mt-12 rounded-3xl border border-dashed border-zinc-200 bg-zinc-50/50 p-8 text-center">
+              <div className="mt-12 rounded-3xl bg-zinc-50/50 p-8 text-center">
                 <SearchIcon className="h-8 w-8 text-zinc-300 mx-auto mb-3" />
                 {vendorsError || itemsError ? (
                   <>

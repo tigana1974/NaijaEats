@@ -936,6 +936,7 @@ export type Database = {
           id: string
           payment_status: Database["public"]["Enums"]["order_payment_status"]
           ready_at: string | null
+          refunded_amount: number | null
           scheduled_for: string | null
           status: Database["public"]["Enums"]["order_status"]
           subsidized_delivery_fee: number
@@ -957,6 +958,7 @@ export type Database = {
           id?: string
           payment_status?: Database["public"]["Enums"]["order_payment_status"]
           ready_at?: string | null
+          refunded_amount?: number | null
           scheduled_for?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           subsidized_delivery_fee?: number
@@ -978,6 +980,7 @@ export type Database = {
           id?: string
           payment_status?: Database["public"]["Enums"]["order_payment_status"]
           ready_at?: string | null
+          refunded_amount?: number | null
           scheduled_for?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           subsidized_delivery_fee?: number

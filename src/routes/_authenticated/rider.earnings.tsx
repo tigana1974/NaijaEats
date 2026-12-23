@@ -122,13 +122,13 @@ function RiderEarnings() {
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {Object.entries(data?.totals ?? {}).length === 0 && !isLoading && (
-            <div className="rounded-2xl border border-border bg-card p-6 text-center sm:col-span-2">
+            <div className="rounded-2xl bg-card p-6 text-center sm:col-span-2 shadow-card">
               <Wallet className="h-8 w-8 mx-auto text-muted-foreground" />
               <p className="mt-2 text-muted-foreground">No earnings yet. Complete a delivery to get paid.</p>
             </div>
           )}
           {Object.entries(data?.totals ?? {}).map(([cur, amt]) => (
-            <div key={cur} className="rounded-2xl border border-border bg-card p-5">
+            <div key={cur} className="rounded-2xl bg-card p-5 shadow-card">
               <div className="text-sm text-muted-foreground">Lifetime ({cur})</div>
               <div className="mt-1 font-display text-3xl font-semibold">
                 {cur === "GBP" ? "£" : "₦"}{Number(amt).toLocaleString()}
@@ -145,13 +145,13 @@ function RiderEarnings() {
                     placeholder={`Amount (max ${availableByCurrency[cur] ?? 0})`}
                     value={amountInput}
                     onChange={(e) => setAmountInput(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                    className="w-full rounded-lg bg-muted px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--brand-clay)]/35"
                   />
                   <input
                     placeholder="Payout method (e.g. bank, account no.)"
                     value={methodInput}
                     onChange={(e) => setMethodInput(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                    className="w-full rounded-lg bg-muted px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--brand-clay)]/35"
                   />
                   <div className="flex gap-2">
                     <button
@@ -188,7 +188,7 @@ function RiderEarnings() {
         {payouts && payouts.length > 0 && (
           <section className="mt-8">
             <h2 className="font-display text-xl font-semibold">Payout history</h2>
-            <div className="mt-3 rounded-2xl border border-border bg-card divide-y divide-border">
+            <div className="mt-3 rounded-2xl bg-card divide-y divide-border shadow-card">
               {payouts.map((p: any) => {
                 const meta = payoutStatusMeta[p.status] ?? payoutStatusMeta.requested;
                 return (
@@ -215,7 +215,7 @@ function RiderEarnings() {
 
         <section className="mt-8">
           <h2 className="font-display text-xl font-semibold">Recent deliveries</h2>
-          <div className="mt-3 rounded-2xl border border-border bg-card divide-y divide-border">
+          <div className="mt-3 rounded-2xl bg-card divide-y divide-border shadow-card">
             {isLoading && <div className="p-4 text-sm text-muted-foreground">Loading…</div>}
             {data?.list?.map((d: any) => (
               <div key={d.id} className="p-4 flex justify-between items-center">

@@ -1262,7 +1262,7 @@ function Hero() {
           </div>
 
           {/* Floating price card — refined */}
-          <div className="absolute -bottom-6 -left-4 md:-left-8 bg-card rounded-2xl shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)] p-3 pr-5 flex items-center gap-3 border border-border/60 backdrop-blur">
+          <div className="absolute -bottom-6 -left-4 md:-left-8 bg-card rounded-2xl shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)] p-3 pr-5 flex items-center gap-3 backdrop-blur">
             {isLoading ? (
               <>
                 <div className="h-12 w-12 rounded-xl bg-muted animate-pulse" />
@@ -1300,7 +1300,7 @@ function Hero() {
           </div>
 
           {/* Small quality tag — top-right */}
-          <div className="absolute -top-3 -right-3 md:-right-5 bg-card rounded-full border border-border/60 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.3)] px-4 py-2 flex items-center gap-2">
+          <div className="absolute -top-3 -right-3 md:-right-5 bg-card rounded-full shadow-[0_12px_30px_-12px_rgba(0,0,0,0.3)] px-4 py-2 flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <span className="text-[11px] font-semibold text-foreground">Delivered in 32 min</span>
           </div>
@@ -1390,7 +1390,7 @@ function Story() {
             )}
           </div>
 
-          <div className="rounded-2xl bg-card border border-border p-4 sm:p-5">
+          <div className="rounded-2xl bg-card p-4 sm:p-5 shadow-card">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
               {stats.map(([n, l]) => (
                 <div
@@ -1496,7 +1496,7 @@ function SpecialDishes() {
             : marqueeItems.map((d, idx) => (
                 <article
                   key={d.name + "-" + idx}
-                  className="relative w-64 shrink-0 rounded-3xl bg-card border border-border pt-16 pb-6 px-5 text-center shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-card)] hover:-translate-y-1 transition-all"
+                  className="relative w-64 shrink-0 rounded-3xl bg-card pt-16 pb-6 px-5 text-center shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-card)] hover:-translate-y-1 transition-all"
                 >
                   <div className="absolute -top-12 left-1/2 -translate-x-1/2 h-24 w-24 rounded-full overflow-hidden ring-4 ring-background shadow-[var(--shadow-warm)]">
                     <img
@@ -1579,7 +1579,7 @@ function WhyUs() {
           {tiles.map(({ icon: Icon, title, copy }) => (
             <div
               key={title}
-              className="group rounded-2xl bg-card border border-border/60 p-6 hover:border-foreground/20 hover:shadow-[0_20px_40px_-24px_rgba(0,0,0,0.25)] transition"
+              className="group rounded-2xl bg-card p-6 hover:shadow-[0_20px_40px_-24px_rgba(0,0,0,0.25)] transition shadow-card"
             >
               <div className="grid place-items-center h-10 w-10 rounded-lg bg-muted text-foreground group-hover:bg-primary/10 group-hover:text-primary transition">
                 <Icon className="h-4.5 w-4.5" strokeWidth={1.75} />
@@ -1633,7 +1633,7 @@ function MenuCarousel() {
         </div>
         <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 relative">
           <button
-            className="hidden md:grid absolute -left-5 top-1/2 -translate-y-1/2 place-items-center h-10 w-10 rounded-full bg-card border border-border text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary transition shadow-[var(--shadow-soft)]"
+            className="hidden md:grid absolute -left-5 top-1/2 -translate-y-1/2 place-items-center h-10 w-10 rounded-full bg-card text-foreground hover:bg-primary hover:text-primary-foreground transition shadow-[var(--shadow-soft)]"
             aria-label="Previous"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -1641,7 +1641,7 @@ function MenuCarousel() {
           {displayItems.map((d, idx) => (
             <article
               key={d.name + idx}
-              className="relative rounded-3xl bg-card border border-border p-5 shadow-[var(--shadow-soft)]"
+              className="relative rounded-3xl bg-card p-5 shadow-[var(--shadow-soft)]"
             >
               <div className="relative">
                 <div className="aspect-square rounded-full overflow-hidden mx-auto w-32 h-32 ring-4 ring-background shadow-[var(--shadow-warm)]">
@@ -1850,7 +1850,7 @@ function ServePromise() {
         <div className="mt-14 grid md:grid-cols-3 gap-6 md:gap-8">
           {items.map((it, idx) => (
             <div key={it.title} className="text-center group">
-              <div className="relative mx-auto aspect-[4/3] w-full max-w-[360px] rounded-[2rem] overflow-hidden bg-muted shadow-[var(--shadow-card)] ring-1 ring-black/5">
+              <div className="relative mx-auto aspect-[4/3] w-full max-w-[360px] rounded-[2rem] overflow-hidden bg-muted shadow-[var(--shadow-card)] ">
                 <img
                   src={it.img}
                   alt={it.title}
@@ -1924,7 +1924,7 @@ function StartOrderingCTA() {
                 <Link
                   to="/auth"
                   search={{ mode: "signup" }}
-                  className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur border border-white/20 text-white px-6 sm:px-7 py-3.5 text-sm font-bold hover:bg-white/15 transition"
+                  className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur text-white px-6 sm:px-7 py-3.5 text-sm font-bold hover:bg-white/15 transition"
                 >
                   Create an account
                 </Link>
@@ -1946,7 +1946,7 @@ function StartOrderingCTA() {
 
             {/* Right-side visual */}
             <div className="relative hidden md:block">
-              <div className="relative aspect-square max-w-[420px] mx-auto rounded-[2rem] overflow-hidden ring-1 ring-white/15 shadow-2xl">
+              <div className="relative aspect-square max-w-[420px] mx-auto rounded-[2rem] overflow-hidden shadow-2xl">
                 <img
                   src={heroJollof}
                   alt="Ready-to-order dishes"

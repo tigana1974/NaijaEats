@@ -131,7 +131,7 @@ export function VendorStoreSwitcher({ userId, plan }: { userId?: string; plan?: 
           className={`group flex items-center gap-2 rounded-full ring-1 pl-1.5 pr-3 py-1 transition ${
             open
               ? "ring-[var(--brand-clay)] bg-[var(--brand-clay)]/[0.04]"
-              : "ring-border hover:ring-[var(--brand-clay)]/60 bg-background"
+              : "ring-transparent bg-card shadow-card"
           }`}
         >
           {isAllMode ? (
@@ -139,7 +139,7 @@ export function VendorStoreSwitcher({ userId, plan }: { userId?: string; plan?: 
               <LayoutGrid className="h-3.5 w-3.5" />
             </span>
           ) : activeShop?.logo_url ? (
-            <img src={activeShop.logo_url} alt="" className="h-7 w-7 rounded-full object-cover ring-1 ring-black/5" />
+            <img src={activeShop.logo_url} alt="" className="h-7 w-7 rounded-full object-cover " />
           ) : (
             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--brand-clay)]/10 text-[var(--brand-clay)]">
               <TriggerIcon className="h-4 w-4" />
@@ -159,10 +159,10 @@ export function VendorStoreSwitcher({ userId, plan }: { userId?: string; plan?: 
         <Popover.Content
           align="end"
           sideOffset={10}
-          className="z-50 w-[360px] rounded-3xl border border-border bg-popover text-popover-foreground shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)] overflow-hidden animate-in slide-in-from-top-2 fade-in duration-150"
+          className="z-50 w-[360px] rounded-3xl bg-popover text-popover-foreground shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)] overflow-hidden animate-in slide-in-from-top-2 fade-in duration-150"
         >
           {/* Header */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-[oklch(0.98_0.005_25)] to-white px-4 pt-4 pb-3 border-b border-border">
+          <div className="relative overflow-hidden bg-gradient-to-br from-[oklch(0.98_0.005_25)] to-white px-4 pt-4 pb-3">
             <div className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-[var(--brand-clay)]/10 blur-3xl" />
             <div className="relative flex items-center justify-between">
               <div>
@@ -194,7 +194,7 @@ export function VendorStoreSwitcher({ userId, plan }: { userId?: string; plan?: 
           {shops.length > 1 && (
             <button
               onClick={pickAll}
-              className={`w-full flex items-center gap-3 px-4 py-3 border-b border-border transition group ${
+              className={`w-full flex items-center gap-3 px-4 py-3 transition group ${
                 isAllMode ? "bg-[var(--brand-clay)]/[0.06]" : "hover:bg-muted/60"
               }`}
             >
@@ -244,7 +244,7 @@ export function VendorStoreSwitcher({ userId, plan }: { userId?: string; plan?: 
                     }`}
                   >
                     {/* Cover / logo */}
-                    <div className="relative h-11 w-11 shrink-0 rounded-xl overflow-hidden bg-muted ring-1 ring-black/5">
+                    <div className="relative h-11 w-11 shrink-0 rounded-xl overflow-hidden bg-muted ">
                       {shop.logo_url ? (
                         <img src={shop.logo_url} alt="" className="h-full w-full object-cover" />
                       ) : shop.cover_image_url ? (
@@ -284,7 +284,7 @@ export function VendorStoreSwitcher({ userId, plan }: { userId?: string; plan?: 
           </div>
 
           {/* Footer actions */}
-          <div className="border-t border-border p-2 space-y-0.5">
+          <div className="p-2 space-y-0.5">
             <Link
               to="/vendor/shops"
               onClick={() => setOpen(false)}

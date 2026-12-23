@@ -1,3 +1,4 @@
+import { Bike } from "@/components/icons";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MapContainer, TileLayer, Marker, Polyline, useMap } from "react-leaflet";
@@ -154,13 +155,13 @@ export function LiveOrderMap({
       </MapContainer>
 
       {riderPos && (
-        <div className="absolute left-1/2 top-16 z-[500] w-[min(92%,22rem)] -translate-x-1/2 rounded-2xl bg-white/95 p-3 shadow-xl ring-1 ring-black/5 backdrop-blur-sm">
+        <div className="absolute left-1/2 top-16 z-[500] w-[min(92%,22rem)] -translate-x-1/2 rounded-2xl bg-white/95 p-3 shadow-xl backdrop-blur-sm">
           <div className="flex items-center gap-3">
             <div className="relative shrink-0">
               {riderProfile?.avatar_url ? (
                 <img src={riderProfile.avatar_url} alt="" className="h-11 w-11 rounded-full object-cover ring-2 ring-blue-500/30" />
               ) : (
-                <div className="grid h-11 w-11 place-items-center rounded-full bg-blue-600 text-lg text-white shadow-md">🛵</div>
+                <div className="grid h-11 w-11 place-items-center rounded-full bg-blue-600 text-white shadow-md"><Bike className="h-5 w-5" /></div>
               )}
               <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-60" />
@@ -217,7 +218,7 @@ function pinIcon(color: string) {
 function riderIcon() {
   return new DivIcon({
     className: "",
-    html: `<div style="display:grid;place-items:center;width:38px;height:38px;border-radius:9999px;background:#2563eb;box-shadow:0 4px 12px rgba(37,99,235,.45);border:3px solid #fff;font-size:18px;line-height:1">🛵</div>`,
+    html: `<div style="display:grid;place-items:center;width:38px;height:38px;border-radius:9999px;background:#2563eb;box-shadow:0 4px 12px rgba(37,99,235,.45);border:3px solid #fff;color:#fff"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path fill="#fff" d="M13.864 5.783c-.313-.032-.72-.033-1.336-.033H12a.75.75 0 0 1 0-1.5h.565c.57 0 1.054 0 1.454.041c.425.044.819.14 1.19.37c.373.23.634.539.864.9c.202.318.406.72.64 1.189h1.155c.284 0 .545 0 .762.02c.235.02.49.069.738.21c.272.155.497.38.652.652c.141.248.19.503.21.738c.02.217.02.478.02.762v.093c0 .26.001.538-.083.802a1.8 1.8 0 0 1-.25.494c-.162.224-.386.389-.596.542l-.052.039l-.277.204l.487.974a3.75 3.75 0 1 1-4.154 4.47h-5.15a3.751 3.751 0 0 1-7.352-.009A1.75 1.75 0 0 1 1.25 14.92v-.057c0-.335 0-.548.015-.735a4.75 4.75 0 0 1 4.362-4.362c.187-.015.4-.015.735-.015h.69c.898 0 1.648 0 2.242.08c.628.084 1.195.27 1.65.726c.456.455.642 1.022.726 1.65c.08.594.08 1.344.08 2.242v.802h3.575a3.76 3.76 0 0 1 2.548-2.828l-2.438-4.875c-.276-.552-.458-.915-.628-1.18c-.16-.252-.274-.361-.386-.43c-.111-.07-.26-.123-.557-.154"/></svg></div>`,
     iconSize: [38, 38],
     iconAnchor: [19, 19],
   });

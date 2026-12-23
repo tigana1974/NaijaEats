@@ -16,7 +16,8 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useCart, type Cart } from "@/hooks/useCart";
 import { refreshWallet, walletPayOrder } from "@/lib/wallet";
-import { geocodeAddress, haversineM } from "@/lib/geo";
+import { geocodeAddress } from "@/lib/geo";
+import { outOfRange, standardDeliveryFee } from "@/lib/delivery";
 import { RoleShell } from "@/components/naija/RoleShell";
 import { QuantityStepper } from "@/components/naija/customer-ui";
 import { toast } from "sonner";
@@ -144,23 +145,10 @@ function CartPage() {
     },
   });
 
-  const defaultRadiusFor = (type: string | null | undefined) =>
-    type === "grocery" ? 12 : type === "chef" ? 25 : 10;
-
-  // Only vendors we can actually measure are judged. A vendor without
-  // coordinates is left alone rather than blocked on a guess.
-  const outOfRangeVendors = vendorCarts
-    .map((cart) => {
-      const meta = vendorMeta?.[cart.vendorId];
-      if (!deliveryPoint || !meta) return null;
-      if (typeof meta.latitude !== "number" || typeof meta.longitude !== "number") return null;
-      const km = haversineM(deliveryPoint, [meta.latitude, meta.longitude]) / 1000;
-      const radius = Number(meta.delivery_radius_km) || defaultRadiusFor(meta.type);
-      return km > radius ? { cart, km, radius } : null;
-    })
-    .filter((entry): entry is { cart: (typeof vendorCarts)[number]; km: number; radius: number } =>
-      Boolean(entry),
-    );
+  const outOfRangeVendors = vendorCarts.flatMap((cart) => {
+    const far = outOfRange(vendorMeta?.[cart.vendorId] ?? {}, deliveryPoint);
+    return far ? [{ cart, ...far }] : [];
+  });
 
   // Aggregate summary across every vendor in the cart
   const primaryCurrency = vendorCarts[0]?.currency ?? "NGN";
@@ -172,12 +160,10 @@ function CartPage() {
     0,
   );
 
-  const getStandardDeliveryFee = (currency: string) => (currency === "GBP" ? 3.5 : 1500);
-
   const grandDelivery = vendorCarts.reduce((s, c) => {
     const isFree = vendorMeta?.[c.vendorId]?.offers_free_delivery;
     if (isFree) return s;
-    return s + getStandardDeliveryFee(c.currency);
+    return s + standardDeliveryFee(c.currency);
   }, 0);
 
   // Coupon discount is derived from the applied coupon + current totals so it
@@ -277,7 +263,7 @@ function CartPage() {
           p_customer_note: note.trim() || undefined,
           p_scheduled_for:
             isScheduled && scheduleTime ? new Date(scheduleTime).toISOString() : undefined,
-          p_calculated_delivery_fee: getStandardDeliveryFee(cart.currency),
+          p_calculated_delivery_fee: standardDeliveryFee(cart.currency),
         });
         if (error) throw error;
         if (!orderId) throw new Error(`Could not create order for ${cart.vendorName}`);
@@ -330,7 +316,7 @@ function CartPage() {
         </div>
       ) : (
         <div className="grid gap-6 pb-44 lg:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.65fr)] lg:items-start lg:pb-8">
-          <header className="border-b border-border pb-5 lg:col-span-2">
+          <header className="lg:col-span-2">
             <div className="text-xs font-extrabold uppercase tracking-[0.17em] text-[var(--brand-clay)]">
               Checkout
             </div>
@@ -356,16 +342,16 @@ function CartPage() {
               return (
                 <section
                   key={cart.vendorId}
-                  className="overflow-hidden rounded-lg bg-card ring-1 ring-border shadow-[0_16px_35px_-30px_rgba(0,0,0,0.5)]"
+                  className="overflow-hidden rounded-lg bg-card shadow-[0_16px_35px_-30px_rgba(0,0,0,0.5)]"
                 >
                   {/* Vendor header — real logo + name */}
-                  <div className="bg-muted/40 border-b border-border px-4 py-3 flex items-center justify-between gap-3">
+                  <div className="px-4 pb-1 pt-4 flex items-center justify-between gap-3">
                     <Link
                       to="/vendor/$slug"
                       params={{ slug: cart.vendorSlug }}
                       className="flex items-center gap-2.5 min-w-0 group"
                     >
-                      <span className="h-10 w-10 shrink-0 rounded-full overflow-hidden ring-1 ring-border bg-muted grid place-items-center">
+                      <span className="h-10 w-10 shrink-0 rounded-full overflow-hidden bg-muted grid place-items-center">
                         {logoSrc ? (
                           <img
                             src={logoSrc}
@@ -410,7 +396,7 @@ function CartPage() {
                         <Link
                           to="/vendor/$slug/item/$itemId"
                           params={{ slug: cart.vendorSlug, itemId: item.menuItemId }}
-                          className="h-16 w-16 shrink-0 rounded-lg bg-muted overflow-hidden ring-1 ring-border block"
+                          className="h-16 w-16 shrink-0 rounded-lg bg-muted overflow-hidden block"
                           aria-label={`View ${item.name}`}
                         >
                           {item.imageUrl && (
@@ -466,7 +452,7 @@ function CartPage() {
                   </div>
 
                   {/* Vendor mini-summary — inline, no checkout button */}
-                  <div className="bg-muted/20 px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2 border-t border-border">
+                  <div className="bg-muted/20 px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2">
                     <span className="text-muted-foreground">
                       Subtotal{" "}
                       <span className="font-semibold text-foreground">{fmt(subtotal)}</span>
@@ -475,13 +461,13 @@ function CartPage() {
                       {vendorMeta?.[cart.vendorId]?.offers_free_delivery ? (
                         <span className="font-semibold text-foreground">
                           <span className="line-through text-muted-foreground mr-1.5">
-                            {fmt(getStandardDeliveryFee(cart.currency))}
+                            {fmt(standardDeliveryFee(cart.currency))}
                           </span>
                           Free
                         </span>
                       ) : (
                         <span className="font-semibold text-foreground">
-                          {fmt(getStandardDeliveryFee(cart.currency))}
+                          {fmt(standardDeliveryFee(cart.currency))}
                         </span>
                       )}
                     </span>
@@ -498,7 +484,7 @@ function CartPage() {
             {/* ─── Delivery Address (BELOW the foods) ─── */}
           </div>
           <aside className="space-y-4 lg:col-start-2 lg:row-start-2 lg:sticky lg:top-24">
-            <section className="rounded-lg bg-card ring-1 ring-border p-4 sm:p-5 space-y-3 shadow-sm">
+            <section className="rounded-2xl bg-card p-4 sm:p-5 space-y-3 shadow-card">
               <div className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-[var(--brand-clay)]" />
                 <h2 className="font-semibold text-sm">Delivery address</h2>
@@ -539,13 +525,13 @@ function CartPage() {
             </section>
 
             {/* ─── Coupon / promo code ─── */}
-            <section className="rounded-lg bg-card ring-1 ring-border p-4 sm:p-5 space-y-3 shadow-sm">
+            <section className="rounded-2xl bg-card p-4 sm:p-5 space-y-3 shadow-card">
               <div className="flex items-center gap-2">
                 <TicketPercent className="h-4 w-4 text-[var(--brand-clay)]" />
                 <h2 className="font-semibold text-sm">Have a coupon?</h2>
               </div>
               {appliedCoupon ? (
-                <div className="flex items-center gap-3 rounded-2xl border border-[var(--brand-forest)]/30 bg-[var(--brand-forest)]/10 px-4 py-3">
+                <div className="flex items-center gap-3 rounded-2xl bg-[var(--brand-forest)]/10 px-4 py-3">
                   <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--brand-forest)] text-white shrink-0">
                     <Check className="h-4 w-4" />
                   </span>
@@ -605,13 +591,13 @@ function CartPage() {
             </section>
 
             {/* ─── Delivery Time ─── */}
-            <section className="rounded-lg bg-card ring-1 ring-border p-4 sm:p-5 shadow-sm space-y-4">
+            <section className="rounded-2xl bg-card p-4 sm:p-5 shadow-card space-y-4">
               <div className="flex items-center gap-2">
                 <CalendarClock className="h-4 w-4 text-[var(--brand-clay)]" />
                 <h2 className="font-semibold text-sm">Delivery Time</h2>
               </div>
 
-              <div className="flex bg-muted/40 p-1 rounded-lg ring-1 ring-border">
+              <div className="flex bg-muted/40 p-1 rounded-lg ">
                 <button
                   type="button"
                   onClick={() => setIsScheduled(false)}
@@ -689,7 +675,7 @@ function CartPage() {
                 </span>
               </div>
               {outOfRangeVendors.length > 0 && (
-                <div className="relative mt-4 rounded-lg bg-red-500/15 p-3 text-xs leading-relaxed text-red-100 ring-1 ring-red-400/30">
+                <div className="relative mt-4 rounded-lg bg-red-500/15 p-3 text-xs leading-relaxed text-red-100">
                   <p className="font-bold">Out of delivery range</p>
                   <ul className="mt-1 space-y-0.5">
                     {outOfRangeVendors.map(({ cart, km, radius }) => (
@@ -723,7 +709,7 @@ function CartPage() {
           {/* ─── Sticky single-checkout footer ─── */}
           <div className="fixed bottom-[80px] inset-x-0 z-30 pb-[max(env(safe-area-inset-bottom),0.75rem)] px-3 sm:px-5 pointer-events-none lg:hidden">
             <div className="pointer-events-auto mx-auto max-w-2xl">
-              <div className="rounded-2xl bg-card border border-border shadow-[0_-8px_30px_-6px_rgba(0,0,0,0.15)] p-3 flex items-center gap-3">
+              <div className="rounded-2xl bg-card shadow-[0_-8px_30px_-6px_rgba(0,0,0,0.15)] p-3 flex items-center gap-3">
                 <div className="min-w-0 flex-1 pl-1">
                   <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
                     Grand total

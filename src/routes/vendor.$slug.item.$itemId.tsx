@@ -237,7 +237,7 @@ function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, s
             <img 
               src={vendor.cover_image_url || `https://api.dicebear.com/7.x/notionists/svg?seed=${vendor.slug}`} 
               alt={vendor.name} 
-              className="h-10 w-10 rounded-full object-cover bg-zinc-200 ring-1 ring-white/50"
+              className="h-10 w-10 rounded-full object-cover bg-zinc-200 "
             />
             <div>
               <div className="font-medium text-[13px] text-zinc-900">{vendor.name}</div>
@@ -314,7 +314,7 @@ function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, s
 
         {/* Availability Notice */}
         {!item.is_available && (
-          <div className="mt-6 rounded-2xl bg-red-50/80 px-4 py-3 ring-1 ring-red-100 flex items-center gap-3">
+          <div className="mt-6 rounded-2xl bg-red-50/80 px-4 py-3 flex items-center gap-3">
              <div className="h-2 w-2 rounded-full bg-red-500 animate-pulse shrink-0" />
              <p className="text-sm font-medium text-red-800">Currently unavailable</p>
           </div>
@@ -327,7 +327,7 @@ function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, s
         <div className="mx-auto max-w-md lg:max-w-none flex items-center justify-between gap-4">
           
           {/* Custom Stepper */}
-          <div className="flex items-center justify-between bg-white rounded-full p-1 shadow-[0_4px_14px_rgba(0,0,0,0.05)] w-[115px] shrink-0 border border-zinc-100/50">
+          <div className="flex items-center justify-between bg-white rounded-full p-1 shadow-[0_4px_14px_rgba(0,0,0,0.05)] w-[115px] shrink-0 ">
             <button 
               onClick={() => setQty(Math.max(1, qty - 1))}
               className="h-10 w-10 flex items-center justify-center rounded-full text-zinc-800 font-medium hover:bg-zinc-50 transition"
@@ -369,7 +369,7 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
           <Link
             to="/vendor/$slug"
             params={{ slug }}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-md text-zinc-800 shadow-[0_2px_10px_rgba(0,0,0,0.06)] ring-1 ring-zinc-200 transition hover:scale-105"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-md text-zinc-800 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition hover:scale-105"
             aria-label="Back"
           >
             <IoChevronBack className="h-5 w-5 ml-0.5" />
@@ -377,7 +377,7 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
           <div className="flex items-center gap-3">
             <button
               onClick={() => setIsFavorite(!isFavorite)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-md text-zinc-800 shadow-[0_2px_10px_rgba(0,0,0,0.06)] ring-1 ring-zinc-200 transition hover:scale-105"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-md text-zinc-800 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition hover:scale-105"
             >
               <IoHeart className={`h-5 w-5 ${isFavorite ? "text-[#ff4d4d]" : "text-zinc-400"}`} />
             </button>
@@ -397,7 +397,7 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
                   /* user dismissed the share sheet */
                 }
               }}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-md text-zinc-800 shadow-[0_2px_10px_rgba(0,0,0,0.06)] ring-1 ring-zinc-200 transition hover:scale-105"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-md text-zinc-800 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition hover:scale-105"
               aria-label="Share this item"
             >
               <IoEllipsisVertical className="h-5 w-5" />
@@ -468,7 +468,7 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
 
         {/* Availability Notice */}
         {!item.is_available && (
-          <div className="mt-6 rounded-2xl bg-red-50 px-4 py-3 border border-red-100 flex items-center gap-3">
+          <div className="mt-6 rounded-2xl bg-red-50 px-4 py-3 flex items-center gap-3">
              <IoInformationCircleOutline className="h-5 w-5 text-red-500" />
              <p className="text-sm font-medium text-red-800">Currently out of stock</p>
           </div>

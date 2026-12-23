@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { RollingNumber } from "@/components/motion/RollingNumber";
 import { flyToCart } from "@/components/motion/flyToCart";
-import { IoStar, IoTime, IoLocation, IoRemove, IoAdd, IoFlame } from "@/components/icons";
+import { ArrowRight, IoStar, IoTime, IoLocation, IoRemove, IoAdd, IoFlame } from "@/components/icons";
 
 /* ─── Category Chips ─────────────────────────────────────────────── */
 
@@ -23,8 +23,8 @@ export function FoodCategoryChips<T extends string>({
         type="button"
         onClick={() => onChange(null)}
         data-active={value === null}
-        className="shrink-0 rounded-2xl border border-zinc-200/80 bg-white px-5 py-2.5 text-sm font-bold text-zinc-700 shadow-sm
-          data-[active=true]:border-transparent data-[active=true]:bg-gradient-to-r data-[active=true]:from-[var(--brand-clay)] data-[active=true]:to-[#ff6b35]
+        className="shrink-0 rounded-2xl bg-white px-5 py-2.5 text-sm font-bold text-zinc-700 shadow-sm
+          data-[active=true]:bg-gradient-to-r data-[active=true]:from-[var(--brand-clay)] data-[active=true]:to-[#ff6b35]
           data-[active=true]:text-white data-[active=true]:shadow-lg data-[active=true]:shadow-[var(--brand-clay)]/25
           transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
       >
@@ -36,8 +36,8 @@ export function FoodCategoryChips<T extends string>({
           type="button"
           onClick={() => onChange(opt.key)}
           data-active={value === opt.key}
-          className="flex shrink-0 items-center gap-2 rounded-2xl border border-zinc-200/80 bg-white px-5 py-2.5 text-sm font-bold text-zinc-700 shadow-sm
-            data-[active=true]:border-transparent data-[active=true]:bg-gradient-to-r data-[active=true]:from-[var(--brand-clay)] data-[active=true]:to-[#ff6b35]
+          className="flex shrink-0 items-center gap-2 rounded-2xl bg-white px-5 py-2.5 text-sm font-bold text-zinc-700 shadow-sm
+            data-[active=true]:bg-gradient-to-r data-[active=true]:from-[var(--brand-clay)] data-[active=true]:to-[#ff6b35]
             data-[active=true]:text-white data-[active=true]:shadow-lg data-[active=true]:shadow-[var(--brand-clay)]/25
             transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
         >
@@ -81,7 +81,7 @@ export function FeaturedPromoCard({
         <p className="mt-3 text-sm text-white/85 line-clamp-2 leading-relaxed">{body}</p>
         <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-extrabold text-[var(--brand-clay)] shadow-lg shadow-black/10 group-hover:scale-105 transition-transform duration-300">
           {ctaLabel}
-          <svg className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+          <ArrowRight className="h-3.5 w-3.5" />
         </span>
       </div>
       {image && (
@@ -128,7 +128,7 @@ export function FoodCard({
     <Link
       to="/vendor/$slug/item/$itemId"
       params={{ slug: vendorSlug, itemId }}
-      className="group relative flex flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-[0_2px_20px_-4px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.04] transition-all duration-500 hover:shadow-[0_12px_40px_-8px_rgba(0,0,0,0.15)] hover:-translate-y-1.5"
+      className="group relative flex flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-[0_2px_20px_-4px_rgba(0,0,0,0.08)] transition-all duration-500 hover:shadow-[0_12px_40px_-8px_rgba(0,0,0,0.15)] hover:-translate-y-1.5"
     >
       {/* Image section */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-100">
@@ -148,7 +148,7 @@ export function FoodCard({
 
         {/* Price pill — top right */}
         <div className="absolute top-3 right-3 z-10">
-          <span className="inline-block rounded-xl bg-white/90 backdrop-blur-md px-3 py-1.5 text-sm font-extrabold text-zinc-900 shadow-lg shadow-black/10 ring-1 ring-black/[0.04]">
+          <span className="inline-block rounded-xl bg-white/90 backdrop-blur-md px-3 py-1.5 text-sm font-extrabold text-zinc-900 shadow-lg shadow-black/10 ">
             {priceLabel}
           </span>
         </div>
@@ -172,7 +172,7 @@ export function FoodCard({
                 onAdd(e);
               }
             }}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-xl shadow-black/15 text-[var(--brand-clay)] ring-1 ring-black/[0.04] transition-all duration-300 hover:scale-110 hover:bg-[var(--brand-clay)] hover:text-white hover:shadow-[var(--brand-clay)]/30"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-xl shadow-black/15 text-[var(--brand-clay)] transition-all duration-300 hover:scale-110 hover:bg-[var(--brand-clay)] hover:text-white hover:shadow-[var(--brand-clay)]/30"
           >
             <IoAdd className="h-5 w-5" />
           </button>
@@ -229,7 +229,7 @@ export function VendorCard({
     <Link
       to="/vendor/$slug"
       params={{ slug }}
-      className="group relative flex flex-col overflow-hidden rounded-[2rem] bg-white shadow-[0_2px_20px_-4px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.04] transition-all duration-500 hover:shadow-[0_16px_48px_-12px_rgba(0,0,0,0.18)] hover:-translate-y-2"
+      className="group relative flex flex-col overflow-hidden rounded-[2rem] bg-white shadow-[0_2px_20px_-4px_rgba(0,0,0,0.08)] transition-all duration-500 hover:shadow-[0_16px_48px_-12px_rgba(0,0,0,0.18)] hover:-translate-y-2"
     >
       {/* Hero image with cinematic overlay */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-100">
@@ -313,7 +313,7 @@ export function QuantityStepper({
   const iconSize = size === "lg" ? "h-4 w-4" : "h-3.5 w-3.5";
   
   return (
-    <div className={`inline-flex items-center justify-between gap-3 rounded-2xl bg-zinc-100/80 ring-1 ring-zinc-200/50 ${containerSize}`}>
+    <div className={`inline-flex items-center justify-between gap-3 rounded-2xl bg-zinc-100/80  ${containerSize}`}>
       <button
         type="button"
         aria-label="Decrease quantity"

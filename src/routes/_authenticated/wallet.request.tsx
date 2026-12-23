@@ -99,7 +99,7 @@ function RequestPage() {
           <div className="flex items-center justify-between gap-3">
             <button
               onClick={goBack}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-black/5 hover:bg-zinc-50 transition"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-card hover:bg-zinc-50 transition"
               aria-label="Back"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -335,7 +335,7 @@ function FormStep({
           </div>
 
           {list.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-zinc-200 bg-white p-6 text-center text-sm text-zinc-500">
+            <div className="rounded-2xl bg-white p-6 text-center text-sm text-zinc-500 shadow-card">
               No {tab} requests yet.
             </div>
           ) : (
@@ -363,7 +363,7 @@ function RequestRow({
   const url = requestUrl(req.code);
   const isPaid = req.status === "paid";
   return (
-    <div className="rounded-2xl bg-white border border-zinc-200 p-4">
+    <div className="rounded-2xl bg-white p-4 shadow-card">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0 flex-1">
           <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${isPaid ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
@@ -446,7 +446,7 @@ function ShareStep({ request, onDone }: { request: MoneyRequest; onDone: () => v
   return (
     <>
       {/* Amount + QR */}
-      <div className="mt-6 relative overflow-hidden rounded-2xl sm:rounded-[28px] bg-white border border-amber-100 p-6 text-center shadow-[0_20px_60px_-24px_rgba(245,158,11,0.35)]">
+      <div className="mt-6 relative overflow-hidden rounded-2xl sm:rounded-[28px] bg-white p-6 text-center shadow-[0_20px_60px_-24px_rgba(245,158,11,0.35)]">
         <div className="pointer-events-none absolute -top-16 -right-16 h-52 w-52 rounded-full bg-amber-200/30 blur-3xl" />
         <div className="relative">
           <div className="text-[10px] uppercase tracking-widest text-amber-700 font-extrabold">Payment request</div>
@@ -455,7 +455,7 @@ function ShareStep({ request, onDone }: { request: MoneyRequest; onDone: () => v
           {request.from && <div className="text-xs text-zinc-400 mt-0.5">from {request.from}</div>}
 
           {/* QR */}
-          <div className="mt-5 mx-auto w-fit rounded-3xl bg-white p-4 border border-zinc-200 shadow-inner">
+          <div className="mt-5 mx-auto w-fit rounded-3xl bg-white p-4 shadow-inner">
             <FauxQR seed={request.code} />
           </div>
           <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-bold">
@@ -466,7 +466,7 @@ function ShareStep({ request, onDone }: { request: MoneyRequest; onDone: () => v
       </div>
 
       {/* Link box */}
-      <div className="mt-4 rounded-2xl bg-white border border-zinc-200 p-4 flex items-center gap-3">
+      <div className="mt-4 rounded-2xl bg-white p-4 flex items-center gap-3 shadow-card">
         <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-100 text-amber-700 shrink-0">
           <PiPaperPlaneTiltDuotone className="h-5 w-5" />
         </span>
@@ -497,7 +497,7 @@ function ShareStep({ request, onDone }: { request: MoneyRequest; onDone: () => v
         <ShareTile href={mailUrl} Icon={Mail} label="Email" tone="bg-purple-100 text-purple-700" />
         <button
           onClick={share}
-          className="flex flex-col items-center gap-1.5 rounded-2xl bg-white border border-zinc-200 p-3 hover:bg-zinc-50 transition"
+          className="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 hover:bg-zinc-50 transition shadow-card"
         >
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-zinc-100 text-zinc-700">
             <Share2 className="h-5 w-5" />
@@ -532,7 +532,7 @@ function ShareTile({
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="flex flex-col items-center gap-1.5 rounded-2xl bg-white border border-zinc-200 p-3 hover:bg-zinc-50 transition"
+      className="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 hover:bg-zinc-50 transition shadow-card"
     >
       <span className={`grid h-10 w-10 place-items-center rounded-xl ${tone}`}>
         <Icon className="h-5 w-5" />

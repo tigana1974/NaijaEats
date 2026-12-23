@@ -238,7 +238,8 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
   useEffect(() => {
     const el = scrollerRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages.length]);
+    // Invoice cards load after the messages and add height, so settle again then.
+  }, [messages.length, chatInvoices.length]);
 
   // Mark the thread read whenever it's open. The previous version fired the
   // update and invalidated the cache in the same tick, so the inbox refetched
@@ -602,10 +603,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
   };
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 bg-[oklch(0.985_0.005_90)] relative">
-      {/* Subtle top scrim */}
-      <div className="pointer-events-none absolute top-0 inset-x-0 h-8 bg-gradient-to-b from-white/60 to-transparent z-[1]" />
-
+    <div className="relative flex min-h-0 flex-1 flex-col bg-background lg:bg-transparent">
       <div
         ref={scrollerRef}
         className="flex-1 overflow-y-auto px-3 sm:px-4 py-4 space-y-3 lg:px-[max(1rem,calc((100%-48rem)/2))]"
@@ -613,10 +611,10 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
         {messages.length === 0 && (
           <div className="h-full grid place-items-center text-center text-muted-foreground text-sm">
             <div>
-              <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[var(--brand-clay)]/10 text-[var(--brand-clay)] mb-3">
+              <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-[var(--brand-clay)]/10 text-[var(--brand-clay)]">
                 <Smile className="h-7 w-7" />
               </div>
-              <p className="font-semibold text-foreground">Say hello to {otherName ?? "your chef"} 👋</p>
+              <p className="font-display text-lg font-bold text-foreground">Say hello to {otherName ?? "your chef"}</p>
               <p className="mt-1 text-xs">Ask about ingredients, customizations, or delivery times.</p>
             </div>
           </div>
@@ -625,7 +623,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
         {grouped.map((group) => (
           <div key={group.label} className="space-y-2">
             <div className="flex justify-center">
-              <span className="inline-flex items-center rounded-full bg-white/70 backdrop-blur border border-black/5 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground shadow-sm">
+              <span className="rounded-full bg-foreground/[0.06] px-3 py-1 text-xs font-semibold text-muted-foreground">
                 {group.label}
               </span>
             </div>
@@ -652,13 +650,13 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
                   <SwipeableMessage key={m.id} mine={true} onSwipe={() => setReplyingTo(m)}>
                     <div id={`msg-${m.id}`} className="flex justify-end">
                       <div
-                        className={`max-w-[82%] sm:max-w-[70%] px-4 py-2.5 shadow-[0_2px_10px_-4px_rgba(217,75,58,0.35)] bg-gradient-to-br from-[var(--brand-clay)] to-[oklch(0.58_0.22_35)] text-white flex flex-col ${
-                          same ? "rounded-2xl rounded-br-lg" : "rounded-2xl rounded-br-md"
+                        className={`max-w-[82%] sm:max-w-[70%] flex flex-col bg-[var(--brand-clay-dark)] px-4 py-2.5 text-white ${
+                          same ? "rounded-[20px]" : "rounded-[20px] rounded-br-md"
                         }`}
                       >
                         {repliedMsg && (
                           <div
-                            className="mb-2 bg-black/10 rounded-xl p-2 border-l-4 border-white/50 text-sm cursor-pointer hover:bg-black/20 transition text-white/90"
+                            className="mb-2 cursor-pointer rounded-xl bg-black/10 p-2 text-sm transition-colors hover:bg-black/15 text-white/90"
                             onClick={() => {
                               const el = document.getElementById(`msg-${repliedMsg.id}`);
                               el?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -668,7 +666,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
                               {repliedMsg.sender_id === meId ? "You" : (otherName ?? "Chef")}
                             </div>
                             <div className="line-clamp-2 text-xs opacity-90">
-                              {repliedMsg.body ? repliedMsg.body : repliedMsg.image_url ? "📷 Photo" : "📎 Attachment"}
+                              {repliedMsg.body ? repliedMsg.body : repliedMsg.image_url ? "Photo" : "Attachment"}
                             </div>
                           </div>
                         )}
@@ -676,7 +674,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
                           <img
                             src={m.image_url}
                             alt="Attachment"
-                            className="max-w-full rounded-xl mb-1 object-cover border border-white/20"
+                            className="max-w-full rounded-xl mb-1 object-cover"
                           />
                         )}
                         {mineInvoice ? (
@@ -695,7 +693,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
                                 fromMe: true,
                               })
                             }
-                            className="bg-white/10 rounded-xl p-3 border border-white/20 min-w-[200px] cursor-pointer transition hover:bg-white/20 active:scale-[0.98]"
+                            className="bg-white/10 rounded-xl p-3 min-w-[200px] cursor-pointer transition hover:bg-white/20 active:scale-[0.98]"
                           >
                             <div className="flex items-center justify-between gap-2 mb-2 text-[10px] font-bold uppercase tracking-widest opacity-90">
                               <span className="inline-flex items-center gap-1.5">
@@ -752,20 +750,19 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
                       {otherAvatar ? (
                         <img src={otherAvatar} alt="" className="h-full w-full object-cover" />
                       ) : (
-                        <div className="h-full w-full grid place-items-center text-xs font-semibold bg-[var(--brand-forest)] text-[var(--brand-ink)]">
+                        <div className="h-full w-full grid place-items-center text-xs font-semibold bg-[var(--brand-clay)] text-white">
                           {initial}
                         </div>
                       )}
                     </div>
                     <div
-                      className={`max-w-[82%] sm:max-w-[70%] px-4 py-2.5 shadow-[0_2px_10px_-4px_rgba(132,204,22,0.35)] bg-[var(--brand-forest)] text-[var(--brand-ink)] transition-all duration-500 flex flex-col ${
-                        same ? "rounded-2xl rounded-bl-lg" : "rounded-2xl rounded-bl-md"
+                      className={`max-w-[82%] sm:max-w-[70%] flex flex-col bg-card px-4 py-2.5 text-card-foreground shadow-card transition-[box-shadow,scale] duration-500 lg:bg-muted lg:shadow-none ${
+                        same ? "rounded-[20px]" : "rounded-[20px] rounded-bl-md"
                       } ${shouldPulse ? "ring-4 ring-[var(--brand-clay)]/50 scale-[1.03]" : ""}`}
                     >
-                      {!same && <p className="text-[12px] font-extrabold mb-1 opacity-80">{otherName ?? "Chef"}</p>}
                       {repliedMsg && (
                         <div
-                          className="mb-2 bg-black/10 rounded-xl p-2 border-l-4 border-[var(--brand-clay)]/60 text-sm cursor-pointer hover:bg-black/20 transition text-[var(--brand-ink)]/90"
+                          className="mb-2 cursor-pointer rounded-xl bg-black/10 p-2 text-sm transition-colors hover:bg-black/15 "
                           onClick={() => {
                             const el = document.getElementById(`msg-${repliedMsg.id}`);
                             el?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -775,7 +772,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
                             {repliedMsg.sender_id === meId ? "You" : (otherName ?? "Chef")}
                           </div>
                           <div className="line-clamp-2 text-xs opacity-90">
-                            {repliedMsg.body ? repliedMsg.body : repliedMsg.image_url ? "📷 Photo" : "📎 Attachment"}
+                            {repliedMsg.body ? repliedMsg.body : repliedMsg.image_url ? "Photo" : "Attachment"}
                           </div>
                         </div>
                       )}
@@ -783,7 +780,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
                         <img
                           src={m.image_url}
                           alt="Attachment"
-                          className="max-w-full rounded-xl mb-1 object-cover border border-black/5"
+                          className="max-w-full rounded-xl mb-1 object-cover"
                         />
                       )}
                       {invoice ? (
@@ -802,7 +799,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
                               fromMe: false,
                             })
                           }
-                          className="bg-white/95 text-foreground rounded-2xl p-3.5 shadow-inner min-w-[220px] cursor-pointer transition hover:shadow-md active:scale-[0.98]"
+                          className="min-w-[230px] cursor-pointer py-1 text-foreground"
                         >
                           <div className="flex items-center justify-between gap-2 mb-2 text-[10px] font-bold uppercase tracking-widest">
                             <span className="inline-flex items-center gap-1.5 text-emerald-700">
@@ -829,12 +826,12 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
                                 handlePayInvoice(m.id, invoice.amount, storedInvoice?.code);
                               }}
                               disabled={isPaying || isPaid}
-                              className={`mt-3 w-full rounded-xl font-bold py-2.5 text-sm shadow-sm inline-flex items-center justify-center gap-1.5 transition ${
+                              className={`mt-3.5 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-sm font-bold transition ${
                                 isPaid
                                   ? "bg-emerald-100 text-emerald-700 cursor-default"
                                   : isPaying
                                     ? "bg-zinc-200 text-zinc-500"
-                                    : "bg-gradient-to-r from-[var(--brand-clay)] to-[oklch(0.58_0.22_35)] text-white hover:scale-[1.02] active:scale-95 shadow-[var(--brand-clay)]/30"
+                                    : "bg-[var(--brand-clay)] text-white hover:opacity-90"
                               }`}
                             >
                               {isPaid ? (
@@ -863,7 +860,6 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
                       ) : null}
                       <div className="mt-1 flex items-center justify-end gap-1 text-[10px] opacity-75">
                         <span className="tabular-nums">{time}</span>
-                        <Check className="h-3 w-3" strokeWidth={2.5} />
                       </div>
                     </div>
                   </div>
@@ -879,13 +875,13 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
           e.preventDefault();
           void send();
         }}
-        className="relative p-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] bg-white/70 backdrop-blur border-t border-black/5 lg:px-[max(1rem,calc((100%-48rem)/2))]"
+        className="relative p-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] lg:px-[max(1rem,calc((100%-48rem)/2))]"
       >
         {/* Attach popover */}
         {attachOpen && (
           <div
             ref={attachRef}
-            className="absolute bottom-full left-3 right-3 sm:right-auto sm:w-[320px] mb-3 rounded-3xl bg-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.25)] border border-border p-2 animate-in slide-in-from-bottom-2 fade-in duration-150"
+            className="absolute bottom-full left-3 right-3 sm:right-auto sm:w-[320px] mb-3 rounded-3xl bg-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.25)] p-2 animate-in slide-in-from-bottom-2 fade-in duration-150"
           >
             <div className="flex items-center justify-between px-2 pb-2">
               <div className="text-[11px] uppercase tracking-widest font-bold text-muted-foreground">Attach</div>
@@ -943,7 +939,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
         )}
 
         {invoicePopupOpen && (
-          <div className="absolute bottom-full left-3 right-3 sm:right-auto sm:w-[320px] mb-3 rounded-3xl bg-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.25)] border border-border p-4 animate-in slide-in-from-bottom-2 fade-in duration-150">
+          <div className="absolute bottom-full left-3 right-3 sm:right-auto sm:w-[320px] mb-3 rounded-3xl bg-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.25)] p-4 animate-in slide-in-from-bottom-2 fade-in duration-150">
             <div className="flex items-center justify-between mb-4">
               <div className="text-[12px] uppercase tracking-widest font-bold text-emerald-700 flex items-center gap-1.5">
                 <PiReceiptDuotone className="h-4 w-4" /> Create Invoice
@@ -964,7 +960,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
                   value={invoiceAmount}
                   onChange={(e) => setInvoiceAmount(e.target.value)}
                   placeholder="e.g. 5000"
-                  className="w-full h-11 rounded-xl border border-black/10 px-3 text-sm focus:border-[var(--brand-clay)] focus:ring-1 focus:ring-[var(--brand-clay)] transition"
+                  className="h-12 w-full rounded-2xl bg-muted px-4 text-base outline-none focus:ring-2 focus:ring-[var(--brand-clay)]/35 sm:text-sm"
                   min="1"
                 />
               </div>
@@ -975,7 +971,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
                   value={invoiceNote}
                   onChange={(e) => setInvoiceNote(e.target.value)}
                   placeholder="e.g. Party Jollof (2 portions)"
-                  className="w-full h-11 rounded-xl border border-black/10 px-3 text-sm focus:border-[var(--brand-clay)] focus:ring-1 focus:ring-[var(--brand-clay)] transition"
+                  className="h-12 w-full rounded-2xl bg-muted px-4 text-base outline-none focus:ring-2 focus:ring-[var(--brand-clay)]/35 sm:text-sm"
                 />
               </div>
               <button
@@ -990,13 +986,13 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
           </div>
         )}
         {replyingTo && (
-          <div className="flex items-center justify-between bg-white rounded-t-2xl px-4 py-2 border-l-4 border-[var(--brand-clay)] mb-2 shadow-sm relative">
+          <div className="flex items-center relative mb-2 justify-between rounded-2xl bg-card px-4 py-2.5 shadow-card">
             <div className="flex-1 min-w-0 pr-4">
               <div className="text-xs font-bold text-[var(--brand-clay)] mb-0.5">
                 Replying to {replyingTo.sender_id === meId ? "yourself" : (otherName ?? "Chef")}
               </div>
               <div className="text-sm text-muted-foreground truncate">
-                {replyingTo.body ? replyingTo.body : replyingTo.image_url ? "📷 Photo" : "📎 Attachment"}
+                {replyingTo.body ? replyingTo.body : replyingTo.image_url ? "Photo" : "Attachment"}
               </div>
             </div>
             <button
@@ -1010,7 +1006,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
         )}
 
         {recording && (
-          <div className="mb-2 flex items-center gap-3 rounded-2xl border border-red-100 bg-white px-3 py-2 shadow-sm">
+          <div className="mb-2 flex items-center gap-3 rounded-2xl bg-card px-3 py-2 shadow-card">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500 animate-pulse" />
             <div className="min-w-0 flex-1">
               <div className="text-xs font-bold text-zinc-900">Recording voice note</div>
@@ -1044,7 +1040,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
             onClick={() => setAttachOpen((v) => !v)}
             disabled={uploading || recording}
             aria-label="Attach"
-            className={`h-11 w-11 shrink-0 grid place-items-center rounded-full transition ${
+            className={`grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full transition ${
               attachOpen
                 ? "bg-[var(--brand-clay)] text-white rotate-45"
                 : "bg-[var(--brand-clay)]/10 text-[var(--brand-clay)] hover:bg-[var(--brand-clay)]/15"
@@ -1053,7 +1049,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
             <PiPlusDuotone className="h-6 w-6" />
           </button>
 
-          <div className="flex-1 flex items-center gap-2 bg-white border border-black/5 rounded-3xl pl-4 pr-1.5 py-1.5 shadow-sm">
+          <div className="flex flex-1 items-center gap-2 rounded-[28px] bg-card py-1.5 pl-4 pr-1.5 shadow-card lg:bg-muted lg:shadow-none">
             <textarea
               ref={inputRef}
               value={text}
@@ -1070,7 +1066,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
               }}
               rows={1}
               placeholder="Message…"
-              className="flex-1 resize-none bg-transparent text-[15px] focus:outline-none max-h-32 placeholder:text-muted-foreground py-2"
+              className="flex-1 resize-none bg-transparent max-h-32 text-base focus:outline-none sm:text-[15px] placeholder:text-muted-foreground py-2"
               style={{ minHeight: "24px" }}
             />
             <button
@@ -1078,7 +1074,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
               disabled={(!text.trim() && !uploading) || sending || uploading || recording}
               className={`h-10 w-10 grid place-items-center rounded-full shrink-0 transition-all ${
                 text.trim() && !sending
-                  ? "bg-gradient-to-br from-[var(--brand-clay)] to-[oklch(0.58_0.22_35)] text-white shadow-md shadow-[var(--brand-clay)]/30 hover:scale-105 active:scale-95"
+                  ? "bg-[var(--brand-clay)] text-white hover:opacity-90"
                   : "bg-muted text-muted-foreground"
               }`}
               aria-label="Send"
@@ -1300,7 +1296,7 @@ function AudioMessage({ src, mine }: { src: string | null; mine: boolean }) {
 
   if (!src) return null;
   return (
-    <div className={`min-w-[220px] rounded-xl px-3 py-2 ${mine ? "bg-white/15" : "bg-white/80"}`}>
+    <div className={`min-w-[220px] rounded-xl px-3 py-2 ${mine ? "bg-white/15" : "bg-foreground/[0.05]"}`}>
       <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider opacity-75">
         <PiMicrophoneDuotone className="h-4 w-4" /> Voice note
       </div>

@@ -12,7 +12,7 @@ export function RiderVerificationBanner({ verification }: { verification: RiderV
 
   if (verification.status === "incomplete") {
     return (
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex gap-3">
+      <div className="rounded-2xl bg-amber-50 p-4 flex gap-3">
         <ShieldAlert className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
         <div className="text-sm">
           <div className="font-semibold text-amber-900">Finish verification to start delivering</div>
@@ -31,7 +31,7 @@ export function RiderVerificationBanner({ verification }: { verification: RiderV
   }
 
   return (
-    <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 flex gap-3">
+    <div className="rounded-2xl bg-blue-50 p-4 flex gap-3">
       <Clock className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
       <div className="text-sm">
         <div className="font-semibold text-blue-900">Documents under review</div>

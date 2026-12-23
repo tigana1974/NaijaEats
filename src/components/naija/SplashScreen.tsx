@@ -69,7 +69,7 @@ export function SplashScreen({ minDurationMs = 1400 }: { minDurationMs?: number 
         <div className="relative">
           <div className="absolute inset-0 -m-4 rounded-full bg-white/12 blur-2xl animate-splash-pulse" />
           <div className="absolute inset-0 -m-2 rounded-full bg-[var(--brand-gold)]/20 blur-xl animate-splash-pulse" style={{ animationDelay: "0.15s" }} />
-          <div className="relative h-28 w-28 sm:h-32 sm:w-32 rounded-[2rem] bg-white/95 backdrop-blur shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] ring-1 ring-white/30 grid place-items-center animate-splash-in">
+          <div className="relative h-28 w-28 sm:h-32 sm:w-32 rounded-[2rem] bg-white/95 backdrop-blur shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] grid place-items-center animate-splash-in">
             <Logo className="h-20 w-20 sm:h-24 sm:w-24" />
           </div>
         </div>
@@ -94,7 +94,7 @@ export function SplashScreen({ minDurationMs = 1400 }: { minDurationMs?: number 
 
       {/* Bottom credit */}
       <div className="absolute bottom-6 inset-x-0 text-center animate-splash-word" style={{ animationDelay: "0.4s" }}>
-        <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur px-3 py-1.5 text-[10px] font-bold tracking-widest uppercase text-white/80 border border-white/15">
+        <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur px-3 py-1.5 text-[10px] font-bold tracking-widest uppercase text-white/80">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-gold)]" />
           Serving Nigeria & UK
         </div>

@@ -165,7 +165,7 @@ function ReferralsPage() {
 
         <section className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(330px,0.65fr)]">
           <div className="rounded-lg bg-[#171714] p-5 text-white shadow-[0_24px_70px_-38px_rgba(0,0,0,0.7)] sm:p-8 lg:p-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-[#f2cc72]">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-xs font-semibold text-[#f2cc72]">
               <Gift className="h-4 w-4" /> Refer and feast
             </div>
             <h2 className="mt-6 max-w-xl font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
@@ -188,7 +188,7 @@ function ReferralsPage() {
                   <button
                     type="button"
                     onClick={() => void copy(code, "Referral code copied")}
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 text-sm font-semibold transition hover:bg-white/10"
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-white/5 px-4 text-sm font-semibold transition hover:bg-white/10"
                   >
                     <Copy className="h-4 w-4" /> Copy
                   </button>
@@ -204,7 +204,7 @@ function ReferralsPage() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-card p-5 sm:p-7">
+          <div className="rounded-2xl bg-card p-5 sm:p-7 shadow-card">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
@@ -257,7 +257,7 @@ function ReferralsPage() {
               </span>
             </div>
 
-            <div className="mt-4 overflow-hidden rounded-lg border border-border bg-card">
+            <div className="mt-4 overflow-hidden rounded-2xl bg-card shadow-card">
               {isLoading ? (
                 <div className="px-5 py-16 text-center text-sm text-muted-foreground">
                   Loading invitations...
@@ -291,7 +291,7 @@ function ReferralsPage() {
 
           <aside className="space-y-4">
             {!isLoading && !data?.appliedCode && (
-              <div className="rounded-lg border border-border bg-card p-5 sm:p-6">
+              <div className="rounded-2xl bg-card p-5 sm:p-6 shadow-card">
                 <div className="flex items-center gap-3">
                   <span className="grid h-10 w-10 place-items-center rounded-lg bg-[var(--brand-clay)]/10 text-[var(--brand-clay)]">
                     <Sparkles className="h-5 w-5" />
@@ -328,7 +328,7 @@ function ReferralsPage() {
             )}
 
             {data?.appliedCode && (
-              <div className="flex items-start gap-3 rounded-lg border border-emerald-700/20 bg-emerald-50 p-5 text-sm text-emerald-900">
+              <div className="flex items-start gap-3 rounded-lg bg-emerald-50 p-5 text-sm text-emerald-900">
                 <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
                 <div>
                   <div className="font-semibold">Welcome reward applied</div>
@@ -340,7 +340,7 @@ function ReferralsPage() {
               </div>
             )}
 
-            <div className="rounded-lg border border-border bg-card p-5 sm:p-6">
+            <div className="rounded-2xl bg-card p-5 sm:p-6 shadow-card">
               <h3 className="font-display text-xl font-semibold">How it works</h3>
               <div className="mt-5 space-y-5">
                 <HowStep

@@ -12,7 +12,6 @@ import {
 } from "@/components/icons";
 import { motion, useReducedMotion } from "motion/react";
 import { RollingNumber } from "@/components/motion/RollingNumber";
-import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { useCart } from "@/hooks/useCart";
 import { Logo } from "@/components/naija/Logo";
 import { useState, type ReactNode } from "react";
@@ -64,7 +63,7 @@ export function CustomerShell({
               {showBack && (
                 <Link
                   to={backTo ?? "/discover"}
-                  className="-ml-1 inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card shadow-sm hover:bg-muted"
+                  className="-ml-1 inline-flex h-10 w-10 items-center justify-center rounded-full bg-card shadow-card hover:bg-muted"
                   aria-label="Back"
                 >
                   <ChevronLeft className="h-5 w-5" />
@@ -138,9 +137,9 @@ function DesktopSidebar() {
     (item.matchPaths ?? [item.to]).some((p) => pathname === p || (p !== "/" && pathname.startsWith(p)));
 
   return (
-    <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-60 flex-col border-r border-border bg-card">
+    <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-60 flex-col bg-card shadow-card">
       {/* Brand */}
-      <Link to="/discover" className="flex items-center gap-2.5 px-5 h-16 border-b border-border/60 shrink-0">
+      <Link to="/discover" className="flex items-center gap-2.5 px-5 h-16 shrink-0">
         <Logo className="h-8 w-8" />
         <span className="font-display text-[15px] font-bold tracking-tight">
           Naija<span className="text-[var(--brand-clay)]">Eats</span>
@@ -188,7 +187,7 @@ function DesktopSidebar() {
       </nav>
 
       {/* Bottom: help + account */}
-      <div className="px-3 py-4 border-t border-border/60 space-y-0.5 shrink-0">
+      <div className="px-3 py-4 space-y-0.5 shrink-0">
         <Link
           to="/help"
           className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition"
@@ -225,9 +224,9 @@ function DesktopTopBar() {
   const [q, setQ] = useState("");
 
   return (
-    <header className="hidden lg:flex sticky top-0 z-30 h-16 items-center gap-4 px-8 bg-background/85 backdrop-blur-md border-b border-border/60">
+    <header className="hidden lg:flex sticky top-0 z-30 h-16 items-center gap-4 px-8 bg-background/85 backdrop-blur-md">
       {/* Delivery location — scopes everything the customer sees. */}
-      <div className="shrink-0 border-r border-border/60 pr-4">
+      <div className="shrink-0 pr-4">
         <DeliveryLocationControl />
       </div>
 
@@ -316,7 +315,7 @@ function HeaderCountryToggle() {
         aria-label="Switch to Nigeria"
         aria-pressed={country === "NG"}
       >
-        <img src="https://flagcdn.com/w40/ng.png" alt="NG" className="h-[16px] w-[24px] rounded-sm object-cover shadow-sm ring-1 ring-black/5" />
+        <img src="https://flagcdn.com/w40/ng.png" alt="NG" className="h-[16px] w-[24px] rounded-sm object-cover shadow-sm " />
       </button>
       <button
         type="button"
@@ -325,7 +324,7 @@ function HeaderCountryToggle() {
         aria-label="Switch to United Kingdom"
         aria-pressed={country === "UK"}
       >
-        <img src="https://flagcdn.com/w40/gb.png" alt="UK" className="h-[16px] w-[24px] rounded-sm object-cover shadow-sm ring-1 ring-black/5" />
+        <img src="https://flagcdn.com/w40/gb.png" alt="UK" className="h-[16px] w-[24px] rounded-sm object-cover shadow-sm " />
       </button>
     </div>
   );
@@ -351,7 +350,7 @@ export function CustomerLocationHeader() {
         <Link
           to="/notifications"
           aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
-          className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card shadow-sm hover:bg-muted text-foreground transition-colors"
+          className="relative inline-flex h-11 w-11 items-center justify-center rounded-full bg-card shadow-card hover:bg-muted text-foreground transition-colors"
         >
           <IoNotifications className="h-5 w-5" />
           {unreadCount > 0 && (
@@ -363,7 +362,7 @@ export function CustomerLocationHeader() {
         <Link
           to="/wallet"
           aria-label="Wallet"
-          className="relative inline-flex h-11 w-11 sm:w-auto sm:px-4 items-center justify-center gap-2 rounded-full border border-border bg-card shadow-sm hover:bg-muted text-foreground transition-colors font-bold text-sm"
+          className="relative inline-flex h-11 w-11 sm:w-auto sm:px-4 items-center justify-center gap-2 rounded-full bg-card shadow-card hover:bg-muted text-foreground transition-colors font-bold text-sm"
         >
           <IoWalletOutline className="h-5 w-5 shrink-0" />
           <span className="hidden sm:inline">Wallet</span>
@@ -378,7 +377,6 @@ export function CustomerLocationHeader() {
  * Home | Groceries | Book | Cart | Account
  */
 function CustomerBottomNav() {
-  const visible = useHideOnScroll();
   const location = useRouterState({ select: (s) => s.location });
   const pathname = location.pathname;
   const searchObj = location.search as Record<string, unknown>;
@@ -450,14 +448,14 @@ function CustomerBottomNav() {
 
   return (
     /* Mobile-only bottom nav — on desktop the fixed sidebar handles navigation.
-       Hides on scroll further into the page, reappears on scroll back up. */
+       Stays put while the page scrolls and blurs away behind it. */
     <div
       data-bottom-nav
-      className={`lg:hidden fixed bottom-0 inset-x-0 z-50 pb-[max(env(safe-area-inset-bottom),0.75rem)] px-4 pointer-events-none transition-transform duration-300 will-change-transform ${
-        visible ? "translate-y-0" : "translate-y-[150%]"
-      }`}
+      className={`lg:hidden fixed bottom-0 inset-x-0 z-50 pb-[max(env(safe-area-inset-bottom),0.75rem)] px-4 pointer-events-none`}
     >
-      <nav className="pointer-events-auto w-full mx-auto max-w-md flex items-stretch bg-card rounded-full px-2 py-1.5 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.18)] ring-1 ring-border backdrop-blur-md bg-card/95">
+      {/* Frosted area behind the bar, so page content never shows around it. */}
+      <div aria-hidden="true" className="nav-scrim absolute inset-x-0 -top-7 bottom-0 -z-10" />
+      <nav className="pointer-events-auto w-full mx-auto max-w-md flex items-stretch bg-card rounded-full px-2 py-1.5 shadow-float">
         {items.map((item) => (
           <BottomNavButton key={item.to} item={item} active={checkActive(item)} />
         ))}

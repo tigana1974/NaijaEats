@@ -10,6 +10,11 @@ import { RiderVerificationBanner } from "@/components/naija/RiderVerificationBan
 import { toast } from "sonner";
 import { Package, MapPin, Store, Moon, Bike } from "@/components/icons";
 
+/** Scheduled jobs stay hidden until this long before delivery: claiming one locks a rider out of others. */
+const SCHEDULED_LEAD_MS = 2 * 60 * 60 * 1000;
+const isDueSoon = (scheduledFor?: string | null) =>
+  !scheduledFor || new Date(scheduledFor).getTime() - Date.now() <= SCHEDULED_LEAD_MS;
+
 export const Route = createFileRoute("/_authenticated/rider/available")({
   component: AvailableJobs,
 });
@@ -65,7 +70,15 @@ function AvailableJobs() {
         qc.invalidateQueries({ queryKey: ["rider-available"] });
         qc.invalidateQueries({ queryKey: ["rider-active-check"] });
         if (payload.eventType === "INSERT" && (payload.new as any)?.status === "unassigned" && online) {
-          toast.info("New delivery job just dropped");
+          // Meal plans post a week of jobs at once; only announce ones a rider can take now.
+          void supabase
+            .from("orders")
+            .select("scheduled_for")
+            .eq("id", (payload.new as any).order_id)
+            .maybeSingle()
+            .then(({ data: order }) => {
+              if (isDueSoon(order?.scheduled_for)) toast.info("New delivery job just dropped");
+            });
         }
       })
       .subscribe();
@@ -74,10 +87,11 @@ function AvailableJobs() {
     };
   }, [qc, online]);
 
-  // Only show jobs in the rider's own market.
+  // Only show jobs in the rider's own market, and scheduled ones once they are close.
   const riderCountry = profile?.country;
   const jobs = (data ?? []).filter((d: any) => {
     const vendorCountry = d.orders?.vendors?.country;
+    if (!isDueSoon(d.orders?.scheduled_for)) return false;
     return !riderCountry || !vendorCountry || vendorCountry === riderCountry;
   });
 
@@ -128,7 +142,7 @@ function AvailableJobs() {
           <RiderVerificationBanner verification={verification} />
 
           {activeDelivery && (
-            <div className="rounded-2xl border border-[var(--brand-clay)]/30 bg-[oklch(0.97_0.02_25)] p-4 flex items-center gap-3">
+            <div className="rounded-2xl bg-[oklch(0.97_0.02_25)] p-4 flex items-center gap-3">
               <Bike className="h-5 w-5 text-[var(--brand-clay)] shrink-0" />
               <div className="text-sm flex-1 text-zinc-900">
                 <span className="font-semibold">You have a delivery in progress.</span>{" "}
@@ -144,7 +158,7 @@ function AvailableJobs() {
           )}
 
           {!online ? (
-            <div className="rounded-2xl border border-border bg-card p-8 text-center">
+            <div className="rounded-2xl bg-card p-8 text-center shadow-card">
               <Moon className="h-8 w-8 mx-auto text-muted-foreground" />
               <p className="mt-2 font-semibold">You're offline</p>
               <p className="text-sm text-muted-foreground mt-1">Go online to see and claim delivery jobs.</p>
@@ -159,7 +173,7 @@ function AvailableJobs() {
             <>
               {isLoading && <p className="text-muted-foreground">Loading…</p>}
               {!isLoading && jobs.length === 0 && (
-                <div className="rounded-2xl border border-border bg-card p-8 text-center">
+                <div className="rounded-2xl bg-card p-8 text-center shadow-card">
                   <Package className="h-8 w-8 mx-auto text-muted-foreground" />
                   <p className="mt-2 text-muted-foreground">
                     No jobs in {riderCountry === "UK" ? "the UK" : riderCountry === "NG" ? "Nigeria" : "your area"} right now.
@@ -173,7 +187,7 @@ function AvailableJobs() {
                 const pickup = d.pickup_address || [vendor?.address_line, vendor?.city].filter(Boolean).join(", ");
                 const dropoff = d.dropoff_address || d.orders?.delivery_address;
                 return (
-                  <div key={d.id} className="rounded-2xl border border-border bg-card p-5">
+                  <div key={d.id} className="rounded-2xl bg-card p-5 shadow-card">
                     <div className="flex items-start justify-between gap-3 flex-wrap">
                       <div className="min-w-0">
                         <div className="font-semibold flex items-center gap-1.5">

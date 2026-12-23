@@ -1,9 +1,20 @@
+import { CalendarClock } from "@/components/icons";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ShoppingBag, ChevronRight, Clock3, PackageCheck, XCircle } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { CustomerShell } from "@/components/naija/CustomerShell";
+
+const STATUS_LABEL: Record<string, string> = {
+  pending: "Waiting for vendor",
+  accepted: "Accepted",
+  preparing: "Preparing",
+  ready: "Ready",
+  picked_up: "On the way",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+};
 
 export const Route = createFileRoute("/_authenticated/orders/")({
   component: OrdersPage,
@@ -62,41 +73,17 @@ function OrdersPage() {
 
   return (
     <CustomerShell
-      containerClassName="mx-auto w-full max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:pb-16"
-      topBar={<h1 className="font-display text-lg font-bold">My Orders</h1>}
+      containerClassName="mx-auto w-full max-w-5xl px-4 pb-36 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-6 lg:px-8 lg:pb-16 lg:pt-8"
     >
       <div>
-        <section className="overflow-hidden rounded-lg bg-[#171714] px-5 py-7 text-white sm:px-7 sm:py-9">
-          <div className="grid gap-7 lg:grid-cols-[1fr_auto] lg:items-end">
-            <div>
-              <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#f0bd43]">
-                Order history
-              </div>
-              <h1 className="mt-1 font-display text-3xl font-bold tracking-normal sm:text-4xl">
-                My Orders
-              </h1>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-white/60">
-                Track meals on the way and revisit everything you have ordered from NaijaEats.
-              </p>
-            </div>
-            <div className="grid grid-cols-3 gap-px overflow-hidden rounded-lg bg-white/10 p-px text-center">
-              <div className="bg-white/[0.04] px-4 py-3">
-                <div className="text-xl font-bold">{orders?.length ?? 0}</div>
-                <div className="text-[10px] uppercase tracking-wider text-white/45">All</div>
-              </div>
-              <div className="bg-white/[0.04] px-4 py-3">
-                <div className="text-xl font-bold text-[#f0bd43]">{activeCount}</div>
-                <div className="text-[10px] uppercase tracking-wider text-white/45">Active</div>
-              </div>
-              <div className="bg-white/[0.04] px-4 py-3">
-                <div className="text-xl font-bold">{deliveredCount}</div>
-                <div className="text-[10px] uppercase tracking-wider text-white/45">Delivered</div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <h1 className="font-display text-[28px] font-bold leading-tight sm:text-4xl">Orders</h1>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          {activeCount > 0
+            ? `${activeCount} on the go, ${deliveredCount} delivered`
+            : "Everything you have ordered, in one place."}
+        </p>
 
-        <div className="scrollbar-hide mt-6 flex gap-2 overflow-x-auto">
+        <div className="scrollbar-hide -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6">
           {(
             [
               ["all", "All orders", ShoppingBag],
@@ -109,10 +96,10 @@ function OrdersPage() {
               key={id}
               type="button"
               onClick={() => setFilter(id)}
-              className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border px-4 text-sm font-semibold transition ${
+              className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${
                 filter === id
-                  ? "border-[#171714] bg-[#171714] text-white"
-                  : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
+                  ? "bg-[#171714] text-white"
+                  : "bg-card text-muted-foreground shadow-card hover:text-foreground"
               }`}
             >
               <Icon className="h-4 w-4" /> {label}
@@ -124,7 +111,7 @@ function OrdersPage() {
           {isLoading ? (
             <div className="grid gap-4 md:grid-cols-2">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-28 animate-pulse rounded-lg bg-zinc-100" />
+                <div key={i} className="h-28 animate-pulse rounded-3xl bg-foreground/[0.06]" />
               ))}
             </div>
           ) : filteredOrders.length > 0 ? (
@@ -134,9 +121,9 @@ function OrdersPage() {
                   <Link
                     to="/orders/$orderId"
                     params={{ orderId: o.id }}
-                    className="group flex min-h-28 items-center gap-4 rounded-lg border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 hover:shadow-[0_14px_34px_-26px_rgba(0,0,0,0.5)]"
+                    className="group flex min-h-28 items-center gap-4 rounded-3xl bg-card p-4 shadow-card transition-shadow duration-300 hover:shadow-float"
                   >
-                    <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-zinc-100">
+                    <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted">
                       {o.vendor?.logo_url ? (
                         <img
                           src={o.vendor.logo_url}
@@ -148,31 +135,31 @@ function OrdersPage() {
                       )}
                     </span>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-semibold truncate">
+                      <div className="truncate text-[15px] font-bold">
                         {o.vendor?.name ?? "Order"}
                       </div>
                       <div className="text-xs text-zinc-500 mt-0.5">
                         {o.scheduled_for ? (
-                          <span className="font-bold text-[var(--brand-clay)]">
-                            📅 Scheduled: {new Date(o.scheduled_for).toLocaleString()}
+                          <span className="inline-flex items-center gap-1 font-bold text-[var(--brand-clay)]">
+                            <CalendarClock className="h-3.5 w-3.5" /> Scheduled: {new Date(o.scheduled_for).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                           </span>
                         ) : (
-                          <>{new Date(o.created_at).toLocaleString()}</>
+                          <>{new Date(o.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</>
                         )}
                         {" · #"}
                         {o.id.slice(0, 6).toUpperCase()}
                       </div>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${statusTone[o.status] ?? "bg-zinc-100 text-zinc-600"}`}
+                          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusTone[o.status] ?? "bg-zinc-100 text-zinc-600"}`}
                         >
-                          {o.status}
+                          {STATUS_LABEL[o.status] ?? o.status.replace(/_/g, " ")}
                         </span>
                         {o.payment_status && o.payment_status !== "paid" && (
                           <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${paymentTone[o.payment_status] ?? "bg-zinc-100 text-zinc-600"}`}
+                            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${paymentTone[o.payment_status] ?? "bg-zinc-100 text-zinc-600"}`}
                           >
-                            {o.payment_status}
+                            {o.payment_status === "unpaid" ? "Not paid" : o.payment_status.replace(/_/g, " ")}
                           </span>
                         )}
                       </div>
@@ -186,7 +173,7 @@ function OrdersPage() {
               ))}
             </ul>
           ) : (
-            <div className="rounded-lg border border-dashed border-zinc-200 bg-zinc-50/50 p-10 text-center">
+            <div className="rounded-3xl bg-card p-10 text-center shadow-card">
               <ShoppingBag className="mx-auto h-10 w-10 text-zinc-400" />
               <h2 className="mt-3 font-display text-xl">
                 {filter === "all" ? "No orders yet" : `No ${filter} orders`}
@@ -198,7 +185,7 @@ function OrdersPage() {
               </p>
               <Link
                 to="/discover"
-                className="mt-4 inline-block rounded-lg bg-[#171714] px-5 py-2.5 text-sm font-semibold text-white hover:bg-black"
+                className="mt-4 inline-block rounded-full bg-[#171714] px-5 py-2.5 text-sm font-semibold text-white hover:bg-black"
               >
                 Browse vendors
               </Link>

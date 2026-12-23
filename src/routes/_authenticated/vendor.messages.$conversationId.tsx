@@ -58,12 +58,12 @@ function VendorConversation() {
     // mobile so ChatThread's flex-1 scroller keeps real height and avoids iOS
     // Safari keyboard bounce.
     <RoleShell hideBottomNav containerClassName="min-h-0">
-      <div className="fixed inset-0 w-full flex flex-col bg-[oklch(0.985_0.005_90)] lg:top-14">
+      <div className="fixed inset-0 z-40 flex w-full flex-col bg-background lg:top-14 lg:z-20">
       {/* Header */}
-      <div className="shrink-0 px-3 py-2.5 bg-white/95 backdrop-blur border-b border-black/5 flex items-center gap-2">
+      <div className="shrink-0 relative z-10 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] bg-card shadow-card flex items-center gap-2">
         <Link
           to="/vendor/messages"
-          className="h-9 w-9 grid place-items-center rounded-full hover:bg-black/5 shrink-0"
+          className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-muted shrink-0"
           aria-label="Back"
         >
           <ArrowLeft className="h-5 w-5" />
@@ -72,7 +72,7 @@ function VendorConversation() {
           {cust?.avatar_url ? (
             <img src={cust.avatar_url} alt={name} className="h-full w-full object-cover" />
           ) : (
-            <div className="h-full w-full grid place-items-center bg-[var(--brand-forest)] text-[var(--brand-ink)] font-display font-bold">
+            <div className="h-full w-full grid place-items-center bg-[var(--brand-clay)] text-white font-display font-bold">
               {name.charAt(0).toUpperCase()}
             </div>
           )}
@@ -82,13 +82,12 @@ function VendorConversation() {
             {name}
           </h1>
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground leading-tight">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             Customer
           </div>
         </div>
         <Link
           to="/vendor/messages"
-          className="h-9 w-9 grid place-items-center rounded-full hover:bg-black/5"
+          className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-muted"
           aria-label="Info"
         >
           <Info className="h-5 w-5" />
@@ -96,7 +95,7 @@ function VendorConversation() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
-              className="h-9 w-9 grid place-items-center rounded-full hover:bg-black/5"
+              className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-muted"
               aria-label="More"
             >
               <MoreHorizontal className="h-5 w-5" />

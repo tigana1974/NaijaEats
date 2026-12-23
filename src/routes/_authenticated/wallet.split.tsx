@@ -135,7 +135,7 @@ function SplitBillPage() {
             </div>
             <div className="mt-4 space-y-3">
               {sent.map(({ contact, request }) => (
-                <div key={request.id} className="flex items-center gap-3 rounded-2xl bg-white ring-1 ring-black/[0.05] p-4">
+                <div key={request.id} className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-card">
                   <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold ${toneCls[contact.tone]}`}>
                     {contact.initials}
                   </span>

@@ -139,7 +139,7 @@ function RiderDashboard() {
           {isLoading ? (
             <p className="mt-2 text-muted-foreground">Loading…</p>
           ) : !data?.active ? (
-            <div className="mt-3 rounded-2xl border border-border bg-card p-6 text-center">
+            <div className="mt-3 rounded-2xl bg-card p-6 text-center shadow-card">
               <PiMopedDuotone className="h-9 w-9 mx-auto text-muted-foreground" />
               <p className="mt-2 text-muted-foreground">No active delivery.</p>
               {online ? (
@@ -177,7 +177,7 @@ function ActiveCard({ delivery, symbol, onAdvance }: { delivery: any; symbol: st
   const orderReady = !order || order.status === "ready" || order.status === "picked_up" || order.status === "delivered";
 
   return (
-    <div className="mt-3 rounded-2xl border border-border bg-card p-5">
+    <div className="mt-3 rounded-2xl bg-card p-5 shadow-card">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <div className="text-xs text-muted-foreground">Order #{delivery.order_id.slice(0, 8)}</div>
@@ -300,7 +300,7 @@ const statTones = {
 
 function Stat({ label, value, Icon, tone = "clay" }: { label: string; value: string | number; Icon: React.ComponentType<{ className?: string }>; tone?: keyof typeof statTones }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 transition hover:shadow-[var(--shadow-soft)]">
+    <div className="rounded-2xl bg-card p-4 transition hover:shadow-[var(--shadow-soft)] shadow-card">
       <div className="flex items-center gap-2.5">
         <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${statTones[tone]}`}>
           <Icon className="h-5 w-5" />
@@ -316,7 +316,7 @@ function QuickLink({ to, Icon, title, desc }: { to: string; Icon: React.Componen
   return (
     <Link
       to={to}
-      className="group rounded-2xl border border-border bg-card p-5 transition-all duration-200 hover:shadow-[var(--shadow-card)] hover:border-[var(--brand-clay)]/30 hover:-translate-y-0.5 flex gap-3 items-center"
+      className="group rounded-2xl bg-card p-5 transition-all duration-200 hover:shadow-[var(--shadow-card)] hover:-translate-y-0.5 flex gap-3 items-center shadow-card"
     >
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[oklch(0.96_0.03_25)] text-[var(--brand-clay)] transition-transform duration-200 group-hover:scale-105">
         <Icon className="h-6 w-6" />

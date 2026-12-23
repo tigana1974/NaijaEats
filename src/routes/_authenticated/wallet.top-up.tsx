@@ -115,7 +115,7 @@ function TopUpPage() {
           <div className="flex items-center justify-between gap-3">
             <button
               onClick={goBack}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-black/5 hover:bg-zinc-50 transition"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-card hover:bg-zinc-50 transition"
               aria-label="Back"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -267,7 +267,7 @@ function AmountStep({
 
 
       {/* Bonus nudge */}
-      <div className="mt-2 sm:mt-4 flex items-center gap-2 sm:gap-3 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-2 sm:p-3">
+      <div className="mt-2 sm:mt-4 flex items-center gap-2 sm:gap-3 rounded-2xl bg-gradient-to-br from-amber-50 to-white p-2 sm:p-3">
         <div className="flex-1">
           <div className="text-xs font-bold text-amber-900">Top up ₦20,000+ and get 10% free</div>
           {amount >= 20000 ? (
@@ -307,7 +307,7 @@ function MethodStep({ amount, method, setMethod, bonus }: { amount: number; meth
   return (
     <>
       {/* Summary chip */}
-      <div className="mt-6 flex items-center justify-between rounded-2xl border border-zinc-200 bg-white p-4">
+      <div className="mt-6 flex items-center justify-between rounded-2xl bg-white p-4 shadow-card">
         <div>
           <div className="text-[11px] uppercase tracking-widest text-zinc-500 font-bold">You'll fund</div>
           <div className="font-display text-2xl font-bold text-zinc-900 tabular-nums mt-0.5">

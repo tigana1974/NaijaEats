@@ -42,22 +42,22 @@ function HelpPage() {
         <p className="text-sm text-muted-foreground">We're here 24/7.</p>
 
         <div className="mt-5 grid grid-cols-3 gap-2">
-          <a href="tel:+2348000000000" className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card py-3 hover:border-[var(--brand-clay)]/40 transition">
+          <a href="tel:+2348000000000" className="flex flex-col items-center gap-1.5 rounded-2xl bg-card py-3 transition shadow-card">
             <Phone className="h-5 w-5 text-[var(--brand-clay)]" />
             <span className="text-xs font-medium">Call</span>
           </a>
-          <a href="mailto:support@naijaeats.app" className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card py-3 hover:border-[var(--brand-clay)]/40 transition">
+          <a href="mailto:support@naijaeats.app" className="flex flex-col items-center gap-1.5 rounded-2xl bg-card py-3 transition shadow-card">
             <Mail className="h-5 w-5 text-[var(--brand-clay)]" />
             <span className="text-xs font-medium">Email</span>
           </a>
-          <a href="https://wa.me/2348000000000" target="_blank" rel="noreferrer" className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card py-3 hover:border-[var(--brand-clay)]/40 transition">
+          <a href="https://wa.me/2348000000000" target="_blank" rel="noreferrer" className="flex flex-col items-center gap-1.5 rounded-2xl bg-card py-3 transition shadow-card">
             <MessageCircle className="h-5 w-5 text-[var(--brand-clay)]" />
             <span className="text-xs font-medium">WhatsApp</span>
           </a>
         </div>
 
         <h2 className="mt-8 text-sm font-semibold">Frequently asked</h2>
-        <Accordion type="single" collapsible className="mt-2 rounded-2xl border border-border bg-card px-4">
+        <Accordion type="single" collapsible className="mt-2 rounded-2xl bg-card px-4 shadow-card">
           {faqs.map((f, i) => (
             <AccordionItem key={i} value={`i-${i}`} className="border-border">
               <AccordionTrigger className="text-sm text-left">{f.q}</AccordionTrigger>
@@ -67,7 +67,7 @@ function HelpPage() {
         </Accordion>
 
         <h2 className="mt-8 text-sm font-semibold">Send us a message</h2>
-        <form onSubmit={submit} className="mt-3 space-y-3 rounded-2xl border border-border bg-card p-4">
+        <form onSubmit={submit} className="mt-3 space-y-3 rounded-2xl bg-card p-4 shadow-card">
           <div className="space-y-1.5">
             <Label>Subject</Label>
             <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="What can we help with?" />

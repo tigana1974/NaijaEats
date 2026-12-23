@@ -126,38 +126,23 @@ function NotificationsPage() {
 
   return (
     <RoleShell
-      containerClassName="mx-auto w-full max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:pb-16"
-      topBar={
-        <div className="flex items-center gap-3 w-full">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#171714] text-white">
-            <Bell className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold truncate text-zinc-900 tracking-tight">
-              Notifications
-            </h1>
-          </div>
-        </div>
-      }
+      containerClassName="mx-auto w-full max-w-5xl px-4 pb-36 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-6 lg:px-8 lg:pb-16 lg:pt-8"
     >
       <div className="mx-auto max-w-5xl space-y-6">
-        {/* Header Actions */}
-        <div className="flex flex-col gap-5 rounded-lg bg-[#171714] px-5 py-6 text-white sm:flex-row sm:items-end sm:justify-between sm:px-7 sm:py-8">
+        <div className="flex items-end justify-between gap-4">
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#f0bd43]">
-              Your activity
-            </div>
-            <h2 className="mt-1 font-display text-3xl font-bold tracking-normal sm:text-4xl">
+            <h1 className="font-display text-[28px] font-bold leading-tight sm:text-4xl">
               Notifications
-            </h2>
-            <p className="mt-2 text-sm font-medium text-white/60">
-              You have {unreadCount} unread message{unreadCount !== 1 ? "s" : ""}
+            </h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              {unreadCount > 0 ? `${unreadCount} unread` : "You're all caught up."}
             </p>
           </div>
           {unreadCount > 0 && (
             <button
+              type="button"
               onClick={markAllAsRead}
-              className="flex h-10 items-center gap-1.5 rounded-lg bg-white px-4 text-sm font-bold text-[#171714] transition hover:bg-zinc-100"
+              className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-card px-4 text-[13px] font-bold shadow-card transition-colors hover:bg-muted"
             >
               <CheckCircle2 className="h-4 w-4" />
               Mark all read
@@ -171,7 +156,7 @@ function NotificationsPage() {
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="flex gap-4 rounded-lg border border-zinc-100 bg-white p-4 sm:gap-5 sm:p-5"
+                className="flex gap-4 rounded-2xl bg-white p-4 sm:gap-5 sm:p-5 shadow-card"
               >
                 <div className="h-12 w-12 shrink-0 animate-pulse rounded-lg bg-muted" />
                 <div className="flex-1 space-y-2">
@@ -182,7 +167,7 @@ function NotificationsPage() {
             ))}
           </div>
         ) : notifications.length > 0 ? (
-          <div className="overflow-hidden rounded-lg border border-zinc-200 bg-white">
+          <div className="overflow-hidden rounded-2xl bg-white shadow-card">
             {notifications.map((notif) => {
               const { Icon, bg, ring } = getIconData(notif.type as NotificationType);
 
@@ -190,7 +175,7 @@ function NotificationsPage() {
                 <SwipeToDelete key={notif.id} onDelete={() => deleteMut.mutate(notif.id)}>
                   <div
                     onClick={() => markAsRead(notif.id, notif.link)}
-                    className={`group relative cursor-pointer overflow-hidden border-b border-zinc-100 p-4 transition-colors last:border-b-0 sm:p-5 ${
+                    className={`group relative cursor-pointer overflow-hidden rounded-2xl p-4 transition-colors sm:p-5 ${
                       notif.is_unread
                         ? "bg-[#fff9ed] hover:bg-[#fff5df]"
                         : "bg-white hover:bg-zinc-50"
@@ -257,7 +242,7 @@ function NotificationsPage() {
           </div>
         ) : (
           /* Empty State */
-          <div className="mt-12 flex flex-col items-center justify-center rounded-lg border border-dashed border-zinc-200 bg-zinc-50/50 p-10 text-center">
+          <div className="mt-12 flex flex-col items-center justify-center rounded-lg bg-zinc-50/50 p-10 text-center">
             <div className="h-20 w-20 rounded-full bg-white flex items-center justify-center shadow-sm mb-5">
               <Bell className="h-8 w-8 text-zinc-300" />
             </div>

@@ -73,7 +73,7 @@ const GOAL_OPTIONS: { id: Goal; label: string; desc: string; Icon: React.Compone
 const SPICE_OPTIONS: { id: Spice; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "mild", label: "Mild", Icon: PiPepperDuotone },
   { id: "medium", label: "Medium", Icon: PiPepperDuotone },
-  { id: "hot", label: "Very spicy 🌶️", Icon: PiPepperDuotone },
+  { id: "hot", label: "Very spicy", Icon: PiPepperDuotone },
   { id: "any", label: "Any", Icon: PiPepperDuotone },
 ];
 
@@ -118,7 +118,7 @@ function BuildMyWeekPage() {
           <Link
             to="/book"
             aria-label="Back"
-            className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card shadow-sm hover:bg-muted transition"
+            className="grid h-10 w-10 place-items-center rounded-full bg-card shadow-card hover:bg-muted transition"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>

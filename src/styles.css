@@ -31,6 +31,8 @@
   --font-display: var(--font-display);
   --font-body: var(--font-body);
   --font-script: var(--font-script);
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -76,7 +78,8 @@
 :root {
   --radius: 0.75rem;
   /* Brand palette: #ff4d4d red, #84cc16 lime, #facc15 yellow, #1d1d1b ink */
-  --background: oklch(0.985 0.002 90);
+  /* A step darker than the cards, so depth separates them instead of outlines. */
+  --background: oklch(0.971 0.003 80);
   --foreground: oklch(0.20 0.002 90);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.20 0.002 90);
@@ -133,9 +136,10 @@
 
   --shadow-warm: 0 20px 60px -20px oklch(0.55 0.22 25 / 0.35);
   --shadow-soft: 0 8px 30px -12px oklch(0.20 0.002 90 / 0.12);
-  --shadow-card: 0 12px 40px -16px oklch(0.55 0.22 25 / 0.18);
+  --shadow-card: 0 1px 2px oklch(0.2 0.01 60 / 0.04), 0 12px 32px -16px oklch(0.2 0.01 60 / 0.16);
+  --shadow-float: 0 2px 6px oklch(0.2 0.01 60 / 0.05), 0 26px 54px -22px oklch(0.2 0.01 60 / 0.3);
 
-  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Montserrat', system-ui, -apple-system, sans-serif;
   --font-script: 'Instrument Serif', 'Caveat Brush', serif;
 }
@@ -242,6 +246,18 @@
     radial-gradient(circle at top right, rgba(255, 215, 195, 0.6) 0%, transparent 50%),
     radial-gradient(circle at top left, rgba(215, 235, 215, 0.6) 0%, transparent 50%),
     linear-gradient(to bottom, #FAFAFA, #FFFFFF);
+}
+
+/*
+ * Frosts whatever scrolls behind the floating bottom nav. The mask fades the
+ * blur out upwards so there is no hard edge above the bar.
+ */
+@utility nav-scrim {
+  background: linear-gradient(to top, var(--background) 12%, color-mix(in oklab, var(--background) 72%, transparent) 60%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-mask-image: linear-gradient(to top, black 62%, transparent);
+  mask-image: linear-gradient(to top, black 62%, transparent);
 }
 
 @utility scrollbar-hide {

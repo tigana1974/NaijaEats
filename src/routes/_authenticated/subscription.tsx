@@ -100,7 +100,7 @@ const PLANS: Plan[] = [
       "Priority kitchen slots",
       "Early access to new chefs",
       "VIP invites to Naija Eats supper clubs",
-      "Birthday meal on us 🎂",
+      "Birthday meal on us",
       "24/7 Priority support",
     ],
     chipTone: "bg-[var(--brand-clay)]/10 text-[var(--brand-clay)]",
@@ -331,7 +331,7 @@ function SubscriptionPage() {
                 . Switch region below.
               </p>
 
-              <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur border border-white/15 px-2.5 py-1 text-[11px] font-semibold">
+              <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur px-2.5 py-1 text-[11px] font-semibold">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 Your plan:{" "}
                 <span className="font-bold uppercase tracking-wider">
@@ -352,7 +352,7 @@ function SubscriptionPage() {
         </div>
 
         {!NAIJA_ONE_ON_SALE && (
-          <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <div className="mt-5 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
             <strong>Naija One isn't on sale right now.</strong> We're still getting its benefits
             ready, so you can't subscribe yet.
           </div>
@@ -374,7 +374,7 @@ function SubscriptionPage() {
         </div>
 
         {/* Trust */}
-        <div className="mt-6 rounded-lg border border-border bg-card p-5 sm:p-6">
+        <div className="mt-6 rounded-lg bg-card p-5 sm:p-6 shadow-card">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <TrustItem Icon={ShieldCheck} label="Secure payments" sub="Paystack & Stripe" />
             <TrustItem Icon={PiSealCheckDuotone} label="No auto-renewal" sub="Pay only when you choose" />
@@ -391,7 +391,7 @@ function SubscriptionPage() {
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
             Every perk, side by side
           </h2>
-          <div className="mt-5 overflow-x-auto rounded-lg border border-border bg-card">
+          <div className="mt-5 overflow-x-auto rounded-lg bg-card shadow-card">
             <div className="min-w-[520px] grid grid-cols-[minmax(150px,1.4fr)_repeat(3,1fr)] bg-muted/40 border-b border-border">
               <div className="p-4 font-bold text-xs uppercase tracking-wider text-muted-foreground">
                 Feature
@@ -484,7 +484,7 @@ function SubscriptionPage() {
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
             Frequently asked
           </h2>
-          <div className="mt-5 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+          <div className="mt-5 divide-y divide-border overflow-hidden rounded-lg bg-card shadow-card">
             {FAQ.map((item, i) => {
               const open = openFaq === i;
               return (
@@ -561,7 +561,7 @@ function RegionSwitcher({
               active ? "bg-white text-zinc-900 shadow-lg" : "text-white/85 hover:text-white"
             }`}
           >
-            <span className="h-4 w-6 rounded-sm overflow-hidden ring-1 ring-black/20 shrink-0">
+            <span className="h-4 w-6 rounded-sm overflow-hidden shrink-0">
               {r.flag}
             </span>
             {r.name}
@@ -642,10 +642,10 @@ function PlanCard({
 
   return (
     <div
-      className={`relative flex flex-col rounded-lg p-5 text-zinc-900 transition-all duration-300 sm:p-7 ${
+      className={`relative flex flex-col rounded-3xl p-5 text-zinc-900 transition-all duration-300 sm:p-7 ${
         featured
-          ? "border border-[#e6b950] bg-[#fff9ed] shadow-[0_20px_50px_-34px_rgba(0,0,0,0.45)]"
-          : "border border-border bg-white"
+          ? "bg-[#fff9ed] shadow-float"
+          : "bg-white shadow-card"
       }`}
     >
       {featured && (
@@ -780,7 +780,7 @@ function PayChip({
   Icon?: React.ComponentType<{ className?: string }>;
 }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-semibold shadow-sm">
+    <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold shadow-card">
       {Icon ? <Icon className="h-4 w-4 text-muted-foreground" /> : null}
       {label}
     </span>
@@ -837,7 +837,7 @@ function ConfirmSheet({
           </button>
         </div>
 
-        <div className="mt-5 rounded-lg border border-border bg-muted/30 p-4">
+        <div className="mt-5 rounded-lg bg-muted/30 p-4">
           <Row label="Plan" value={plan.name} />
           <Row label="Billing" value={billing} capitalize />
           <Row label="Region" value={region === "NG" ? "Nigeria" : "United Kingdom"} />
@@ -856,7 +856,7 @@ function ConfirmSheet({
         </div>
 
         {!isFree && !isDowngrade && !isSame && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+          <div className="mt-4 flex items-start gap-2.5 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800">
             <PiSealCheckDuotone className="h-4 w-4 shrink-0 mt-0.5" />
             <span>
               The full price is <strong>taken from your wallet today</strong>. Your plan doesn't
@@ -866,7 +866,7 @@ function ConfirmSheet({
         )}
 
         {isDowngrade && (
-          <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          <div className="mt-4 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
             Your Naija One benefits end immediately and the time left isn't refunded.
           </div>
         )}

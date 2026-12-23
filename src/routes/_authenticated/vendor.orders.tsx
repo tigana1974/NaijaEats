@@ -1,3 +1,4 @@
+import { CalendarClock } from "@/components/icons";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -70,9 +71,19 @@ function VendorOrders() {
     if (status === "ready") patch.ready_at = new Date().toISOString();
     if (status === "delivered") patch.delivered_at = new Date().toISOString();
     if (status === "cancelled") patch.cancelled_at = new Date().toISOString();
-    const { error } = await supabase.from("orders").update(patch).eq("id", id);
+    // The database refunds a wallet-paid order as it is cancelled.
+    const { data: updated, error } = await supabase
+      .from("orders")
+      .update(patch)
+      .eq("id", id)
+      .select("payment_status")
+      .maybeSingle();
     if (error) return toast.error(error.message);
-    toast.success(`Order ${STATUS_LABEL[status].toLowerCase()}`);
+    toast.success(
+      status === "cancelled" && updated?.payment_status === "refunded"
+        ? "Order cancelled. The customer has been refunded."
+        : `Order ${STATUS_LABEL[status].toLowerCase()}`,
+    );
     qc.invalidateQueries({ queryKey: ["vendor-orders"] });
     qc.invalidateQueries({ queryKey: ["vendor-dashboard"] });
   };
@@ -112,7 +123,7 @@ function VendorOrders() {
             <p className="text-muted-foreground">Create your shop first to receive orders.</p>
           )}
           {!isLoading && data?.vendor && orders.length === 0 && (
-            <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
+            <div className="rounded-2xl bg-card p-8 text-center text-muted-foreground shadow-card">
               No {filter} orders.
             </div>
           )}
@@ -120,7 +131,7 @@ function VendorOrders() {
             const symbol = o.currency === "GBP" ? "£" : "₦";
             const next = getNextActions(data?.vendor?.type)[o.status as Status];
             return (
-              <div key={o.id} className="rounded-2xl border border-border bg-card p-5">
+              <div key={o.id} className="rounded-2xl bg-card p-5 shadow-card">
                 <div className="flex items-start justify-between gap-3 flex-wrap">
                   <div>
                     <div className="flex items-center gap-2">
@@ -133,7 +144,7 @@ function VendorOrders() {
                     <div className="text-xs text-muted-foreground mt-1">
                       {o.scheduled_for ? (
                         <div className="flex items-center gap-1 font-bold text-[var(--brand-clay)]">
-                          <span className="text-base">📅</span> Scheduled: {new Date(o.scheduled_for).toLocaleString()}
+                          <CalendarClock className="h-4 w-4" /> Scheduled: {new Date(o.scheduled_for).toLocaleString()}
                         </div>
                       ) : (
                         `Ordered: ${new Date(o.created_at).toLocaleString()}`
@@ -151,8 +162,14 @@ function VendorOrders() {
                     )}
                     {["pending", "accepted"].includes(o.status) && (
                       <button
-                        onClick={() => setStatus(o.id, "cancelled")}
-                        className="rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted"
+                        onClick={() => {
+                          const question =
+                            o.payment_status === "paid"
+                              ? "Cancel this order and refund the customer? This can't be undone."
+                              : "Cancel this order? This can't be undone.";
+                          if (window.confirm(question)) void setStatus(o.id, "cancelled");
+                        }}
+                        className="rounded-full bg-muted px-4 py-2 text-sm font-medium hover:bg-foreground/10"
                       >
                         Cancel
                       </button>
@@ -160,7 +177,7 @@ function VendorOrders() {
                   </div>
                 </div>
                 {o.order_items?.length > 0 && (
-                  <ul className="mt-4 text-sm space-y-1 border-t border-border pt-3">
+                  <ul className="mt-4 text-sm space-y-1 rounded-2xl bg-muted/60 p-3">
                     {o.order_items.map((it: any) => (
                       <li key={it.id} className="flex justify-between">
                         <span>

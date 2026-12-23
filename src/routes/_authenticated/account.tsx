@@ -3,18 +3,20 @@ import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { RoleShell } from "@/components/naija/RoleShell";
-import { Button } from "@/components/ui/button";
 import {
   LogOut,
   User,
-  ShoppingBag,
   MapPin,
   CreditCard,
   Settings,
   HelpCircle,
   ChevronRight,
   Camera,
-  Sparkles,
+  Crown,
+  PiReceiptDuotone,
+  PiChatCircleDotsDuotone,
+  PiGiftDuotone,
+  PiWalletDuotone,
 } from "@/components/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
@@ -22,11 +24,24 @@ import { useRef, useState } from "react";
 import { AvatarCropDialog } from "@/components/naija/AvatarCropDialog";
 import { PremiumAccountBanner } from "@/components/naija/PremiumUpsellDialog";
 import { NAIJA_ONE_ON_SALE } from "@/lib/premium";
+import { refreshWallet } from "@/lib/wallet";
+import { useMyRole } from "@/hooks/useMyRole";
 import { clearAllLocalUsernames, loadLocalUsername } from "@/lib/username";
 
 export const Route = createFileRoute("/_authenticated/account")({
   component: AccountPage,
 });
+
+type MenuGroup = {
+  title: string;
+  items: { label: string; Icon: typeof User; to: string; hint?: string }[];
+};
+
+const QUICK_LINKS = [
+  { label: "Orders", Icon: PiReceiptDuotone, to: "/orders" },
+  { label: "Messages", Icon: PiChatCircleDotsDuotone, to: "/chats" },
+  { label: "Invite", Icon: PiGiftDuotone, to: "/referrals" },
+] as const;
 
 function AccountPage() {
   const { user } = Route.useRouteContext();
@@ -134,202 +149,166 @@ function AccountPage() {
     }
   };
 
-  const menuItems: Array<{ label: string; Icon: typeof User; to: string; hint?: string }> = [
+  const { data: wallet } = useQuery({ queryKey: ["wallet-balance", user.id], queryFn: refreshWallet });
+  const { data: role } = useMyRole();
+
+  // Vendors and riders have their own inbox, so this one is for customers only.
+  const quickLinks = QUICK_LINKS.filter((l) => l.to !== "/chats" || !role || role === "customer");
+
+  const groups: MenuGroup[] = [
     {
-      label: "Personal Information",
-      Icon: User,
-      to: "/personal-info",
-      hint: user.email ?? undefined,
+      title: "Your details",
+      items: [
+        { label: "Personal information", Icon: User, to: "/personal-info", hint: user.email },
+        { label: "Addresses", Icon: MapPin, to: "/addresses", hint: "Where we deliver" },
+        { label: "Payment methods", Icon: CreditCard, to: "/payment-methods" },
+      ],
     },
-    { label: "My Orders", Icon: ShoppingBag, to: "/orders" },
-    { label: "Addresses", Icon: MapPin, to: "/addresses" },
-    { label: "Payment Methods", Icon: CreditCard, to: "/payment-methods" },
     {
-      label: "Naija One",
-      Icon: Sparkles,
-      to: "/subscription",
-      hint: NAIJA_ONE_ON_SALE ? "Free delivery, cashback, VIP" : "Not on sale right now",
+      title: "More",
+      items: [
+        {
+          label: "Naija One",
+          Icon: Crown,
+          to: "/subscription",
+          hint: NAIJA_ONE_ON_SALE ? "Free delivery, cashback, VIP" : "Not on sale right now",
+        },
+        { label: "Settings", Icon: Settings, to: "/settings" },
+        { label: "Help and support", Icon: HelpCircle, to: "/help" },
+      ],
     },
-    { label: "Settings", Icon: Settings, to: "/settings" },
-    { label: "Help & Support", Icon: HelpCircle, to: "/help" },
   ];
 
   return (
-    <RoleShell containerClassName="mx-auto w-full max-w-7xl px-4 pb-28 pt-7 sm:px-6 lg:pb-16">
-      <div>
-        <header className="mb-7 border-b border-border pb-6">
-          <div className="text-xs font-extrabold uppercase tracking-[0.17em] text-[var(--brand-clay)]">
-            Your NaijaEats
-          </div>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-normal sm:text-4xl">
-            Account and preferences.
-          </h1>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-            Manage your profile, delivery details, payments, membership, and support from one place.
-          </p>
-        </header>
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-          <section className="rounded-lg bg-[#171714] p-6 text-white shadow-[0_24px_60px_-40px_rgba(0,0,0,0.8)] sm:p-8 lg:sticky lg:top-24 lg:col-span-5">
-            <div className="flex flex-col items-center text-center">
-              <div className="relative">
-                <Avatar className="h-28 w-28 ring-4 ring-white/10 shadow-md">
-                  {profile?.avatar_url ? (
-                    <AvatarImage src={profile.avatar_url} alt={displayName} />
-                  ) : null}
-                  <AvatarFallback className="bg-white/10 text-2xl font-semibold text-white">
-                    {initials || "?"}
-                  </AvatarFallback>
-                </Avatar>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={uploading}
-                  aria-label="Change profile photo"
-                  className="absolute bottom-0 right-0 h-9 w-9 rounded-full bg-[#f0bd43] ring-4 ring-[#171714] flex items-center justify-center text-[#171714] hover:opacity-90 disabled:opacity-60 transition"
-                >
-                  <Camera className="h-4 w-4" />
-                </button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handleFilePicked}
-                />
-              </div>
-              <div className="mt-3 flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={uploading}
-                  className="text-sm font-medium text-[#f0bd43] hover:underline disabled:opacity-60"
-                >
-                  Change photo
-                </button>
-                {profile?.avatar_url && (
-                  <>
-                    <span className="h-1 w-1 rounded-full bg-white/25" />
-                    <button
-                      type="button"
-                      onClick={removePhoto}
-                      disabled={uploading}
-                      className="text-sm font-medium text-red-300 hover:underline disabled:opacity-60"
-                    >
-                      Remove photo
-                    </button>
-                  </>
-                )}
-              </div>
-              <h2 className="mt-5 font-display text-3xl font-semibold tracking-normal">
+    <RoleShell containerClassName="mx-auto w-full max-w-5xl px-4 pb-36 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-6 lg:px-8 lg:pb-16 lg:pt-8">
+      <h1 className="font-display text-[28px] font-bold leading-tight sm:text-4xl">Profile</h1>
+
+      <div className="mt-5 grid gap-5 lg:mt-7 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-7">
+        {/* Who you are */}
+        <section className="rounded-[28px] bg-card p-6 shadow-card lg:sticky lg:top-24">
+          <div className="flex items-center gap-4 lg:flex-col lg:text-center">
+            <div className="relative shrink-0">
+              <Avatar className="h-[84px] w-[84px] lg:h-28 lg:w-28">
+                {profile?.avatar_url ? (
+                  <AvatarImage src={profile.avatar_url} alt={displayName} className="object-cover" />
+                ) : null}
+                <AvatarFallback className="bg-[var(--brand-clay)] font-display text-2xl font-bold text-white">
+                  {initials || "?"}
+                </AvatarFallback>
+              </Avatar>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+                aria-label="Change profile photo"
+                className="absolute -bottom-2 -right-2 grid h-9 w-9 place-items-center rounded-full bg-[#171714] text-white ring-4 ring-card transition-colors hover:bg-black disabled:opacity-60"
+              >
+                <Camera className="h-4 w-4" />
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleFilePicked}
+              />
+            </div>
+            <div className="min-w-0 flex-1 lg:mt-1 lg:w-full">
+              <h2 className="break-words font-display text-xl font-bold leading-tight lg:text-2xl">
                 {displayName}
               </h2>
-              {usernameHandle ? (
-                <Link
-                  to="/personal-info"
-                  className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-[#f0bd43] transition hover:bg-white/15"
-                >
-                  @{usernameHandle}
-                </Link>
-              ) : (
-                <Link
-                  to="/personal-info"
-                  className="mt-2 inline-flex items-center gap-1 rounded-full border border-dashed border-white/20 px-3 py-1 text-xs font-semibold text-white/60 transition hover:border-white/40 hover:text-white"
-                >
-                  + Set username
-                </Link>
-              )}
-              {uploading && <p className="mt-1 text-xs text-white/50">Uploading photo...</p>}
-              <span className="mt-3 inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium capitalize text-white/55">
-                {roleList}
-              </span>
-            </div>
-
-            <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-white/10 text-left">
-              <div className="bg-white/[0.04] p-4">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-white/40">
-                  Email
-                </div>
-                <div className="mt-1 truncate text-sm font-semibold">
-                  {user.email ?? "Not added"}
-                </div>
-              </div>
-              <div className="bg-white/[0.04] p-4">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-white/40">
-                  Wallet ID
-                </div>
-                <div className="mt-1 truncate text-sm font-semibold text-[#f0bd43]">
-                  @{usernameHandle || "username"}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <div className="space-y-6 lg:col-span-7">
-            <div>
-              <PremiumAccountBanner />
-            </div>
-
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {menuItems.map(({ label, Icon, to, hint }) => {
-                const isPremium = NAIJA_ONE_ON_SALE && to === "/subscription";
-                const inner = (
-                  <div
-                    className={`flex h-full items-center gap-4 rounded-lg border px-4 py-4 transition ${
-                      isPremium
-                        ? "bg-gradient-to-br from-[oklch(0.98_0.02_25)] to-white border-[var(--brand-clay)]/30 hover:border-[var(--brand-clay)]/60"
-                        : "bg-card border-border hover:border-[var(--brand-clay)]/40"
-                    }`}
-                  >
-                    <span
-                      className={`flex h-10 w-10 items-center justify-center rounded-full ${
-                        isPremium ? "bg-[var(--brand-clay)] text-white" : "bg-muted text-foreground"
-                      }`}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <div className={`flex-1 text-left min-w-0 ${isPremium ? "text-black" : ""}`}>
-                      <div className="text-sm font-medium flex items-center gap-1.5">
-                        {label}
-                        {isPremium && (
-                          <span className="rounded-full bg-[var(--brand-clay)]/10 text-[var(--brand-clay)] text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5">
-                            New
-                          </span>
-                        )}
-                      </div>
-                      {hint ? (
-                        <div
-                          className={`text-xs truncate ${isPremium ? "text-black/60" : "text-muted-foreground"}`}
-                        >
-                          {hint}
-                        </div>
-                      ) : null}
-                    </div>
-                    <ChevronRight
-                      className={`h-4 w-4 ${isPremium ? "text-black/40" : "text-muted-foreground"}`}
-                    />
-                  </div>
-                );
-                return (
-                  <li key={label}>
-                    <Link to={to}>{inner}</Link>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <div>
-              <Button
-                variant="outline"
-                onClick={signOut}
-                className="w-full justify-start gap-4 rounded-lg border-border bg-card px-4 py-6 h-auto text-foreground hover:bg-muted"
+              <Link
+                to="/personal-info"
+                className="mt-1 inline-block max-w-full truncate text-sm font-semibold text-[var(--brand-clay-dark)] dark:text-[#ff8f8a] hover:underline"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--brand-clay)]/10 text-[var(--brand-clay)]">
-                  <LogOut className="h-5 w-5" />
-                </span>
-                <span className="text-sm font-medium">Logout</span>
-              </Button>
+                {usernameHandle ? `@${usernameHandle}` : "Add a username"}
+              </Link>
+              {/* Customers don't need to be told they are customers. */}
+              {role && role !== "customer" && (
+                <p className="mt-1 text-[13px] capitalize text-muted-foreground">{roleList}</p>
+              )}
+              {uploading ? (
+                <p className="mt-1 text-[13px] text-muted-foreground">Saving photo…</p>
+              ) : profile?.avatar_url ? (
+                <button
+                  type="button"
+                  onClick={removePhoto}
+                  className="mt-1 block text-[13px] text-muted-foreground hover:text-red-600 lg:mx-auto"
+                >
+                  Remove photo
+                </button>
+              ) : null}
             </div>
           </div>
+
+          <Link
+            to="/wallet"
+            className="mt-6 flex items-center justify-between gap-3 rounded-3xl bg-[#171714] p-5 text-left text-white transition-colors hover:bg-black"
+          >
+            <span className="min-w-0">
+              <span className="block text-[13px] text-white/65">Wallet balance</span>
+              <span className="mt-1 block truncate font-display text-2xl font-bold tabular-nums">
+                {wallet ? `₦${wallet.balance.toLocaleString()}` : "…"}
+              </span>
+            </span>
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#f0bd43] text-[#171714]">
+              <PiWalletDuotone className="h-6 w-6" />
+            </span>
+          </Link>
+        </section>
+
+        <div className="min-w-0 space-y-6">
+          <PremiumAccountBanner />
+
+          <div className="grid auto-cols-fr grid-flow-col gap-3 sm:gap-4">
+            {quickLinks.map(({ label, Icon, to }) => (
+              <Link
+                key={to}
+                to={to}
+                className="flex flex-col items-center gap-2.5 rounded-3xl bg-card px-2 py-5 text-center text-[13px] font-bold shadow-card transition-shadow duration-300 hover:shadow-float sm:text-sm"
+              >
+                <Icon className="h-7 w-7 text-[var(--brand-clay)]" />
+                {label}
+              </Link>
+            ))}
+          </div>
+
+          {groups.map((group) => (
+            <section key={group.title}>
+              <h2 className="mb-2.5 px-1 text-[15px] font-bold tracking-normal">{group.title}</h2>
+              <ul className="rounded-3xl bg-card p-2 shadow-card">
+                {group.items.map(({ label, Icon, to, hint }) => (
+                  <li key={to}>
+                    <Link
+                      to={to}
+                      className="flex min-h-[60px] items-center gap-3.5 rounded-2xl px-3 py-2.5 transition-colors hover:bg-muted/70"
+                    >
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[15px] font-semibold">{label}</span>
+                        {hint && (
+                          <span className="block truncate text-[13px] text-muted-foreground">
+                            {hint}
+                          </span>
+                        )}
+                      </span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+
+          <button
+            type="button"
+            onClick={signOut}
+            className="flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-card text-[15px] font-bold text-red-700 shadow-card transition-colors hover:bg-red-50"
+          >
+            <LogOut className="h-5 w-5" /> Log out
+          </button>
         </div>
       </div>
       <AvatarCropDialog

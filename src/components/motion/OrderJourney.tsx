@@ -118,7 +118,7 @@ export function OrderJourney({ status }: { status: string }) {
   }, []);
 
   const end =
-    "absolute top-[62%] grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white ring-1 ring-zinc-200";
+    "absolute top-[62%] grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white shadow-card";
 
   return (
     <div className="relative h-20" aria-hidden="true">

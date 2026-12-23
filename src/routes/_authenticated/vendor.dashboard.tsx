@@ -102,7 +102,7 @@ function VendorDashboard() {
                   </div>
 
                   {data.vendor.status !== "approved" && (
-                    <div className="mt-6 rounded-xl border border-border bg-card p-4 text-sm">
+                    <div className="mt-6 rounded-xl bg-card p-4 text-sm shadow-card">
                       Your shop is <strong className="capitalize">{data.vendor.status}</strong>.
                       Customers won't see it on Discover until it's approved.
                     </div>
@@ -142,7 +142,7 @@ function VendorDashboard() {
 
 function SetupCta() {
   return (
-    <div className="rounded-2xl border border-border bg-card p-8 text-center">
+    <div className="rounded-2xl bg-card p-8 text-center shadow-card">
       <PiStorefrontDuotone className="h-10 w-10 mx-auto text-[var(--brand-clay)]" />
       <h2 className="mt-4 font-display text-2xl font-semibold">Set up your shop</h2>
       <p className="text-muted-foreground mt-2 max-w-md mx-auto">
@@ -167,7 +167,7 @@ const statTones = {
 
 function Stat({ label, value, Icon, tone = "clay" }: { label: string; value: string | number; Icon: React.ComponentType<{ className?: string }>; tone?: keyof typeof statTones }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 transition hover:shadow-[var(--shadow-soft)]">
+    <div className="rounded-2xl bg-card p-5 transition hover:shadow-[var(--shadow-soft)] shadow-card">
       <div className="flex items-center gap-3">
         <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${statTones[tone]}`}>
           <Icon className="h-[22px] w-[22px]" />
@@ -183,7 +183,7 @@ function QuickLink({ to, Icon, title, desc }: { to: string; Icon: React.Componen
   return (
     <Link
       to={to}
-      className="group rounded-2xl border border-border bg-card p-5 transition-all duration-200 hover:shadow-[var(--shadow-card)] hover:border-[var(--brand-clay)]/30 hover:-translate-y-0.5 flex gap-4 items-start"
+      className="group rounded-2xl bg-card p-5 transition-all duration-200 hover:shadow-[var(--shadow-card)] hover:-translate-y-0.5 flex gap-4 items-start shadow-card"
     >
       <div className="h-11 w-11 shrink-0 rounded-xl bg-[oklch(0.96_0.03_25)] flex items-center justify-center text-[var(--brand-clay)] transition-transform duration-200 group-hover:scale-105">
         <Icon className="h-6 w-6" />

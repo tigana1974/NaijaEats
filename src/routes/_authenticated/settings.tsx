@@ -61,7 +61,7 @@ function SettingsPage() {
           </Row>
 
           {/* Appearance — full-width so the three options don't crowd the row */}
-          <div className="rounded-2xl bg-card border border-border px-4 py-4">
+          <div className="rounded-2xl bg-card px-4 py-4 shadow-card">
             <div className="flex items-center gap-4">
               <span className="grid h-10 w-10 place-items-center rounded-full bg-muted text-foreground">
                 {resolved === "dark" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
@@ -84,7 +84,7 @@ function SettingsPage() {
             <select
               value={prefs.language}
               onChange={(e) => setPrefs({ ...prefs, language: e.target.value })}
-              className="rounded-full border border-border bg-background px-3 py-1.5 text-sm"
+              className="rounded-full bg-muted px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-[var(--brand-clay)]/35"
             >
               <option>English</option>
               <option>Pidgin</option>
@@ -97,13 +97,13 @@ function SettingsPage() {
 
         <h2 className="mt-8 text-xs uppercase tracking-wider text-muted-foreground font-semibold">Account</h2>
         <div className="mt-3 space-y-3">
-          <Button onClick={sendReset} variant="outline" className="w-full justify-start gap-3 rounded-2xl bg-card border-border h-auto py-4">
+          <Button onClick={sendReset} variant="outline" className="w-full justify-start gap-3 rounded-2xl bg-card border-0 shadow-card h-auto py-4">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-muted">
               <KeyRound className="h-5 w-5" />
             </span>
             <span className="text-sm font-medium">Change password</span>
           </Button>
-          <Button onClick={deleteAccount} variant="outline" className="w-full justify-start gap-3 rounded-2xl bg-card border-border h-auto py-4 text-[var(--brand-clay)] hover:text-[var(--brand-clay)]">
+          <Button onClick={deleteAccount} variant="outline" className="w-full justify-start gap-3 rounded-2xl bg-card border-0 shadow-card h-auto py-4 text-[var(--brand-clay)] hover:text-[var(--brand-clay)]">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-clay)]/10">
               <Trash2 className="h-5 w-5" />
             </span>
@@ -117,7 +117,7 @@ function SettingsPage() {
 
 function Row({ Icon, title, hint, children }: { Icon: React.ComponentType<{ className?: string }>; title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl bg-card border border-border px-4 py-4">
+    <div className="flex items-center gap-4 rounded-2xl bg-card px-4 py-4 shadow-card">
       <span className="grid h-10 w-10 place-items-center rounded-full bg-muted text-foreground">
         <Icon className="h-5 w-5" />
       </span>

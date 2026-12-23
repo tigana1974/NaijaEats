@@ -373,7 +373,7 @@ function SubscriptionPage() {
               </p>
 
               {/* Current plan chip */}
-              <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur border border-white/15 px-3 py-1.5 text-xs font-semibold">
+              <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur px-3 py-1.5 text-xs font-semibold">
                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
                 Your current plan:
                 <span className="font-bold uppercase tracking-wider">{currentPlan}</span>
@@ -404,7 +404,7 @@ function SubscriptionPage() {
         </div>
 
         {/* Trust strip */}
-        <div className="mt-6 rounded-3xl bg-card border border-border p-5">
+        <div className="mt-6 rounded-3xl bg-card p-5 shadow-card">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <TrustItem Icon={ShieldCheck} label="PCI-DSS secured" sub="Paystack + Stripe" />
             <TrustItem Icon={PiClockDuotone} label="Cancel anytime" sub="No lock-in" />
@@ -421,7 +421,7 @@ function SubscriptionPage() {
               <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">Every feature, side by side</h2>
             </div>
           </div>
-          <div className="mt-5 rounded-3xl bg-card border border-border overflow-x-auto">
+          <div className="mt-5 rounded-3xl bg-card overflow-x-auto shadow-card">
             {/* Header */}
             <div className="min-w-[560px] grid grid-cols-[minmax(180px,1.6fr)_repeat(3,1fr)] bg-muted/40 border-b border-border">
               <div className="p-4 font-bold text-xs uppercase tracking-wider text-muted-foreground">Feature</div>
@@ -507,7 +507,7 @@ function SubscriptionPage() {
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
             Everything you need to know
           </h2>
-          <div className="mt-5 rounded-3xl bg-card border border-border divide-y divide-border overflow-hidden">
+          <div className="mt-5 rounded-3xl bg-card divide-y divide-border overflow-hidden shadow-card">
             {FAQ.map((item, i) => {
               const open = openFaq === i;
               return (
@@ -592,7 +592,7 @@ function rank(key: PlanKey): number {
 
 function RegionSwitcher({ region, onChange }: { region: Region; onChange: (r: Region) => void }) {
   return (
-    <div className="inline-flex items-center gap-1 rounded-full bg-white/10 backdrop-blur p-1 border border-white/15">
+    <div className="inline-flex items-center gap-1 rounded-full bg-white/10 backdrop-blur p-1">
       {REGIONS.map((r) => {
         const active = r.id === region;
         return (
@@ -603,7 +603,7 @@ function RegionSwitcher({ region, onChange }: { region: Region; onChange: (r: Re
               active ? "bg-white text-zinc-900 shadow-lg" : "text-white/85 hover:text-white"
             }`}
           >
-            <span className="h-4 w-6 rounded-sm overflow-hidden ring-1 ring-black/20 shrink-0">{r.flag}</span>
+            <span className="h-4 w-6 rounded-sm overflow-hidden shrink-0">{r.flag}</span>
             {r.name}
           </button>
         );
@@ -622,7 +622,7 @@ function BillingToggle({
   yearlyDiscount: number;
 }) {
   return (
-    <div className="inline-flex items-center gap-1 rounded-full bg-white/10 backdrop-blur p-1 border border-white/15">
+    <div className="inline-flex items-center gap-1 rounded-full bg-white/10 backdrop-blur p-1">
       {(["monthly", "yearly"] as Billing[]).map((b) => {
         const active = b === billing;
         return (
@@ -793,7 +793,7 @@ function TrustItem({ Icon, label, sub }: { Icon: React.ComponentType<{ className
 
 function PayChip({ label, Icon }: { label: string; Icon?: React.ComponentType<{ className?: string }> }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-border px-3 py-1.5 text-xs font-semibold shadow-sm">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-card">
       {Icon ? <Icon className="h-4 w-4 text-muted-foreground" /> : null}
       {label}
     </span>
@@ -846,7 +846,7 @@ function ConfirmSheet({
           </button>
         </div>
 
-        <div className="mt-5 rounded-2xl border border-border bg-muted/30 p-4">
+        <div className="mt-5 rounded-2xl bg-muted/30 p-4">
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted-foreground">Plan</span>
             <span className="text-sm font-bold">{plan.name}</span>
@@ -870,7 +870,7 @@ function ConfirmSheet({
         </div>
 
         {!isFree && !isSame && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800">
+          <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-emerald-50 p-3 text-xs text-emerald-800">
             <PiSealCheckDuotone className="h-4 w-4 shrink-0 mt-0.5" />
             <span>
               The full price is <strong>taken from your wallet today</strong>. Your plan doesn't renew automatically.
@@ -879,7 +879,7 @@ function ConfirmSheet({
         )}
 
         {isDowngrade && (
-          <div className="mt-4 rounded-2xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
+          <div className="mt-4 rounded-2xl bg-amber-50 p-3 text-xs text-amber-900">
             You'll lose your current plan's extra features immediately.{isFree && " The time left isn't refunded."}
           </div>
         )}

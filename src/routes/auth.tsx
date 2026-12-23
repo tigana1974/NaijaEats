@@ -175,7 +175,7 @@ function AuthPage() {
 
           {/* Bottom editorial block */}
           <div className="max-w-lg">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md px-3 py-1 text-xs font-medium text-white ring-1 ring-white/20">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md px-3 py-1 text-xs font-medium text-white">
               <span className="h-1.5 w-1.5 rounded-full bg-[#84cc16]" />
               Trusted by 12,000+ food lovers
             </span>
@@ -240,7 +240,7 @@ function AuthPage() {
           <button
             type="button"
             onClick={handleGoogle}
-            className="mt-6 w-full flex items-center justify-center gap-3 rounded-lg border border-border bg-card px-4 py-3 font-medium hover:bg-muted transition"
+            className="mt-6 w-full flex items-center justify-center gap-3 rounded-lg bg-card px-4 py-3 font-medium hover:bg-muted transition shadow-card"
           >
             <GoogleIcon />
             Continue with Google

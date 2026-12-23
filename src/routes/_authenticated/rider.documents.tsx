@@ -116,7 +116,7 @@ function RiderDocuments() {
             {DOC_TYPES.map((dt) => {
               const docsForType = (documents ?? []).filter((d: any) => d.doc_type === dt.key);
               return (
-                <div key={dt.key} className="rounded-2xl border border-border bg-card p-4">
+                <div key={dt.key} className="rounded-2xl bg-card p-4 shadow-card">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div className="font-medium text-sm">
                       {dt.label}

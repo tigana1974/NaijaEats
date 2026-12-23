@@ -499,7 +499,7 @@ function VendorProfilePage() {
             </div>
 
             {isChef && (
-              <div className="rounded-2xl border border-[var(--brand-clay)]/25 bg-[oklch(0.98_0.01_25)] p-5">
+              <div className="rounded-2xl bg-[oklch(0.98_0.01_25)] p-5">
                 <h3 className="font-display text-lg font-semibold">Event cooking</h3>
                 <p className="text-xs text-muted-foreground mt-0.5 mb-4">
                   Customers can book you for parties and occasions from the Book a Chef page. Set your
@@ -552,7 +552,7 @@ function VendorProfilePage() {
               {DOC_TYPES.map((dt) => {
                 const docsForType = (documents ?? []).filter((d: any) => d.doc_type === dt.key);
                 return (
-                  <div key={dt.key} className="rounded-2xl border border-border bg-card p-4">
+                  <div key={dt.key} className="rounded-2xl bg-card p-4 shadow-card">
                     <div className="flex items-center justify-between gap-3 flex-wrap">
                       <div className="font-medium text-sm">
                         {dt.label}
@@ -687,22 +687,22 @@ function ChefAvailabilitySection({ vendorId }: { vendorId: string }) {
         Accepted bookings block themselves automatically.
       </p>
 
-      <form onSubmit={addBlock} className="mt-5 rounded-2xl border border-border bg-card p-4">
+      <form onSubmit={addBlock} className="mt-5 rounded-2xl bg-card p-4 shadow-card">
         <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]">
           <label className="block">
             <span className="text-xs font-bold text-muted-foreground mb-1 block">Date</span>
             <input required name="date" type="date" min={today}
-              className="w-full h-11 rounded-xl border border-border bg-background px-3 text-sm" />
+              className="w-full h-11 rounded-xl bg-muted px-3 text-sm outline-none focus:ring-2 focus:ring-[var(--brand-clay)]/35" />
           </label>
           <label className="block">
             <span className="text-xs font-bold text-muted-foreground mb-1 block">From</span>
             <input name="start_time" type="time" defaultValue="09:00"
-              className="w-full h-11 rounded-xl border border-border bg-background px-3 text-sm" />
+              className="w-full h-11 rounded-xl bg-muted px-3 text-sm outline-none focus:ring-2 focus:ring-[var(--brand-clay)]/35" />
           </label>
           <label className="block">
             <span className="text-xs font-bold text-muted-foreground mb-1 block">To</span>
             <input name="end_time" type="time" defaultValue="17:00"
-              className="w-full h-11 rounded-xl border border-border bg-background px-3 text-sm" />
+              className="w-full h-11 rounded-xl bg-muted px-3 text-sm outline-none focus:ring-2 focus:ring-[var(--brand-clay)]/35" />
           </label>
           <label className="flex items-end pb-3">
             <span className="inline-flex items-center gap-2 text-sm font-semibold">
@@ -713,7 +713,7 @@ function ChefAvailabilitySection({ vendorId }: { vendorId: string }) {
         </div>
         <div className="mt-3 flex flex-col sm:flex-row gap-3">
           <input name="reason" placeholder="Reason (optional) — e.g. Family event"
-            className="flex-1 h-11 rounded-xl border border-border bg-background px-3 text-sm" />
+            className="flex-1 h-11 rounded-xl bg-muted px-3 text-sm outline-none focus:ring-2 focus:ring-[var(--brand-clay)]/35" />
           <button type="submit" disabled={adding}
             className="h-11 rounded-xl bg-[var(--brand-clay)] text-[var(--brand-cream)] px-6 text-sm font-bold disabled:opacity-50">
             {adding ? "Saving…" : "Block time"}
@@ -724,14 +724,14 @@ function ChefAvailabilitySection({ vendorId }: { vendorId: string }) {
       <div className="mt-4 grid gap-2">
         {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
         {!isLoading && (blocks ?? []).length === 0 && (
-          <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+          <div className="rounded-2xl p-6 text-center text-sm text-muted-foreground bg-muted/60">
             No blocked time — you're bookable at any hour.
           </div>
         )}
         {(blocks ?? []).map((b: any) => {
           const allDay = String(b.start_time).startsWith("00:00") && String(b.end_time).startsWith("23:59");
           return (
-            <div key={b.id} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5">
+            <div key={b.id} className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-card">
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-semibold">
                   {new Date(b.date).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })}
@@ -822,12 +822,12 @@ function ChefBookingsSection({ vendorId, currency }: { vendorId: string; currenc
       <div className="mt-5 grid gap-3">
         {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
         {!isLoading && (bookings ?? []).length === 0 && (
-          <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+          <div className="rounded-2xl p-6 text-center text-sm text-muted-foreground bg-muted/60">
             No booking requests yet. Set your hourly rate above so customers can find you.
           </div>
         )}
         {(bookings ?? []).map((b: any) => (
-          <div key={b.id} className="rounded-2xl border border-border bg-card p-4">
+          <div key={b.id} className="rounded-2xl bg-card p-4 shadow-card">
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <div className="min-w-0">
                 <div className="font-semibold">{b.customerName}</div>
@@ -895,7 +895,7 @@ function ChefBookingsSection({ vendorId, currency }: { vendorId: string; currenc
                         value={counterAmount}
                         onChange={(e) => setCounterAmount(e.target.value)}
                         placeholder="Your counter-offer"
-                        className="w-full h-10 rounded-lg border border-border bg-background pl-8 pr-3 text-sm"
+                        className="w-full h-10 rounded-lg bg-muted pl-8 pr-3 text-sm outline-none focus:ring-2 focus:ring-[var(--brand-clay)]/35"
                       />
                     </div>
                     <button

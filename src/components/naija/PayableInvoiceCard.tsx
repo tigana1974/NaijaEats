@@ -189,7 +189,7 @@ export function PayableInvoiceCard({
           <div className="text-center text-xs font-semibold text-zinc-500">
             Scan to open this secure invoice
           </div>
-          <div className="relative mx-auto mt-3 aspect-square w-full max-w-[260px] overflow-hidden rounded-2xl border border-zinc-200 bg-white p-2 shadow-sm">
+          <div className="relative mx-auto mt-3 aspect-square w-full max-w-[260px] overflow-hidden rounded-2xl bg-white p-2 shadow-card">
             {qrUrl ? (
               <img src={qrUrl} alt="Invoice payment QR code" className="h-full w-full" />
             ) : (
