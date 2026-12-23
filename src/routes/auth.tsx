@@ -178,7 +178,7 @@ function AuthPage() {
           <div className="max-w-lg">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md px-3 py-1 text-xs font-medium text-white">
               <span className="h-1.5 w-1.5 rounded-full bg-[#84cc16]" />
-              Trusted by 12,000+ food lovers
+              Chefs, restaurants and grocers
             </span>
             <h1
               className="mt-5 text-white text-5xl xl:text-6xl font-semibold leading-[1.05] tracking-tight"
@@ -200,8 +200,8 @@ function AuthPage() {
             </p>
 
             {/* Trust row */}
-            <div className="mt-8 flex items-center gap-6">
-              <div className="flex -space-x-2">
+            <div className="mt-8 flex items-center gap-4">
+              <div className="flex shrink-0 -space-x-2">
                 {[avatarSade, avatarTunde, avatarRahim].map((src) => (
                   <img
                     key={src}
@@ -213,12 +213,9 @@ function AuthPage() {
                   />
                 ))}
               </div>
-              <div className="text-sm text-white/70">
-                <div className="flex items-center gap-1 text-[#facc15]">
-                  {"★★★★★"}
-                </div>
-                <div>4.9 · 3,200+ reviews</div>
-              </div>
+              <p className="max-w-[15rem] text-sm leading-snug text-white/80">
+                Made for food lovers in Nigeria and the UK
+              </p>
             </div>
           </div>
         </div>
