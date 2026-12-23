@@ -39,6 +39,7 @@ import {
   type BillingRegion,
   type BillingCadence,
 } from "@/lib/premium";
+import { useWalletPin } from "@/hooks/useWalletPin";
 import { offerPlatter } from "@/assets/landing-images";
 
 export const Route = createFileRoute("/_authenticated/subscription")({
@@ -231,6 +232,7 @@ function SubscriptionPage() {
   const [current, setCurrent] = useState<CustomerPlan>(() => loadCustomerPlan());
   const [confirmPlan, setConfirmPlan] = useState<CustomerPlan | null>(null);
   const [processing, setProcessing] = useState(false);
+  const { askPin, pinDialog } = useWalletPin();
 
   useEffect(() => {
     const refresh = () => setCurrent(loadCustomerPlan());
@@ -504,6 +506,7 @@ function SubscriptionPage() {
         </div>
       </div>
 
+      {pinDialog}
       {confirmPlan && (
         <ConfirmSheet
           plan={PLANS.find((p) => p.key === confirmPlan)!}
@@ -514,7 +517,15 @@ function SubscriptionPage() {
           isDowngrade={rank(confirmPlan) < rank(current)}
           loading={processing}
           onClose={() => !processing && setConfirmPlan(null)}
-          onConfirm={() => confirmChoice(confirmPlan)}
+          onConfirm={() => {
+            // Downgrading costs nothing, so only a purchase needs the PIN.
+            if (confirmPlan === "basic") return void confirmChoice(confirmPlan);
+            const price = PLANS.find((p) => p.key === confirmPlan)!.price[region][billing];
+            askPin({
+              amountLabel: `${regionMeta.code}${price.toLocaleString()}`,
+              onVerified: () => void confirmChoice(confirmPlan),
+            });
+          }}
         />
       )}
     </CustomerShell>

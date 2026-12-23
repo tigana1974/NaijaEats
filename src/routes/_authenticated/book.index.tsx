@@ -29,7 +29,8 @@ import {
   PiChefHatDuotone,
 } from "@/components/icons";
 import { toast } from "sonner";
-import { loadWallet, walletCharge } from "@/lib/wallet";
+import { useWalletPin } from "@/hooks/useWalletPin";
+import { refreshWallet, walletCharge } from "@/lib/wallet";
 import { useCountry } from "@/hooks/useCountry";
 import { useDrawerOpen } from "@/hooks/useDrawerOpen";
 import { dishJollof, illusChef } from "@/assets/landing-images";
@@ -324,16 +325,24 @@ function MealPlannerSection() {
 
   const [confirming, setConfirming] = useState(false);
   const [paying, setPaying] = useState(false);
+  const { askPin, pinDialog } = useWalletPin();
 
-  const handlePay = async () => {
+  const handlePay = () => {
     if (totalPrice <= 0) {
       toast.error("Add some meals first");
       return;
     }
+    askPin({
+      amountLabel: `₦${totalPrice.toLocaleString()}`,
+      onVerified: () => void payForPlan(),
+    });
+  };
+
+  const payForPlan = async () => {
     setPaying(true);
     try {
-      const w = loadWallet();
-      if (!w || w.balance < totalPrice) {
+      const w = await refreshWallet();
+      if (w.balance < totalPrice) {
         toast.error("Insufficient wallet balance");
         return;
       }
@@ -606,6 +615,7 @@ function MealPlannerSection() {
           onClose={() => setPicker(null)}
         />
       )}
+      {pinDialog}
       {confirming && (
         <PaymentConfirmationModal
           plan={plan}

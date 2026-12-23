@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/naija/AppShell";
 import { useMyRole } from "@/hooks/useMyRole";
 import { toast } from "sonner";
+import { useWalletPin } from "@/hooks/useWalletPin";
 import {
   Check,
   X,
@@ -282,6 +283,7 @@ function SubscriptionPage() {
   const [billing, setBilling] = useState<Billing>("yearly");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [confirmPlan, setConfirmPlan] = useState<PlanKey | null>(null);
+  const { askPin, pinDialog } = useWalletPin();
 
   useEffect(() => {
     if (typeof window !== "undefined") localStorage.setItem("naija-billing-region", region);
@@ -556,6 +558,7 @@ function SubscriptionPage() {
       </div>
 
       {/* Confirmation modal */}
+      {pinDialog}
       {confirmPlan && (
         <ConfirmSheet
           plan={PLANS.find((p) => p.key === confirmPlan)!}
@@ -565,7 +568,15 @@ function SubscriptionPage() {
           isDowngrade={rank(confirmPlan) < rank(currentPlan)}
           isSame={confirmPlan === currentPlan}
           onClose={() => setConfirmPlan(null)}
-          onConfirm={() => upgrade.mutate(confirmPlan)}
+          onConfirm={() => {
+            // Any paid plan debits the wallet, even when it is a step down.
+            const price = PLANS.find((p) => p.key === confirmPlan)!.price[region][billing];
+            if (price === 0) return upgrade.mutate(confirmPlan);
+            askPin({
+              amountLabel: `${regionMeta.code}${price.toLocaleString()}`,
+              onVerified: () => upgrade.mutate(confirmPlan),
+            });
+          }}
           loading={upgrade.isPending}
         />
       )}

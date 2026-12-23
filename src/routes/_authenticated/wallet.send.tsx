@@ -19,7 +19,7 @@ import { PiWalletDuotone, PiUserCircleDuotone, PiPaperPlaneTiltDuotone, PiLightn
 import { AtSign } from "@/components/icons";
 import { toast } from "sonner";
 import {
-  loadWallet,
+  refreshWallet,
   loadContacts,
   upsertContact,
   initialsOf,
@@ -28,6 +28,8 @@ import {
 } from "@/lib/wallet";
 import { searchUsersByUsername, normalizeUsername, loadLocalUsernameForCurrentUser, type FoundUser } from "@/lib/username";
 import { supabase } from "@/integrations/supabase/client";
+
+import { useWalletPin } from "@/hooks/useWalletPin";
 
 export const Route = createFileRoute("/_authenticated/wallet/send")({
   component: SendPage,
@@ -50,13 +52,14 @@ function SendPage() {
   const [note, setNote] = useState("");
   const [balance, setBalance] = useState(0);
   const [loading, setLoading] = useState(false);
+  const { askPin, pinDialog } = useWalletPin();
   const [addOpen, setAddOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newHandle, setNewHandle] = useState("");
 
   useEffect(() => {
     setContacts(loadContacts());
-    setBalance(loadWallet().balance);
+    void refreshWallet().then((w) => setBalance(w.balance));
   }, []);
 
   const filtered = useMemo(() => {
@@ -82,10 +85,15 @@ function SendPage() {
     pickContact(c);
   };
 
-  const submit = async () => {
+  const submit = () => {
     if (!recipient) return;
     if (amount < 100) return toast.error("Minimum send is ₦100");
     if (overBalance) return toast.error("Not enough balance");
+    askPin({ amountLabel: `${fmt(amount)} to ${recipient.name}`, onVerified: () => void send() });
+  };
+
+  const send = async () => {
+    if (!recipient) return;
     setLoading(true);
     try {
       // Bump the recipient's "last sent to" in the local contacts either way.
@@ -234,6 +242,8 @@ function SendPage() {
               </div>
             </div>
           )}
+
+          {pinDialog}
 
           {/* Add contact sheet */}
           {addOpen && (

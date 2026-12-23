@@ -24,6 +24,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { PlateTumble } from "@/components/motion/PlateTumble";
 import { CountUp } from "@/components/motion/CountUp";
 import { celebrate } from "@/components/motion/celebrate";
+import { WalletPinDialog } from "@/components/naija/WalletPinDialog";
 
 export const Route = createFileRoute("/_authenticated/cart")({
   component: CartPage,
@@ -51,6 +52,7 @@ function CartPage() {
   const [selectedAddressId, setSelectedAddressId] = useState<string>("custom");
   const [note, setNote] = useState("");
   const [placing, setPlacing] = useState(false);
+  const [pinOpen, setPinOpen] = useState(false);
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
@@ -226,7 +228,9 @@ function CartPage() {
     && !!resolvedAddress
     && !placing;
 
-  const placeAllOrders = async () => {
+  // Validate first, then ask for the wallet PIN. Nothing is created or charged
+  // until the PIN is verified.
+  const placeAllOrders = () => {
     if (!resolvedAddress) return toast.error("Please enter a delivery address");
     if (failingVendors.length > 0) {
       const v = failingVendors[0];
@@ -242,6 +246,10 @@ function CartPage() {
       );
     }
 
+    setPinOpen(true);
+  };
+
+  const payAndPlaceOrders = async () => {
     setPlacing(true);
     try {
       const { data: userData } = await supabase.auth.getUser();
@@ -299,6 +307,7 @@ function CartPage() {
   };
 
   return (
+    <>
     <RoleShell
       topBar={<h1 className="font-display text-lg font-bold">Your cart</h1>}
       showBack
@@ -750,5 +759,18 @@ function CartPage() {
         </div>
       )}
     </RoleShell>
+    {/* Outside the shell so it covers the header and bottom nav. */}
+    <WalletPinDialog
+      open={pinOpen}
+      title="Authorise payment"
+      amountLabel={fmtWith(grandTotal, primaryCurrency)}
+      onClose={() => setPinOpen(false)}
+      onVerified={() => {
+        // Close now: the checkout button shows progress from here.
+        setPinOpen(false);
+        void payAndPlaceOrders();
+      }}
+    />
+    </>
   );
 }
