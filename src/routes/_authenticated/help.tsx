@@ -34,11 +34,11 @@ function HelpPage() {
 
   return (
     <RoleShell>
-      <div className="mx-auto max-w-md px-4 sm:px-6 py-8">
-        <Link to="/account" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
+      <div className="mx-auto max-w-md px-4 sm:px-6 py-8 lg:in-[.account-section]:mx-0 lg:in-[.account-section]:max-w-2xl lg:in-[.account-section]:p-0">
+        <Link to="/account" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground lg:in-[.account-section]:hidden">
           <ChevronLeft className="h-4 w-4" /> Back
         </Link>
-        <h1 className="font-display text-2xl font-semibold mt-3">Help & Support</h1>
+        <h1 className="font-display text-2xl font-semibold mt-3 lg:in-[.account-section]:mt-0">Help & Support</h1>
         <p className="text-sm text-muted-foreground">We're here 24/7.</p>
 
         <div className="mt-5 grid grid-cols-3 gap-2">

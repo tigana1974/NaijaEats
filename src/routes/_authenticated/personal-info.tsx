@@ -126,11 +126,11 @@ function PersonalInfoPage() {
 
   return (
     <RoleShell>
-      <div className="mx-auto max-w-md px-4 sm:px-6 py-6 sm:py-8">
-        <Link to="/account" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
+      <div className="mx-auto max-w-md px-4 sm:px-6 py-6 sm:py-8 lg:in-[.account-section]:mx-0 lg:in-[.account-section]:max-w-2xl lg:in-[.account-section]:p-0">
+        <Link to="/account" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground lg:in-[.account-section]:hidden">
           <ChevronLeft className="h-4 w-4" /> Back
         </Link>
-        <h1 className="font-display text-2xl font-semibold mt-3">Personal Information</h1>
+        <h1 className="font-display text-2xl font-semibold mt-3 lg:in-[.account-section]:mt-0">Personal Information</h1>
         <p className="text-sm text-muted-foreground">Manage your name, contact details, and Naija Eats handle.</p>
 
         <form onSubmit={save} className="mt-6 space-y-4">

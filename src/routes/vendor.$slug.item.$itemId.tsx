@@ -1,9 +1,11 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { IoStar, IoChevronBack, IoEllipsisVertical, IoHeart, IoTimeOutline, IoFlameOutline, IoCallOutline, IoChatbubbleEllipsesOutline, IoRemove, IoAdd, IoInformationCircleOutline } from "@/components/icons";
+import { IoCart, IoStar, IoChevronBack, IoEllipsisVertical, IoHeart, IoTimeOutline, IoFlameOutline, IoCallOutline, IoChatbubbleEllipsesOutline, IoRemove, IoAdd, IoInformationCircleOutline } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
+import { CartLink } from "@/components/naija/CartLink";
 import { useCart } from "@/hooks/useCart";
+import { isDesktopViewport, openCartDrawer } from "@/hooks/useCartDrawer";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/vendor/$slug/item/$itemId")({
@@ -103,7 +105,9 @@ function MenuItemPage() {
         addItem(vendorArg, itemArg);
       }
       toast.success(`Added ${qty} ${item.name} to cart`);
-      setTimeout(() => navigate({ to: `/vendor/${vendor.slug}` }), 300);
+      // Desktop keeps the dish on screen and slides the cart in beside it.
+      if (isDesktopViewport()) openCartDrawer();
+      else setTimeout(() => navigate({ to: `/vendor/${vendor.slug}` }), 300);
     } finally {
       setAdding(false);
     }
@@ -129,6 +133,26 @@ function MenuItemPage() {
   return <FoodItemLayout {...commonProps} />;
 }
 
+/** Desktop only: phones reach the cart from the shop page. */
+function HeaderCart() {
+  const { itemCount } = useCart();
+  return (
+    <CartLink
+      data-cart-target
+      aria-label={itemCount > 0 ? `Cart, ${itemCount} items` : "Cart"}
+      className="ml-3 hidden h-10 items-center gap-2 rounded-full bg-zinc-900 px-4 text-sm font-bold text-white transition hover:bg-black lg:inline-flex"
+    >
+      <IoCart className="h-4 w-4" />
+      Cart
+      {itemCount > 0 && (
+        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[var(--brand-clay)] px-1 text-[11px] font-bold">
+          {itemCount}
+        </span>
+      )}
+    </CartLink>
+  );
+}
+
 function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, setIsFavorite, handleAddToCart, fmt, ownerPhone }: any) {
   const navigate = useNavigate();
   const [descOpen, setDescOpen] = useState(false);
@@ -147,7 +171,7 @@ function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, s
             <IoChevronBack className="h-5 w-5 ml-0.5" />
           </Link>
           
-          <h1 className="font-medium text-[17px] tracking-tight text-zinc-900">Details</h1>
+          <h1 className="font-medium text-[17px] tracking-tight text-zinc-900 lg:mr-auto lg:ml-4">Details</h1>
           
           <button
             type="button"
@@ -170,20 +194,21 @@ function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, s
           >
             <IoEllipsisVertical className="h-5 w-5" />
           </button>
+          <HeaderCart />
         </div>
       </div>
 
       {/* Desktop: image left, everything else right. Mobile: unchanged stack. */}
-      <div className="lg:mx-auto lg:max-w-6xl lg:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 lg:items-start">
+      <div className="lg:mx-auto lg:max-w-6xl lg:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:items-start">
 
       {/* Floating Hero Image */}
-      <div className="relative mx-auto max-w-md w-full pt-20 pb-2 lg:max-w-none lg:pt-0 lg:sticky lg:top-8">
+      <div className="relative mx-auto max-w-md w-full pt-20 pb-2 lg:max-w-none lg:pt-0 lg:pb-0 lg:sticky lg:top-8 lg:row-span-2">
         {item.image_url ? (
-          <div className="relative w-full h-[360px] lg:h-[520px] flex justify-center items-center px-6 lg:px-0">
+          <div className="relative w-full h-[360px] lg:h-[min(520px,calc(100dvh-9rem))] flex justify-center items-center px-6 lg:px-0">
              <img 
                src={item.image_url} 
                alt={item.name} 
-               className="w-full h-full object-contain drop-shadow-2xl mix-blend-multiply" 
+               className="w-full h-full object-contain drop-shadow-2xl mix-blend-multiply lg:rounded-[2rem] lg:object-cover lg:mix-blend-normal" 
              />
           </div>
         ) : (
@@ -197,7 +222,7 @@ function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, s
         {/* Title and Favorite */}
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
-            <h2 className="font-display text-[22px] font-medium leading-snug text-zinc-900 tracking-tight">
+            <h2 className="font-display text-[22px] lg:text-4xl font-medium leading-snug text-zinc-900 tracking-tight">
               {item.name}
             </h2>
             <div className="mt-1 flex items-center">
@@ -402,14 +427,15 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
             >
               <IoEllipsisVertical className="h-5 w-5" />
             </button>
+            <HeaderCart />
           </div>
         </div>
       </div>
 
       {/* Grocery Image Product Shot */}
-      <div className="lg:mx-auto lg:max-w-6xl lg:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 lg:items-start">
+      <div className="lg:mx-auto lg:max-w-6xl lg:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:items-start">
 
-      <div className="relative mx-auto max-w-md w-full bg-zinc-50 rounded-b-[2.5rem] lg:rounded-[2rem] pt-24 lg:pt-8 pb-8 px-8 shadow-sm lg:max-w-none lg:sticky lg:top-8">
+      <div className="relative mx-auto max-w-md w-full bg-zinc-50 rounded-b-[2.5rem] lg:rounded-[2rem] pt-24 lg:pt-8 pb-8 px-8 shadow-sm lg:max-w-none lg:sticky lg:top-8 lg:row-span-2 lg:mt-24">
         {item.image_url ? (
           <div className="relative w-full h-[280px] flex justify-center items-center">
              <img 
@@ -426,7 +452,7 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
       </div>
 
       {/* Details Section */}
-      <div className="mx-auto max-w-md w-full px-6 pt-6 relative z-10 lg:max-w-none lg:px-0 lg:pt-2">
+      <div className="mx-auto max-w-md w-full px-6 pt-6 relative z-10 lg:max-w-none lg:px-0 lg:pt-24">
         
         {/* Brand / Vendor Label */}
         <div className="flex items-center gap-2 mb-2">
@@ -436,7 +462,7 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
         </div>
 
         {/* Title & Price */}
-        <h2 className="font-display text-[24px] font-semibold leading-tight text-zinc-900 tracking-tight">
+        <h2 className="font-display text-[24px] lg:text-4xl font-semibold leading-tight text-zinc-900 tracking-tight">
           {item.name}
         </h2>
         <div className="mt-3 flex items-end gap-2">

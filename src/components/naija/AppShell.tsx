@@ -37,6 +37,7 @@ import { useMyRole, type AppRole } from "@/hooks/useMyRole";
 import { clearAllLocalUsernames } from "@/lib/username";
 import { useUnreadNotifications, formatBadgeCount } from "@/hooks/useUnreadNotifications";
 import { VendorStoreSwitcher } from "./VendorStoreSwitcher";
+import { CartLink } from "@/components/naija/CartLink";
 import { Logo } from "@/components/naija/Logo";
 
 export function AppShell({ children, hideHeader, hideBottomNav }: { children: React.ReactNode; hideHeader?: boolean; hideBottomNav?: boolean }) {
@@ -301,8 +302,7 @@ export function AppShell({ children, hideHeader, hideBottomNav }: { children: Re
                 <VendorStoreSwitcher userId={me?.id} plan={me?.vendor_plan} />
               )}
               {role === "customer" && (
-                <Link
-                  to="/cart"
+                <CartLink
                   aria-label="Cart"
                   className="relative inline-flex h-9 w-9 items-center justify-center rounded-full hover:ring-[var(--brand-clay)] transition text-foreground"
                 >
@@ -312,7 +312,7 @@ export function AppShell({ children, hideHeader, hideBottomNav }: { children: Re
                       {itemCount}
                     </span>
                   )}
-                </Link>
+                </CartLink>
               )}
               {chatLink && (
                 <Link

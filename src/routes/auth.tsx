@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Eye, EyeOff } from "@/components/icons";
 import { homeForRole, type AppRole } from "@/hooks/useMyRole";
+import { AuthHeroMobile, type SignupRole } from "@/components/naija/AuthHeroMobile";
 import { Logo } from "@/components/naija/Logo";
 import authHero from "@/assets/auth-hero.jpg";
 import { avatarRahim, avatarSade, avatarTunde } from "@/assets/landing-images";
@@ -20,6 +21,8 @@ export const Route = createFileRoute("/auth")({
     meta: [
       { title: "Sign in — Naija Eats" },
       { name: "description", content: "Sign in or create your Naija Eats account." },
+      // The page opens on a dark photo, so the phone's status bar matches it.
+      { name: "theme-color", content: "#1d1d1b" },
     ],
   }),
   // If someone lands on /auth while already signed in — e.g. they opened the
@@ -51,7 +54,19 @@ export const Route = createFileRoute("/auth")({
 });
 
 type Mode = "signin" | "signup";
-type SignupRole = "customer" | "restaurant" | "chef" | "grocery" | "rider";
+
+const ROLES: { value: SignupRole; label: string }[] = [
+  { value: "customer", label: "Customer" },
+  { value: "restaurant", label: "Restaurant" },
+  { value: "chef", label: "Chef" },
+  { value: "grocery", label: "Groceries Market" },
+  { value: "rider", label: "Delivery rider" },
+];
+
+const COUNTRIES: { value: "NG" | "UK"; label: string }[] = [
+  { value: "NG", label: "Nigeria" },
+  { value: "UK", label: "United Kingdom" },
+];
 
 function AuthPage() {
   const navigate = useNavigate();
@@ -221,12 +236,36 @@ function AuthPage() {
         </div>
       </aside>
 
-      <div className="flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-md">
-          <Link to="/" className="flex lg:hidden items-center gap-2 mb-8">
-            <Logo className="h-10 w-10" />
-            <span className="font-display text-xl font-semibold">Naija Eats</span>
-          </Link>
+      <div className="flex min-w-0 flex-1 flex-col lg:flex-row lg:items-center lg:justify-center lg:p-6">
+        <AuthHeroMobile role={mode === "signup" ? role : null} />
+
+        <div className="auth-panel relative z-10 -mt-8 w-full flex-1 rounded-t-[2rem] bg-background px-6 pb-[max(env(safe-area-inset-bottom),1.25rem)] pt-5 sm:mx-auto sm:max-w-lg lg:mx-0 lg:mt-0 lg:max-w-md lg:flex-none lg:rounded-none lg:p-0">
+          {/* Phones switch with tabs; desktop keeps the link under the form. */}
+          <div
+            role="group"
+            aria-label="Sign in or create an account"
+            className="relative mb-6 grid grid-cols-2 rounded-full bg-muted p-1 lg:hidden"
+          >
+            <span
+              aria-hidden
+              className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-card shadow-card transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                mode === "signup" ? "translate-x-full" : ""
+              }`}
+            />
+            {(["signin", "signup"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={mode === value}
+                onClick={() => setMode(value)}
+                className={`relative min-h-11 rounded-full text-sm font-semibold transition-colors ${
+                  mode === value ? "text-foreground" : "text-muted-foreground"
+                }`}
+              >
+                {value === "signin" ? "Sign in" : "Sign up"}
+              </button>
+            ))}
+          </div>
 
           <h2 className="font-display text-3xl font-semibold">
             {mode === "signin" ? "Welcome back" : "Create your account"}
@@ -238,7 +277,7 @@ function AuthPage() {
           <button
             type="button"
             onClick={handleGoogle}
-            className="mt-6 w-full flex items-center justify-center gap-3 rounded-lg bg-card px-4 py-3 font-medium hover:bg-muted transition shadow-card"
+            className="mt-6 w-full flex items-center justify-center gap-3 rounded-2xl lg:rounded-lg bg-card px-4 py-3.5 lg:py-3 font-medium hover:bg-muted transition shadow-card"
           >
             <GoogleIcon />
             Continue with Google
@@ -256,24 +295,41 @@ function AuthPage() {
                 <Field label="Full name">
                   <input
                     required
+                    autoComplete="name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     className="input"
                     placeholder="Amaka Obi"
                   />
                 </Field>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-4 lg:hidden">
+                  <Choices
+                    legend="I am a"
+                    name="role"
+                    options={ROLES}
+                    value={role}
+                    onChange={setRole}
+                  />
+                  <Choices
+                    legend="Country"
+                    name="country"
+                    options={COUNTRIES}
+                    value={country}
+                    onChange={setCountry}
+                  />
+                </div>
+                <div className="hidden grid-cols-2 gap-4 lg:grid">
                   <Field label="I am a">
                     <select
                       value={role}
                       onChange={(e) => setRole(e.target.value as SignupRole)}
                       className="input"
                     >
-                      <option value="customer">Customer</option>
-                      <option value="restaurant">Restaurant</option>
-                      <option value="chef">Chef</option>
-                      <option value="grocery">Groceries Market</option>
-                      <option value="rider">Delivery rider</option>
+                      {ROLES.map((r) => (
+                        <option key={r.value} value={r.value}>
+                          {r.label}
+                        </option>
+                      ))}
                     </select>
                   </Field>
                   <Field label="Country">
@@ -282,8 +338,11 @@ function AuthPage() {
                       onChange={(e) => setCountry(e.target.value as "NG" | "UK")}
                       className="input"
                     >
-                      <option value="NG">Nigeria</option>
-                      <option value="UK">United Kingdom</option>
+                      {COUNTRIES.map((c) => (
+                        <option key={c.value} value={c.value}>
+                          {c.label}
+                        </option>
+                      ))}
                     </select>
                   </Field>
                 </div>
@@ -292,6 +351,8 @@ function AuthPage() {
             <Field label="Email">
               <input
                 type="email"
+                inputMode="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -305,15 +366,16 @@ function AuthPage() {
                   type={showPassword ? "text" : "password"}
                   required
                   minLength={6}
+                  autoComplete={mode === "signin" ? "current-password" : "new-password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="input pr-10"
+                  className="input !pr-12"
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition"
+                  className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center text-muted-foreground hover:text-foreground transition"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -324,13 +386,13 @@ function AuthPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-[var(--brand-clay)] text-[var(--brand-cream)] py-3 font-semibold hover:opacity-90 transition disabled:opacity-50"
+              className="w-full rounded-full lg:rounded-lg bg-[var(--brand-clay)] text-[var(--brand-cream)] py-4 lg:py-3 font-semibold active:scale-[0.98] hover:opacity-90 transition duration-150 disabled:opacity-50"
             >
               {loading ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
             </button>
           </form>
 
-          <p className="text-center mt-6 text-sm text-muted-foreground">
+          <p className="hidden lg:block text-center mt-6 text-sm text-muted-foreground">
             {mode === "signin" ? "New to Naija Eats?" : "Already have an account?"}{" "}
             <button
               onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
@@ -351,9 +413,62 @@ function AuthPage() {
           background: var(--card);
           font-size: 0.95rem;
         }
+        /* Phones: softer, taller fields, and 16px text so iOS doesn't zoom in. */
+        @media (max-width: 1023px) {
+          .input {
+            padding: 0.875rem 1rem;
+            border-radius: 1rem;
+            border-color: transparent;
+            box-shadow: var(--shadow-card);
+            font-size: 1rem;
+          }
+        }
+        @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+          .auth-panel { animation: auth-rise 450ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+        }
+        @keyframes auth-rise { from { transform: translateY(3rem); } }
         .input:focus { outline: 2px solid var(--brand-clay); outline-offset: 1px; }
       `}</style>
     </div>
+  );
+}
+
+/** Tappable pills in place of a dropdown; real radios underneath. */
+function Choices<T extends string>({
+  legend,
+  name,
+  options,
+  value,
+  onChange,
+}: {
+  legend: string;
+  name: string;
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-medium text-foreground">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => (
+          <label
+            key={option.value}
+            className="flex min-h-11 cursor-pointer items-center rounded-full bg-card px-4 text-sm font-semibold text-foreground shadow-card transition-colors has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--brand-clay)] has-[:focus-visible]:ring-offset-2"
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+              className="sr-only"
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

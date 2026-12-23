@@ -11,6 +11,7 @@ import {
 import { useEffect } from "react";
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
+import { CartDrawerHost } from "@/components/naija/CartDrawer";
 import { CartProvider } from "@/hooks/useCart";
 import { SplashScreen } from "@/components/naija/SplashScreen";
 import { CelebrationHost } from "@/components/motion/CelebrationHost";
@@ -178,6 +179,7 @@ function RootComponent() {
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
           <Toaster richColors position="top-center" />
+          <CartDrawerHost />
           <CelebrationHost />
           <SplashScreen />
         </CartProvider>

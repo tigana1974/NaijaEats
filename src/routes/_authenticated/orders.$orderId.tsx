@@ -142,8 +142,8 @@ function OrderDetailPage() {
         onClose={() => setPinOpen(false)}
         onVerified={doPay}
       />
-      {/* Map fills the full screen behind everything */}
-      <div className="absolute inset-0 z-0">
+      {/* Phones: map behind everything. Desktop: map beside a fixed details column. */}
+      <div className="absolute inset-0 z-0 lg:left-[30rem]">
         {isCancelled ? (
           <div className="absolute inset-0 bg-zinc-100" />
         ) : (
@@ -158,7 +158,7 @@ function OrderDetailPage() {
       </div>
 
       {/* Top bar */}
-      <div className="relative z-20 px-4 sm:px-6 pt-3 flex items-center gap-3">
+      <div className="relative z-20 px-4 sm:px-6 pt-3 flex items-center gap-3 lg:w-[30rem] lg:pt-5">
         <Link
           to="/orders"
           className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md hover:bg-zinc-50"
@@ -192,19 +192,19 @@ function OrderDetailPage() {
         href="https://www.openstreetmap.org/copyright"
         target="_blank"
         rel="noopener noreferrer"
-        className="absolute bottom-1 left-1 z-10 text-[9px] bg-white/70 px-1 rounded text-zinc-600"
+        className="absolute bottom-1 left-1 lg:left-[30.25rem] z-10 text-[9px] bg-white/70 px-1 rounded text-zinc-600"
       >
         © OpenStreetMap
       </a>
 
       {/* Floating tracking sheet — collapses/expands */}
-      <div className="absolute inset-x-0 bottom-0 z-20 pb-[max(env(safe-area-inset-bottom),1rem)] px-3">
-        <div className="mx-auto max-w-md rounded-3xl bg-white shadow-[0_-12px_30px_-8px_rgba(0,0,0,0.18)] ">
+      <div className="absolute inset-x-0 bottom-0 z-20 pb-[max(env(safe-area-inset-bottom),1rem)] px-3 lg:right-auto lg:top-20 lg:w-[30rem] lg:overflow-y-auto lg:pb-6">
+        <div className="mx-auto max-w-md rounded-3xl bg-white shadow-[0_-12px_30px_-8px_rgba(0,0,0,0.18)] lg:max-w-none lg:shadow-none">
           {/* Drag handle */}
           <button
             type="button"
             onClick={() => setDetailsOpen((v) => !v)}
-            className="w-full pt-2 pb-1 grid place-items-center"
+            className="w-full pt-2 pb-1 grid place-items-center lg:hidden"
             aria-label={detailsOpen ? "Collapse details" : "Expand details"}
           >
             <div className="h-1 w-10 rounded-full bg-zinc-200" />
@@ -213,7 +213,7 @@ function OrderDetailPage() {
           {/* Headline */}
           <div className="px-5 pt-2">
             <div className="text-center">
-              <h2 className="font-display text-xl font-bold">{headline}</h2>
+              <h2 className="font-display text-xl font-bold lg:text-2xl">{headline}</h2>
               {data.refunded_amount != null && (
                 <Link to="/wallet" className="mt-1 block text-sm font-medium text-emerald-700">
                   {fmt(Number(data.refunded_amount), data.currency)} returned to your wallet
@@ -262,15 +262,16 @@ function OrderDetailPage() {
           <button
             type="button"
             onClick={() => setDetailsOpen((v) => !v)}
-            className="w-full px-5 py-2.5 flex items-center justify-between text-sm font-semibold text-zinc-600"
+            className="w-full px-5 py-2.5 flex items-center justify-between text-sm font-semibold text-zinc-600 lg:hidden"
           >
             <span>View all details</span>
             {detailsOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
           </button>
 
           {/* Collapsible details */}
-          {detailsOpen && (
-            <div className="px-5 pb-5 space-y-4 max-h-[42vh] overflow-y-auto">
+            <div
+              className={`px-5 pb-5 space-y-4 max-h-[42vh] overflow-y-auto lg:block lg:max-h-none lg:space-y-6 lg:overflow-visible lg:pt-3 ${detailsOpen ? "" : "hidden"}`}
+            >
               {isCancelled && (
                 <div className="rounded-2xl bg-zinc-100 p-4 text-center text-sm font-semibold">
                   This order was cancelled.
@@ -377,7 +378,6 @@ function OrderDetailPage() {
                 </Link>
               )}
             </div>
-          )}
         </div>
       </div>
     </div>

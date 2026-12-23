@@ -195,7 +195,7 @@ function SearchPage() {
   // If another search box navigates here with a new ?q while this page is
   // already mounted, adopt the new term.
   useEffect(() => {
-    if (q !== undefined) setSearch(q);
+    setSearch(q ?? "");
   }, [q]);
 
   const { data: vendors, isLoading: vendorsLoading, error: vendorsError } = useQuery<SearchVendor[]>({
@@ -320,6 +320,7 @@ function SearchPage() {
 
   return (
     <CustomerShell
+      containerClassName="mx-auto w-full max-w-2xl px-3 pb-28 sm:px-5 lg:max-w-7xl lg:px-8 lg:pb-16"
       topBar={
         <div className="w-full py-1 space-y-3">
           <div className="flex items-center gap-3">
@@ -389,33 +390,12 @@ function SearchPage() {
         </div>
       }
     >
-      <div className="pt-6 lg:max-w-3xl lg:mx-auto space-y-8">
-        {/* Desktop search header — the mobile topBar (with its own input) is
-            hidden on lg, so the page needs its own input + filter chips here */}
+      <div className="pt-6 space-y-8 lg:space-y-10">
+        {/* Desktop: the top bar holds the search box, so only the filters live here. */}
         <div className="hidden lg:block space-y-4">
-          <h1 className="font-display text-2xl font-bold tracking-tight">Search</h1>
-          <div className="relative">
-            <SearchIcon className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--brand-clay)]" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              type="search"
-              enterKeyHint="search"
-              placeholder="Dishes, chefs, restaurants, groceries, city or state"
-              autoFocus
-              className="w-full rounded-full bg-zinc-50 border-transparent ring-1 ring-zinc-200 pl-10 pr-10 py-3 text-sm font-medium placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-clay)] transition"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                aria-label="Clear search"
-                className="absolute right-3 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-zinc-400 transition hover:bg-zinc-200 hover:text-zinc-700"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
+          <h1 className="font-display text-4xl font-semibold tracking-tight">
+            {isSearching ? `Results for “${search.trim()}”` : "What are you looking for?"}
+          </h1>
           <SearchScopeBar
             scope={scope}
             onScopeChange={setScope}
@@ -452,7 +432,7 @@ function SearchPage() {
               {POPULAR_SEARCHES.map((term) => (
                 <button
                   key={term}
-                  onClick={() => setSearch(term)}
+                  onClick={() => navigate({ to: "/search", search: { q: term }, replace: true })}
                   className="px-4 py-2 rounded-full bg-zinc-100 text-zinc-700 text-sm font-semibold hover:bg-zinc-200 transition"
                 >
                   {term}
@@ -475,13 +455,13 @@ function SearchPage() {
                   )}
                 </div>
                 {vendorsLoading ? (
-                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
+                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
                     {Array.from({ length: 2 }).map((_, i) => (
                       <div key={i} className="aspect-[5/3] rounded-3xl bg-zinc-100 animate-pulse" />
                     ))}
                   </div>
                 ) : (
-                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
+                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
                     {scopedVendors.map((v) => (
                       <VendorCard
                         key={v.id}
@@ -509,13 +489,13 @@ function SearchPage() {
                   <h2 className="font-display text-lg font-bold text-zinc-900">Dishes</h2>
                 </div>
                 {itemsLoading ? (
-                  <div className="grid gap-4 grid-cols-2 sm:grid-cols-3">
+                  <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
                     {Array.from({ length: 3 }).map((_, i) => (
                       <div key={i} className="aspect-[4/5] rounded-3xl bg-zinc-100 animate-pulse" />
                     ))}
                   </div>
                 ) : (
-                  <div className="grid gap-4 grid-cols-2 sm:grid-cols-3">
+                  <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
                     {scopedItems.map((it) => (
                       <FoodCard
                         key={it.id}

@@ -49,11 +49,11 @@ function SettingsPage() {
 
   return (
     <RoleShell>
-      <div className="mx-auto max-w-md px-4 sm:px-6 py-8">
-        <Link to="/account" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
+      <div className="mx-auto max-w-md px-4 sm:px-6 py-8 lg:in-[.account-section]:mx-0 lg:in-[.account-section]:max-w-2xl lg:in-[.account-section]:p-0">
+        <Link to="/account" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground lg:in-[.account-section]:hidden">
           <ChevronLeft className="h-4 w-4" /> Back
         </Link>
-        <h1 className="font-display text-2xl font-semibold mt-3">Settings</h1>
+        <h1 className="font-display text-2xl font-semibold mt-3 lg:in-[.account-section]:mt-0">Settings</h1>
 
         <section className="mt-6 space-y-3">
           <Row Icon={Bell} title="Push notifications" hint="Order updates and offers">

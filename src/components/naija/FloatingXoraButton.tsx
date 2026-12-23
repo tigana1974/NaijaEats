@@ -5,7 +5,7 @@ import { Sparkles } from "@/components/icons";
  * Small round FAB parked in the bottom-right of the viewport. Opens the Xora
  * (Naija Eats AI) chat page. Auto-hides on Xora's own page and on cart /
  * checkout flows where a floating chip would visually clash with the sticky
- * bottom bar.
+ * bottom bar. Phones and tablets only: the desktop sidebar already has Xora.
  */
 export function FloatingXoraButton() {
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -29,7 +29,7 @@ export function FloatingXoraButton() {
     <Link
       to="/xora"
       aria-label="Ask Xora — the Naija Eats AI"
-      className="group fixed z-30 bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] right-4 sm:bottom-6 sm:right-6"
+      className="group fixed z-30 lg:hidden bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] right-4 sm:bottom-6 sm:right-6"
     >
       <span className="relative flex items-center gap-2 rounded-full h-14 bg-[var(--brand-clay)] px-1.5 text-white shadow-float sm:pr-4 hover:scale-105 active:scale-95 transition-transform duration-200">
         {/* Xora portrait inside a white circle */}

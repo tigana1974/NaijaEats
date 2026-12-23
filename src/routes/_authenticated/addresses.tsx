@@ -100,11 +100,11 @@ function AddressesPage() {
 
   return (
     <RoleShell>
-      <div className="mx-auto max-w-md px-4 sm:px-6 py-8">
-        <Link to="/account" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
+      <div className="mx-auto max-w-md px-4 sm:px-6 py-8 lg:in-[.account-section]:mx-0 lg:in-[.account-section]:max-w-2xl lg:in-[.account-section]:p-0">
+        <Link to="/account" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground lg:in-[.account-section]:hidden">
           <ChevronLeft className="h-4 w-4" /> Back
         </Link>
-        <div className="mt-3 flex items-center justify-between">
+        <div className="mt-3 flex items-center justify-between lg:in-[.account-section]:mt-0">
           <h1 className="font-display text-2xl font-semibold">Addresses</h1>
           <Button size="sm" onClick={() => setShowForm((v) => !v)} className="rounded-full">
             <Plus className="h-4 w-4" /> {showForm ? "Cancel" : "Add"}

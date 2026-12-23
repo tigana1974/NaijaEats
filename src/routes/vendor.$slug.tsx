@@ -26,6 +26,7 @@ import {
 } from "@/components/icons";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { CartLink } from "@/components/naija/CartLink";
 import { useCart } from "@/hooks/useCart";
 import { flyToCart } from "@/components/motion/flyToCart";
 import { RollingNumber } from "@/components/motion/RollingNumber";
@@ -157,7 +158,7 @@ function TopIconButton({
     tone === "glass"
       ? "bg-black/25 backdrop-blur-md text-white hover:bg-black/40 ring-1 ring-white/15"
       : "bg-white/95 text-zinc-800 hover:bg-white shadow-sm ring-1 ring-black/5";
-  const Cmp: any = to ? Link : "button";
+  const Cmp: any = to === "/cart" ? CartLink : to ? Link : "button";
   return (
     <Cmp
       to={to}
@@ -859,8 +860,7 @@ function CartBar({ cartIsForThisVendor, itemCount, subtotal, fmt, tone = "clay" 
   return (
     <div className="fixed bottom-0 inset-x-0 z-40 pb-[max(env(safe-area-inset-bottom),1rem)] px-4 pointer-events-none">
       <div className="pointer-events-auto mx-auto max-w-md">
-        <Link
-          to="/cart"
+        <CartLink
           className={`flex items-center justify-between gap-4 rounded-lg ${gradient} px-5 py-4 text-white shadow-2xl transition-transform hover:-translate-y-0.5 active:translate-y-0`}
         >
           <span className="inline-flex items-center gap-3">
@@ -878,7 +878,7 @@ function CartBar({ cartIsForThisVendor, itemCount, subtotal, fmt, tone = "clay" 
             </span>
           </span>
           <span className="text-base font-extrabold tabular-nums">{fmt(subtotal)}</span>
-        </Link>
+        </CartLink>
       </div>
     </div>
   );

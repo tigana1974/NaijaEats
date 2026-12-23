@@ -19,6 +19,7 @@ import {
   type XoraMessage,
 } from "@/lib/xora";
 import { useMyRole } from "@/hooks/useMyRole";
+import { isDesktopViewport, openCartDrawer } from "@/hooks/useCartDrawer";
 import { useCart } from "@/hooks/useCart";
 import { walletPayOrder } from "@/lib/wallet";
 import { toast } from "sonner";
@@ -109,6 +110,7 @@ function XoraChatPage() {
         return;
       }
       if (a.type === "open_checkout") {
+        if (isDesktopViewport()) return openCartDrawer();
         navigate({ to: "/cart" as never });
         return;
       }

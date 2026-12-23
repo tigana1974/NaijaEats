@@ -69,7 +69,27 @@ export function WalletPinDialog({
     /^[0-9]{4,6}$/.test(pin) && (mode !== "create" || /^[0-9]{4,6}$/.test(confirmPin));
 
   return (
-    <div className="fixed inset-0 z-[100] grid place-items-center bg-black/50 backdrop-blur-sm px-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={mode === "create" ? "Create your wallet PIN" : title}
+      onKeyDown={(e) => {
+        if (busy) return;
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          onClose();
+        } else if (
+          e.key === "Enter" &&
+          e.target instanceof HTMLInputElement &&
+          valid &&
+          mode !== "loading"
+        ) {
+          e.preventDefault();
+          void submit();
+        }
+      }}
+      className="fixed inset-0 z-[100] grid place-items-center bg-black/50 backdrop-blur-sm px-4"
+    >
       <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl">
         <div className="flex items-start justify-between">
           <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--brand-clay)]/10 text-[var(--brand-clay)]">
@@ -99,6 +119,7 @@ export function WalletPinDialog({
         <div className="mt-5 space-y-3">
           <input
             autoFocus
+            data-wallet-pin
             type="password"
             inputMode="numeric"
             autoComplete="one-time-code"

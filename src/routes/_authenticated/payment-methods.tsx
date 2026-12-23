@@ -32,11 +32,11 @@ function PaymentMethodsPage() {
 
   return (
     <RoleShell>
-      <div className="mx-auto max-w-md px-4 sm:px-6 py-8">
-        <Link to="/account" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
+      <div className="mx-auto max-w-md px-4 sm:px-6 py-8 lg:in-[.account-section]:mx-0 lg:in-[.account-section]:max-w-2xl lg:in-[.account-section]:p-0">
+        <Link to="/account" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground lg:in-[.account-section]:hidden">
           <ChevronLeft className="h-4 w-4" /> Back
         </Link>
-        <h1 className="mt-3 font-display text-2xl font-semibold">Payment Methods</h1>
+        <h1 className="mt-3 lg:in-[.account-section]:mt-0 font-display text-2xl font-semibold">Payment Methods</h1>
 
         <Link to="/wallet" className="mt-4 flex items-center gap-3 rounded-2xl bg-card p-4 transition shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-gold)]/20 text-[var(--brand-clay)]">

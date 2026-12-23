@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, Crosshair, History, Loader2, MapPin, Search, Home } from "@/components/icons";
@@ -17,6 +17,8 @@ import {
   type DeliveryLocation,
 } from "@/hooks/useDeliveryLocation";
 import { useCountry } from "@/hooks/useCountry";
+
+const PANEL_WIDTH = 416;
 
 type SavedAddress = {
   id: string;
@@ -47,15 +49,30 @@ export function DeliveryLocationControl({ compact }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [introMode, setIntroMode] = useState(false);
   const autoOpened = useRef(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  // Desktop drops the panel from the button itself; phones ignore this.
+  const [anchor, setAnchor] = useState({ left: 0, top: 0 });
+
+  const show = () => {
+    const rect = buttonRef.current?.getBoundingClientRect();
+    if (rect) {
+      const left = Math.min(rect.left, window.innerWidth - PANEL_WIDTH - 16);
+      setAnchor({ left: Math.max(16, left), top: rect.bottom + 8 });
+    }
+    setOpen(true);
+  };
 
   useEffect(() => {
     if (autoOpened.current) return;
     if (location || hasSeenLocationPrompt()) return;
-    autoOpened.current = true;
+    // The phone header and the desktop top bar are both mounted; only the one
+    // on screen may open, or two panels stack up.
+    if (!buttonRef.current?.offsetParent) return;
     // Let the page paint first — an instant sheet reads as an error.
     const timer = setTimeout(() => {
+      autoOpened.current = true;
       setIntroMode(true);
-      setOpen(true);
+      show();
     }, 600);
     return () => clearTimeout(timer);
   }, [location]);
@@ -71,8 +88,9 @@ export function DeliveryLocationControl({ compact }: { compact?: boolean }) {
   return (
     <>
       <button
+        ref={buttonRef}
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={show}
         aria-label={location ? `Delivering to ${location.label}. Change location` : "Set your delivery location"}
         className={`group flex min-w-0 items-center gap-1.5 rounded-full text-left transition hover:bg-muted ${
           compact ? "px-2 py-1" : "px-2.5 py-1.5"
@@ -93,7 +111,18 @@ export function DeliveryLocationControl({ compact }: { compact?: boolean }) {
       </button>
 
       <Sheet open={open} onOpenChange={handleOpenChange}>
-        <SheetContent side="bottom" className="max-h-[88vh] overflow-y-auto rounded-t-3xl p-0">
+        <SheetContent
+          side="bottom"
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          style={
+            {
+              "--anchor-left": `${anchor.left}px`,
+              "--anchor-top": `${anchor.top}px`,
+              "--panel-width": `${PANEL_WIDTH}px`,
+            } as CSSProperties
+          }
+          className="max-h-[88vh] overflow-y-auto [scrollbar-width:thin] rounded-t-3xl p-0 lg:inset-x-auto lg:bottom-auto lg:left-[var(--anchor-left)] lg:top-[var(--anchor-top)] lg:max-h-[calc(100dvh-var(--anchor-top)-1rem)] lg:w-[var(--panel-width)] lg:origin-top-left lg:rounded-3xl lg:data-[state=closed]:fade-out-0 lg:data-[state=closed]:slide-out-to-bottom-0 lg:data-[state=closed]:zoom-out-95 lg:data-[state=open]:duration-200 lg:data-[state=open]:fade-in-0 lg:data-[state=open]:slide-in-from-bottom-0 lg:data-[state=open]:zoom-in-95"
+        >
           <LocationSheetBody
             introMode={introMode}
             current={location}
@@ -246,7 +275,7 @@ function LocationSheetBody({
 
   return (
     <div className="px-5 pb-8 pt-6">
-      <SheetHeader className="text-left">
+      <SheetHeader className="pr-10 text-left">
         <SheetTitle className="font-display text-xl font-bold">
           {introMode ? "Show food that can actually reach you" : "Where are we delivering?"}
         </SheetTitle>
@@ -291,7 +320,7 @@ function LocationSheetBody({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Enter a city, area or postcode"
               autoComplete="off"
-              className="w-full rounded-2xl border border-border bg-card py-3 pl-11 pr-4 text-sm font-medium outline-none transition focus:border-[var(--brand-clay)]"
+              className="w-full rounded-2xl bg-card py-3 pl-11 pr-4 text-sm font-medium shadow-card outline-none transition focus:ring-2 focus:ring-[var(--brand-clay)]"
             />
             {searching && (
               <Loader2 className="absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />

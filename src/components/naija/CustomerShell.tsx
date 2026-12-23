@@ -13,8 +13,10 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import { RollingNumber } from "@/components/motion/RollingNumber";
 import { useCart } from "@/hooks/useCart";
+import { CartLink } from "@/components/naija/CartLink";
+import { AccountNav, isAccountSection } from "@/components/naija/AccountNav";
 import { Logo } from "@/components/naija/Logo";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PremiumUpsellDialog } from "@/components/naija/PremiumUpsellDialog";
@@ -47,6 +49,8 @@ export function CustomerShell({
   backTo?: string;
   containerClassName?: string;
 }) {
+  const accountSection = useRouterState({ select: (s) => isAccountSection(s.location.pathname) });
+
   return (
     <div className="min-h-dvh bg-background text-foreground flex overflow-x-clip">
       {/* ─── Desktop sidebar ─── */}
@@ -92,7 +96,14 @@ export function CustomerShell({
             "mx-auto w-full max-w-2xl lg:max-w-4xl px-3 sm:px-5 lg:px-8 pb-28 lg:pb-12 lg:pt-4"
           }`}
         >
-          {children}
+          {accountSection ? (
+            <div className="account-section lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10 lg:pt-6">
+              <AccountNav />
+              <div className="min-w-0">{children}</div>
+            </div>
+          ) : (
+            children
+          )}
         </main>
       </div>
 
@@ -221,7 +232,40 @@ function DesktopTopBar() {
   const { itemCount } = useCart();
   const { count: unreadCount } = useUnreadNotifications();
   const navigate = useNavigate();
-  const [q, setQ] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const onSearchPage = useRouterState({ select: (s) => s.location.pathname === "/search" });
+  const routeQuery = useRouterState({
+    select: (s) =>
+      s.location.pathname === "/search" ? ((s.location.search as { q?: string }).q ?? "") : "",
+  });
+  const [q, setQ] = useState(routeQuery);
+
+  const goToSearch = (term: string, replace: boolean) =>
+    navigate({ to: "/search", search: term.trim() ? { q: term } : {}, replace });
+
+  // On desktop this box *is* the search page's input, so results follow typing.
+  useEffect(() => {
+    if (onSearchPage) inputRef.current?.focus();
+  }, [onSearchPage]);
+
+  // Pick up terms chosen on the page itself, but never fight the typist.
+  useEffect(() => {
+    if (onSearchPage) setQ((current) => (current.trim() === routeQuery.trim() ? current : routeQuery));
+  }, [onSearchPage, routeQuery]);
+
+  // "/" jumps to search from anywhere, as on most desktop apps.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable], [role=dialog]")) return;
+      if (!inputRef.current?.offsetParent) return;
+      event.preventDefault();
+      inputRef.current.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
     <header className="hidden lg:flex sticky top-0 z-30 h-16 items-center gap-4 px-8 bg-background/85 backdrop-blur-md">
@@ -237,7 +281,7 @@ function DesktopTopBar() {
         className="relative flex-1 max-w-xl"
         onSubmit={(e) => {
           e.preventDefault();
-          navigate({ to: "/search", search: q.trim() ? { q: q.trim() } : {} });
+          goToSearch(q.trim(), onSearchPage);
         }}
       >
         <button
@@ -248,14 +292,21 @@ function DesktopTopBar() {
           <IoSearch className="h-4 w-4" />
         </button>
         <input
+          ref={inputRef}
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => {
+            setQ(e.target.value);
+            if (onSearchPage) goToSearch(e.target.value, true);
+          }}
           type="search"
           enterKeyHint="search"
-          placeholder="Search Naija Eats"
+          placeholder="Search dishes, chefs, shops or places"
           aria-label="Search Naija Eats"
-          className="w-full rounded-full bg-muted/70 hover:bg-muted focus:bg-card transition pl-11 pr-4 py-2.5 text-sm font-medium text-foreground placeholder:text-muted-foreground outline-none ring-1 ring-transparent focus:ring-border"
+          className="w-full rounded-full bg-muted/70 hover:bg-muted focus:bg-card transition pl-11 pr-4 py-2.5 text-sm font-medium text-foreground placeholder:text-muted-foreground outline-none ring-1 ring-transparent focus:ring-border peer"
         />
+        <kbd className="pointer-events-none absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-md bg-card text-xs font-semibold text-muted-foreground shadow-sm peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden">
+          /
+        </kbd>
       </form>
 
       {/* NG/UK market switch — desktop lives here, beside the search box */}
@@ -281,8 +332,7 @@ function DesktopTopBar() {
         >
           <IoWalletOutline className="h-5 w-5" />
         </Link>
-        <Link
-          to="/cart"
+        <CartLink
           data-cart-target
           aria-label={itemCount > 0 ? `Cart, ${itemCount} items` : "Cart"}
           className="relative inline-flex items-center gap-2 rounded-full bg-foreground text-background pl-4 pr-5 py-2.5 text-sm font-bold hover:opacity-90 transition"
@@ -294,7 +344,7 @@ function DesktopTopBar() {
               <RollingNumber value={itemCount} />
             </span>
           )}
-        </Link>
+        </CartLink>
       </div>
     </header>
   );

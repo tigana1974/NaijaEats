@@ -1,296 +1,43 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import {
-  Trash2,
-  ShoppingCart,
-  MapPin,
-  StickyNote,
-  Store,
-  ShieldCheck,
-  CreditCard,
-  TicketPercent,
-  Check,
-  CalendarClock,
-} from "@/components/icons";
-import { supabase } from "@/integrations/supabase/client";
-import { useCart, type Cart } from "@/hooks/useCart";
-import { refreshWallet, walletPayOrder } from "@/lib/wallet";
-import { geocodeAddress } from "@/lib/geo";
-import { outOfRange, standardDeliveryFee } from "@/lib/delivery";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Trash2, Store, ShieldCheck, CreditCard, TicketPercent } from "@/components/icons";
+import { useCheckout } from "@/hooks/useCheckout";
+import { standardDeliveryFee } from "@/lib/delivery";
 import { RoleShell } from "@/components/naija/RoleShell";
+import { CheckoutFields } from "@/components/naija/CheckoutFields";
 import { QuantityStepper } from "@/components/naija/customer-ui";
-import { toast } from "sonner";
 import { AnimatePresence, motion } from "motion/react";
 import { PlateTumble } from "@/components/motion/PlateTumble";
 import { CountUp } from "@/components/motion/CountUp";
-import { celebrate } from "@/components/motion/celebrate";
 import { WalletPinDialog } from "@/components/naija/WalletPinDialog";
 
 export const Route = createFileRoute("/_authenticated/cart")({
   component: CartPage,
 });
 
-type CouponKind = "flat" | "percent" | "free_delivery";
-type AppliedCoupon = {
-  code: string;
-  kind: CouponKind;
-  value: number; // flat: currency units off, percent: 0-100, free_delivery: unused
-  label: string;
-};
-
-const COUPONS: Record<string, Omit<AppliedCoupon, "code">> = {
-  WELCOME500: { kind: "flat", value: 500, label: "₦500 off your first order" },
-  NAIJA10: { kind: "percent", value: 10, label: "10% off subtotal" },
-  FREEDEL: { kind: "free_delivery", value: 0, label: "Free delivery" },
-};
-
+/** The full-page cart. Desktop normally uses the CartDrawer instead. */
 function CartPage() {
-  const navigate = useNavigate();
-  const { carts, setQuantity, removeItem, clearVendorCart } = useCart();
-
-  const [address, setAddress] = useState("");
-  const [selectedAddressId, setSelectedAddressId] = useState<string>("custom");
-  const [note, setNote] = useState("");
-  const [placing, setPlacing] = useState(false);
-  const [pinOpen, setPinOpen] = useState(false);
-  const [couponInput, setCouponInput] = useState("");
-  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
-  const [couponError, setCouponError] = useState<string | null>(null);
-
-  const [isScheduled, setIsScheduled] = useState(false);
-  const [scheduleTime, setScheduleTime] = useState("");
-
-  const { data: addresses } = useQuery({
-    queryKey: ["my-addresses-for-checkout"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("addresses")
-        .select("*")
-        .order("is_default", { ascending: false });
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
-
-  // Fetch real vendor logos & cover images for the vendors in the cart so we
-  // can show the shop's own branding instead of a generic Store icon.
-  const vendorIds = Object.keys(carts);
-  const { data: vendorMeta } = useQuery({
-    queryKey: ["cart-vendor-meta", vendorIds.join(",")],
-    enabled: vendorIds.length > 0,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("vendors")
-        .select(
-          "id, logo_url, cover_image_url, offers_free_delivery, type, latitude, longitude, delivery_radius_km",
-        )
-        .in("id", vendorIds);
-      const byId: Record<
-        string,
-        {
-          logo_url: string | null;
-          cover_image_url: string | null;
-          offers_free_delivery: boolean;
-          type?: string | null;
-          latitude?: number | null;
-          longitude?: number | null;
-          delivery_radius_km?: number | null;
-        }
-      > = {};
-      for (const v of data ?? []) {
-        byId[v.id] = {
-          logo_url: v.logo_url,
-          cover_image_url: v.cover_image_url,
-          offers_free_delivery: v.offers_free_delivery,
-          type: (v as any).type ?? null,
-          latitude: (v as any).latitude ?? null,
-          longitude: (v as any).longitude ?? null,
-          delivery_radius_km: (v as any).delivery_radius_km ?? null,
-        };
-      }
-      return byId;
-    },
-    staleTime: 5 * 60 * 1000,
-  });
-
-  const formatAddress = (a: any) =>
-    [a.line1, a.line2, a.city, a.postcode].filter(Boolean).join(", ");
-
-  const selectedAddress = (addresses ?? []).find((a: any) => a.id === selectedAddressId);
-
-  const resolvedAddress =
-    selectedAddressId === "custom" ? address.trim() : formatAddress(selectedAddress ?? {});
-
-  const vendorCarts = Object.values(carts);
-
-  /* ─── Can these vendors actually reach this address? ─── */
-
-  // Where we're delivering, as coordinates: the saved address if it has them,
-  // otherwise geocode whatever was typed. Cached per address string.
-  const { data: deliveryPoint } = useQuery({
-    queryKey: ["cart-delivery-point", resolvedAddress, selectedAddressId],
-    enabled: resolvedAddress.length > 4,
-    staleTime: 30 * 60 * 1000,
-    queryFn: async (): Promise<[number, number] | null> => {
-      if (
-        selectedAddress
-        && typeof selectedAddress.latitude === "number"
-        && typeof selectedAddress.longitude === "number"
-      ) {
-        return [selectedAddress.latitude, selectedAddress.longitude];
-      }
-      const countryCode = selectedAddress?.country === "UK" ? "gb" : "ng";
-      return geocodeAddress(resolvedAddress, countryCode);
-    },
-  });
-
-  const outOfRangeVendors = vendorCarts.flatMap((cart) => {
-    const far = outOfRange(vendorMeta?.[cart.vendorId] ?? {}, deliveryPoint);
-    return far ? [{ cart, ...far }] : [];
-  });
-
-  // Aggregate summary across every vendor in the cart
-  const primaryCurrency = vendorCarts[0]?.currency ?? "NGN";
-  const symbol = (c: string) => (c === "GBP" ? "£" : "₦");
-  const fmtWith = (n: number, c: string) => `${symbol(c)}${Number(n).toLocaleString()}`;
-
-  const grandSubtotal = vendorCarts.reduce(
-    (s, c) => s + c.items.reduce((si, i) => si + i.price * i.quantity, 0),
-    0,
-  );
-
-  const grandDelivery = vendorCarts.reduce((s, c) => {
-    const isFree = vendorMeta?.[c.vendorId]?.offers_free_delivery;
-    if (isFree) return s;
-    return s + standardDeliveryFee(c.currency);
-  }, 0);
-
-  // Coupon discount is derived from the applied coupon + current totals so it
-  // stays live as the customer adds or removes items.
-  const couponDiscount = (() => {
-    if (!appliedCoupon) return 0;
-    if (appliedCoupon.kind === "flat") return Math.min(appliedCoupon.value, grandSubtotal);
-    if (appliedCoupon.kind === "percent")
-      return Math.round((grandSubtotal * appliedCoupon.value) / 100);
-    if (appliedCoupon.kind === "free_delivery") return grandDelivery;
-    return 0;
-  })();
-
-  const grandTotal = Math.max(0, grandSubtotal + grandDelivery - couponDiscount);
-
-  const applyCoupon = () => {
-    const code = couponInput.trim().toUpperCase();
-    if (!code) {
-      setCouponError("Enter a code");
-      return;
-    }
-    const match = COUPONS[code];
-    if (!match) {
-      setCouponError("That code isn't valid");
-      setAppliedCoupon(null);
-      return;
-    }
-    setAppliedCoupon({ code, ...match });
-    setCouponError(null);
-    toast.success(`Coupon applied · ${match.label}`);
-  };
-
-  const removeCoupon = () => {
-    setAppliedCoupon(null);
-    setCouponInput("");
-    setCouponError(null);
-  };
-
-  // A vendor cart is "below minimum" if its own subtotal is under its minOrder.
-  const failingVendors = vendorCarts.filter((c) => {
-    const sub = c.items.reduce((s, i) => s + i.price * i.quantity, 0);
-    return sub < c.minOrder;
-  });
-  const canCheckout =
-    vendorCarts.length > 0
-    && failingVendors.length === 0
-    && outOfRangeVendors.length === 0
-    && !!resolvedAddress
-    && !placing;
-
-  // Validate first, then ask for the wallet PIN. Nothing is created or charged
-  // until the PIN is verified.
-  const placeAllOrders = () => {
-    if (!resolvedAddress) return toast.error("Please enter a delivery address");
-    if (failingVendors.length > 0) {
-      const v = failingVendors[0];
-      return toast.error(
-        `${v.vendorName} needs a minimum order of ${fmtWith(v.minOrder, v.currency)}`,
-      );
-    }
-    // Catch this before money moves, not after a rider rejects the job.
-    if (outOfRangeVendors.length > 0) {
-      const { cart, radius } = outOfRangeVendors[0];
-      return toast.error(
-        `${cart.vendorName} only delivers within ${Math.round(radius)} km of their kitchen. Change your address or remove them from the cart.`,
-      );
-    }
-
-    setPinOpen(true);
-  };
-
-  const payAndPlaceOrders = async () => {
-    setPlacing(true);
-    try {
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData.user) {
-        toast.error("Please sign in to place an order");
-        navigate({ to: "/auth" });
-        return;
-      }
-
-      const w = await refreshWallet();
-      if (w.balance < grandTotal) {
-        toast.error("Insufficient wallet balance. Please top up your wallet.");
-        navigate({ to: "/wallet" });
-        return;
-      }
-
-      // Create every order first — one row per vendor. Do them serially so a
-      // partial failure doesn't leave orphan orders in flight.
-      const orderIds: string[] = [];
-      for (const cart of vendorCarts) {
-        const { data: orderId, error } = await supabase.rpc("create_order", {
-          p_vendor_id: cart.vendorId,
-          p_items: cart.items.map((i) => ({ menu_item_id: i.menuItemId, quantity: i.quantity })),
-          p_delivery_address: resolvedAddress,
-          p_customer_note: note.trim() || undefined,
-          p_scheduled_for:
-            isScheduled && scheduleTime ? new Date(scheduleTime).toISOString() : undefined,
-          p_calculated_delivery_fee: standardDeliveryFee(cart.currency),
-        });
-        if (error) throw error;
-        if (!orderId) throw new Error(`Could not create order for ${cart.vendorName}`);
-        orderIds.push(orderId as unknown as string);
-      }
-
-      // Clear the local cart now that everything is placed on the server.
-      for (const c of vendorCarts) clearVendorCart(c.vendorId);
-
-      // Pay each order from the server-side wallet — the RPC atomically
-      // debits the balance and marks the order paid.
-      for (const orderId of orderIds) {
-        await walletPayOrder(orderId);
-      }
-
-      celebrate({
-        title: orderIds.length > 1 ? `${orderIds.length} orders placed` : "Order placed",
-        body: "Paid from your wallet. The kitchen has it now.",
-      });
-      navigate({ to: "/orders" });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not place order");
-      navigate({ to: "/orders" });
-    } finally {
-      setPlacing(false);
-    }
-  };
+  const checkout = useCheckout();
+  const {
+    vendorCarts,
+    vendorMeta,
+    setQuantity,
+    removeItem,
+    clearVendorCart,
+    fmtWith,
+    primaryCurrency,
+    grandSubtotal,
+    grandDelivery,
+    grandTotal,
+    couponDiscount,
+    appliedCoupon,
+    outOfRangeVendors,
+    canCheckout,
+    placing,
+    pinOpen,
+    setPinOpen,
+    placeAllOrders,
+    payAndPlaceOrders,
+  } = checkout;
 
   return (
     <>
@@ -484,151 +231,7 @@ function CartPage() {
             {/* ─── Delivery Address (BELOW the foods) ─── */}
           </div>
           <aside className="space-y-4 lg:col-start-2 lg:row-start-2 lg:sticky lg:top-24">
-            <section className="rounded-2xl bg-card p-4 sm:p-5 space-y-3 shadow-card">
-              <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[var(--brand-clay)]" />
-                <h2 className="font-semibold text-sm">Delivery address</h2>
-              </div>
-              {addresses && addresses.length > 0 && (
-                <select
-                  className="w-full rounded-lg bg-muted/40 ring-1 ring-border px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-clay)] text-foreground"
-                  value={selectedAddressId}
-                  onChange={(e) => setSelectedAddressId(e.target.value)}
-                >
-                  {addresses.map((a: any) => (
-                    <option key={a.id} value={a.id}>
-                      {a.label ? `${a.label} — ` : ""}
-                      {formatAddress(a)}
-                    </option>
-                  ))}
-                  <option value="custom">Enter a different address</option>
-                </select>
-              )}
-              {(selectedAddressId === "custom" || !addresses?.length) && (
-                <input
-                  className="w-full rounded-lg bg-muted/40 ring-1 ring-border px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-clay)] text-foreground"
-                  placeholder="Street address, city"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                />
-              )}
-              <div className="flex items-center gap-2 pt-2">
-                <StickyNote className="h-4 w-4 text-muted-foreground" />
-                <h2 className="font-semibold text-sm">Order note (optional)</h2>
-              </div>
-              <textarea
-                className="w-full rounded-lg bg-muted/40 ring-1 ring-border px-4 py-3 text-sm min-h-[70px] focus:outline-none focus:ring-2 focus:ring-[var(--brand-clay)] text-foreground"
-                placeholder="Allergies, extra instructions…"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-              />
-            </section>
-
-            {/* ─── Coupon / promo code ─── */}
-            <section className="rounded-2xl bg-card p-4 sm:p-5 space-y-3 shadow-card">
-              <div className="flex items-center gap-2">
-                <TicketPercent className="h-4 w-4 text-[var(--brand-clay)]" />
-                <h2 className="font-semibold text-sm">Have a coupon?</h2>
-              </div>
-              {appliedCoupon ? (
-                <div className="flex items-center gap-3 rounded-2xl bg-[var(--brand-forest)]/10 px-4 py-3">
-                  <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--brand-forest)] text-white shrink-0">
-                    <Check className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-bold tabular-nums text-foreground">
-                      {appliedCoupon.code}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground truncate">
-                      {appliedCoupon.label}
-                    </div>
-                  </div>
-                  <button
-                    onClick={removeCoupon}
-                    className="text-xs font-semibold text-muted-foreground hover:text-red-600"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      applyCoupon();
-                    }}
-                    className="flex items-center gap-2"
-                  >
-                    <input
-                      className="flex-1 rounded-lg bg-muted/40 ring-1 ring-border px-4 py-3 text-sm uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-[var(--brand-clay)] text-foreground"
-                      placeholder="Enter code"
-                      value={couponInput}
-                      onChange={(e) => {
-                        setCouponInput(e.target.value);
-                        if (couponError) setCouponError(null);
-                      }}
-                      autoCapitalize="characters"
-                      autoCorrect="off"
-                      spellCheck={false}
-                    />
-                    <button
-                      type="submit"
-                      className="shrink-0 rounded-lg bg-foreground text-background px-5 py-3 text-sm font-semibold hover:opacity-90 transition"
-                    >
-                      Apply
-                    </button>
-                  </form>
-                  {couponError && (
-                    <div className="text-xs font-semibold text-red-600">{couponError}</div>
-                  )}
-                  <div className="text-[11px] text-muted-foreground">
-                    Try <span className="font-semibold text-foreground">WELCOME500</span>,{" "}
-                    <span className="font-semibold text-foreground">NAIJA10</span> or{" "}
-                    <span className="font-semibold text-foreground">FREEDEL</span>.
-                  </div>
-                </>
-              )}
-            </section>
-
-            {/* ─── Delivery Time ─── */}
-            <section className="rounded-2xl bg-card p-4 sm:p-5 shadow-card space-y-4">
-              <div className="flex items-center gap-2">
-                <CalendarClock className="h-4 w-4 text-[var(--brand-clay)]" />
-                <h2 className="font-semibold text-sm">Delivery Time</h2>
-              </div>
-
-              <div className="flex bg-muted/40 p-1 rounded-lg ">
-                <button
-                  type="button"
-                  onClick={() => setIsScheduled(false)}
-                  className={`flex-1 rounded-xl py-2 text-sm font-semibold transition-all ${!isScheduled ? "bg-white shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                >
-                  ASAP
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsScheduled(true)}
-                  className={`flex-1 rounded-xl py-2 text-sm font-semibold transition-all ${isScheduled ? "bg-white shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                >
-                  Schedule
-                </button>
-              </div>
-
-              {isScheduled && (
-                <div className="space-y-2 pt-2 animate-in fade-in slide-in-from-top-2">
-                  <label className="text-xs font-semibold text-muted-foreground">
-                    Select a date and time
-                  </label>
-                  <input
-                    type="datetime-local"
-                    value={scheduleTime}
-                    onChange={(e) => setScheduleTime(e.target.value)}
-                    min={new Date().toISOString().slice(0, 16)}
-                    className="w-full rounded-lg bg-muted/20 ring-1 ring-border px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-clay)] text-foreground"
-                  />
-                </div>
-              )}
-            </section>
+            <CheckoutFields checkout={checkout} />
 
             {/* ─── Grand total summary — brand-warm accent for instant recognition ─── */}
             <section className="relative space-y-2 overflow-hidden rounded-lg bg-[#171714] p-5 text-white shadow-[0_22px_50px_-34px_rgba(0,0,0,0.75)]">
