@@ -7,6 +7,7 @@ import { Eye, EyeOff } from "@/components/icons";
 import { homeForRole, type AppRole } from "@/hooks/useMyRole";
 import { Logo } from "@/components/naija/Logo";
 import authHero from "@/assets/auth-hero.jpg";
+import { avatarRahim, avatarSade, avatarTunde } from "@/assets/landing-images";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>): { mode?: Mode; role?: SignupRole } => {
@@ -200,15 +201,15 @@ function AuthPage() {
 
             {/* Trust row */}
             <div className="mt-8 flex items-center gap-6">
-              <div className="flex -space-x-3">
-                {[
-                  "from-[#ff4d4d] to-[#facc15]",
-                  "from-[#84cc16] to-[#facc15]",
-                  "from-[#facc15] to-[#ff4d4d]",
-                ].map((g, i) => (
-                  <div
-                    key={i}
-                    className={`h-9 w-9 rounded-full bg-gradient-to-br ${g} ring-2 ring-[#1d1d1b]`}
+              <div className="flex -space-x-2">
+                {[avatarSade, avatarTunde, avatarRahim].map((src) => (
+                  <img
+                    key={src}
+                    src={src.replace("fit=crop", "h=200&fit=facearea&facepad=2.4")}
+                    alt=""
+                    width={44}
+                    height={44}
+                    className="h-11 w-11 rounded-full bg-[#3a332c] object-cover ring-2 ring-[#1d1d1b]"
                   />
                 ))}
               </div>
