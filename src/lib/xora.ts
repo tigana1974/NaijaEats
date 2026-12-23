@@ -9,7 +9,7 @@
  * the same.
  */
 
-import { detectRegion, type BillingRegion } from "@/lib/premium";
+import { detectRegion, NAIJA_ONE_ON_SALE, type BillingRegion } from "@/lib/premium";
 import { supabase } from "@/integrations/supabase/client";
 import { readStoredLocation } from "@/hooks/useDeliveryLocation";
 import type { XoraAction } from "@/lib/xoraActions";
@@ -276,6 +276,11 @@ function replyFor(intent: Intent, text: string, region: BillingRegion): Reply {
       };
 
     case "premium":
+      if (!NAIJA_ONE_ON_SALE) {
+        return {
+          content: "**Naija One** isn't on sale right now. We're still getting its benefits ready, so you can't subscribe yet.",
+        };
+      }
       return {
         content: `**Naija One** is the premium experience on NaijaEats. It includes unlimited free delivery, 10% cashback on every order, VIP invites, and early access to new chefs. ${region === "NG" ? "It costs ₦5,000/mo or ₦48,000/yr." : "It costs £9.99/mo or £95.88/yr."} It is paid from your wallet when you subscribe and does not renew automatically.`,
         actions: [{ label: "See plans", to: "/subscription" }],

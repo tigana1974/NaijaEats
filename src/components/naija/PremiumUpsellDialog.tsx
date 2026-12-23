@@ -14,6 +14,7 @@ import {
   dismissUpsell,
   bumpUpsellSeen,
   PLAN_EVENT,
+  NAIJA_ONE_ON_SALE,
 } from "@/lib/premium";
 
 /**
@@ -30,6 +31,7 @@ export function PremiumUpsellDialog() {
 
   useEffect(() => {
     setMounted(true);
+    if (!NAIJA_ONE_ON_SALE) return;
     // Never fire on the subscription page or wallet flows.
     if (
       path.startsWith("/subscription") ||
@@ -241,6 +243,8 @@ export function PremiumAccountBanner() {
       </Link>
     );
   }
+
+  if (!NAIJA_ONE_ON_SALE) return null;
 
   return (
     <Link

@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { useRef, useState } from "react";
 import { AvatarCropDialog } from "@/components/naija/AvatarCropDialog";
 import { PremiumAccountBanner } from "@/components/naija/PremiumUpsellDialog";
+import { NAIJA_ONE_ON_SALE } from "@/lib/premium";
 import { clearAllLocalUsernames, loadLocalUsername } from "@/lib/username";
 
 export const Route = createFileRoute("/_authenticated/account")({
@@ -147,7 +148,7 @@ function AccountPage() {
       label: "Naija One",
       Icon: Sparkles,
       to: "/subscription",
-      hint: "Free delivery, cashback, VIP",
+      hint: NAIJA_ONE_ON_SALE ? "Free delivery, cashback, VIP" : "Not on sale right now",
     },
     { label: "Settings", Icon: Settings, to: "/settings" },
     { label: "Help & Support", Icon: HelpCircle, to: "/help" },
@@ -270,7 +271,7 @@ function AccountPage() {
 
             <ul className="grid gap-3 sm:grid-cols-2">
               {menuItems.map(({ label, Icon, to, hint }) => {
-                const isPremium = to === "/subscription";
+                const isPremium = NAIJA_ONE_ON_SALE && to === "/subscription";
                 const inner = (
                   <div
                     className={`flex h-full items-center gap-4 rounded-lg border px-4 py-4 transition ${

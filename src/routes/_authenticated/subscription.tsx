@@ -38,6 +38,7 @@ import {
   type CustomerPlan,
   type BillingRegion,
   type BillingCadence,
+  NAIJA_ONE_ON_SALE,
 } from "@/lib/premium";
 import { useWalletPin } from "@/hooks/useWalletPin";
 import { offerPlatter } from "@/assets/landing-images";
@@ -350,6 +351,13 @@ function SubscriptionPage() {
           </div>
         </div>
 
+        {!NAIJA_ONE_ON_SALE && (
+          <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <strong>Naija One isn't on sale right now.</strong> We're still getting its benefits
+            ready, so you can't subscribe yet.
+          </div>
+        )}
+
         {/* Plans */}
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
           {PLANS.map((plan) => (
@@ -630,6 +638,7 @@ function PlanCard({
         : price.toLocaleString();
   const isFree = price === 0;
   const featured = plan.featured;
+  const paused = !NAIJA_ONE_ON_SALE && !isFree && !isCurrent;
 
   return (
     <div
@@ -707,9 +716,9 @@ function PlanCard({
 
       <button
         onClick={onSelect}
-        disabled={isCurrent}
+        disabled={isCurrent || paused}
         className={`mt-6 inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-lg text-sm font-bold transition-all ${
-          isCurrent
+          isCurrent || paused
             ? "bg-zinc-100 text-zinc-500 cursor-default"
             : featured
               ? "bg-[#171714] text-white hover:bg-black active:scale-[0.99]"
@@ -722,6 +731,8 @@ function PlanCard({
           <>
             <Check className="h-4 w-4" strokeWidth={3} /> Current plan
           </>
+        ) : paused ? (
+          "Not on sale right now"
         ) : isFree ? (
           <>
             Switch to Basic <ArrowRight className="h-4 w-4" />

@@ -15,6 +15,12 @@ export type CustomerPlan = "basic" | "naija_one";
 export type BillingRegion = "NG" | "UK";
 export type BillingCadence = "monthly" | "yearly";
 
+/**
+ * Naija One sales are paused: free delivery and cashback are not applied to
+ * orders yet, so nobody should be charged for them. Set to true once they are.
+ */
+export const NAIJA_ONE_ON_SALE: boolean = false;
+
 const PLAN_KEY = "naijaeats.customer.plan.v2";
 const DISMISS_KEY = "naijaeats.customer.upsell.dismissed.v1";
 const SEEN_KEY = "naijaeats.customer.upsell.seen.v1";
@@ -63,6 +69,7 @@ export function loadCustomerPlan(): CustomerPlan {
 
 /** Buy (or extend) Naija One from the wallet. Price is fixed server-side. */
 export async function purchasePremium(cadence: BillingCadence, region: BillingRegion): Promise<void> {
+  if (!NAIJA_ONE_ON_SALE) throw new Error("Naija One isn't available to buy right now.");
   const { error } = await (supabase as any).rpc("purchase_premium", {
     p_cadence: cadence,
     p_region: region,
