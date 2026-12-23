@@ -3,7 +3,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/hooks/useCart";
-import { ShoppingBag, Bell, MessageCircle, X } from "lucide-react";
+import { ShoppingBag, Bell, MessageCircle, X } from "@/components/icons";
 import {
   PiSquaresFourDuotone,
   PiClipboardTextDuotone,
@@ -30,7 +30,7 @@ import {
   PiChefHatDuotone,
   PiCrownDuotone,
   PiSparkleDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";

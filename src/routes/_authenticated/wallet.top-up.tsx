@@ -12,14 +12,14 @@ import {
   Lock,
   ArrowRight,
   CheckCircle2,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   PiCreditCardDuotone,
   PiBankDuotone,
   PiDeviceMobileSpeakerDuotone,
   PiWalletDuotone,
   PiConfettiDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import { toast } from "sonner";
 import { loadWallet, WALLET_EVENT } from "@/lib/wallet";
 import { useServerFn } from "@tanstack/react-start";

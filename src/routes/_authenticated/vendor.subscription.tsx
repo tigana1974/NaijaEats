@@ -16,7 +16,7 @@ import {
   Zap,
   Crown,
   Rocket,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   PiStorefrontDuotone,
   PiHeadsetDuotone,
@@ -30,7 +30,7 @@ import {
   PiUsersThreeDuotone,
   PiTruckDuotone,
   PiClockDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 
 export const Route = createFileRoute("/_authenticated/vendor/subscription")({
   component: SubscriptionPage,

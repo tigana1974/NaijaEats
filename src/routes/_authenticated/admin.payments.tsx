@@ -17,7 +17,7 @@ import {
   formatMoney,
   uberBtn
 } from "@/components/admin/AdminUI";
-import { CreditCard, AlertOctagon, RotateCcw, ReceiptText, RefreshCcw } from "lucide-react";
+import { CreditCard, AlertOctagon, RotateCcw, ReceiptText, RefreshCcw } from "@/components/icons";
 
 export const Route = createFileRoute("/_authenticated/admin/payments")({
   component: AdminPayments,

@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { ChevronLeft, Mail, MessageCircle, Phone } from "lucide-react";
+import { ChevronLeft, Mail, MessageCircle, Phone } from "@/components/icons";
 import { useState } from "react";
 import { toast } from "sonner";
 

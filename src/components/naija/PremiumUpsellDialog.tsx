@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { X, Sparkles, ArrowRight, Check } from "lucide-react";
+import { X, Sparkles, ArrowRight, Check } from "@/components/icons";
 import {
   PiTruckDuotone,
   PiPercentDuotone,
   PiGiftDuotone,
   PiCrownDuotone,
   PiConfettiDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import {
   loadCustomerPlan,
   isUpsellDismissed,

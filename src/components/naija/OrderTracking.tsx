@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, Marker, CircleMarker, Polyline } from "react-leaflet";
 import { Icon as LeafletIcon } from "leaflet";
-import { ChefHat, Bike, PackageCheck, ClipboardCheck, Soup, ShoppingBag } from "lucide-react";
+import { ChefHat, Bike, PackageCheck, ClipboardCheck, Soup, ShoppingBag } from "@/components/icons";
 import "leaflet/dist/leaflet.css";
 
 /**

@@ -12,14 +12,18 @@ import {
   TicketPercent,
   Check,
   CalendarClock,
-} from "lucide-react";
+} from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useCart, type Cart } from "@/hooks/useCart";
-import { loadWallet, walletPayOrder } from "@/lib/wallet";
+import { refreshWallet, walletPayOrder } from "@/lib/wallet";
 import { geocodeAddress, haversineM } from "@/lib/geo";
 import { RoleShell } from "@/components/naija/RoleShell";
 import { QuantityStepper } from "@/components/naija/customer-ui";
 import { toast } from "sonner";
+import { AnimatePresence, motion } from "motion/react";
+import { PlateTumble } from "@/components/motion/PlateTumble";
+import { CountUp } from "@/components/motion/CountUp";
+import { celebrate } from "@/components/motion/celebrate";
 
 export const Route = createFileRoute("/_authenticated/cart")({
   component: CartPage,
@@ -247,7 +251,7 @@ function CartPage() {
         return;
       }
 
-      const w = loadWallet();
+      const w = await refreshWallet();
       if (w.balance < grandTotal) {
         toast.error("Insufficient wallet balance. Please top up your wallet.");
         navigate({ to: "/wallet" });
@@ -281,7 +285,10 @@ function CartPage() {
         await walletPayOrder(orderId);
       }
 
-      toast.success(`${orderIds.length} order${orderIds.length > 1 ? "s" : ""} paid from wallet`);
+      celebrate({
+        title: orderIds.length > 1 ? `${orderIds.length} orders placed` : "Order placed",
+        body: "Paid from your wallet. The kitchen has it now.",
+      });
       navigate({ to: "/orders" });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not place order");
@@ -299,9 +306,8 @@ function CartPage() {
       containerClassName="mx-auto w-full max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:pb-16"
     >
       {vendorCarts.length === 0 ? (
-        <div className="mx-auto mt-12 max-w-2xl rounded-lg border border-dashed border-border bg-muted/30 p-10 text-center">
-          <ShoppingCart className="mx-auto h-10 w-10 text-muted-foreground" />
-          <h2 className="font-display text-xl mt-3">Your cart is empty</h2>
+        <div className="relative mx-auto mt-4 max-w-2xl overflow-hidden rounded-lg bg-muted/50 pt-12 text-center">
+          <h2 className="font-display text-3xl font-semibold tracking-tight">Your cart is empty</h2>
           <p className="text-sm text-muted-foreground mt-1">
             Browse vendors and add something delicious.
           </p>
@@ -311,6 +317,7 @@ function CartPage() {
           >
             Browse vendors
           </Link>
+          <PlateTumble className="mt-2 h-64 sm:h-72" />
         </div>
       ) : (
         <div className="grid gap-6 pb-44 lg:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.65fr)] lg:items-start lg:pb-8">
@@ -382,8 +389,15 @@ function CartPage() {
 
                   {/* Items */}
                   <div className="divide-y divide-border">
+                    <AnimatePresence initial={false}>
                     {cart.items.map((item) => (
-                      <div key={item.menuItemId} className="flex items-center gap-3 p-3.5 sm:p-4">
+                      <motion.div
+                        key={item.menuItemId}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                        className="overflow-hidden"
+                      >
+                      <div className="flex items-center gap-3 p-3.5 sm:p-4">
                         <div className="h-16 w-16 shrink-0 rounded-lg bg-muted overflow-hidden ring-1 ring-border">
                           {item.imageUrl && (
                             <img
@@ -426,7 +440,9 @@ function CartPage() {
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
+                      </motion.div>
                     ))}
+                    </AnimatePresence>
                   </div>
 
                   {/* Vendor mini-summary — inline, no checkout button */}
@@ -645,7 +661,11 @@ function CartPage() {
               <div className="relative flex items-center justify-between pt-3 mt-2 border-t border-white/10">
                 <span className="font-bold text-white">Grand total</span>
                 <span className="font-display text-3xl font-semibold tabular-nums text-[#f0bd43]">
-                  {fmtWith(grandTotal, primaryCurrency)}
+                  <CountUp
+                    key={primaryCurrency}
+                    value={grandTotal}
+                    format={(n) => fmtWith(n, primaryCurrency)}
+                  />
                 </span>
               </div>
               {outOfRangeVendors.length > 0 && (

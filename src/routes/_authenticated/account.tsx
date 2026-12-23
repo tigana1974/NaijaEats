@@ -15,7 +15,7 @@ import {
   ChevronRight,
   Camera,
   Sparkles,
-} from "lucide-react";
+} from "@/components/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import { useRef, useState } from "react";

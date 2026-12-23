@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "@/hooks/useCart";
 import { SplashScreen } from "@/components/naija/SplashScreen";
+import { CelebrationHost } from "@/components/motion/CelebrationHost";
 import { supabase } from "@/integrations/supabase/client";
 import { clearAllLocalUsernames } from "@/lib/username";
 import { ThemeProvider } from "@/hooks/useTheme";
@@ -176,6 +177,7 @@ function RootComponent() {
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
           <Toaster richColors position="top-center" />
+          <CelebrationHost />
           <SplashScreen />
         </CartProvider>
       </ThemeProvider>

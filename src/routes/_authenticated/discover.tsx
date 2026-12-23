@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 import {
   IoAdd,
   IoSearch,
@@ -9,8 +9,8 @@ import {
   IoTimeOutline,
   IoBicycleOutline,
   IoLocationOutline,
-} from "react-icons/io5";
-import { PiChefHatDuotone, PiStorefrontDuotone, PiBasketDuotone } from "react-icons/pi";
+} from "@/components/icons";
+import { PiChefHatDuotone, PiStorefrontDuotone, PiBasketDuotone } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyProfile } from "@/hooks/useMyProfile";
 import { CustomerLocationHeader, CustomerShell } from "@/components/naija/CustomerShell";
@@ -28,6 +28,9 @@ import { useCountry, hasStoredCountry } from "@/hooks/useCountry";
 import { useNearbyVendors, formatDistance } from "@/hooks/useNearbyVendors";
 import { useDeliveryLocation } from "@/hooks/useDeliveryLocation";
 import { toast } from "sonner";
+import { SwiperRail } from "@/components/motion/SwiperRail";
+import { flyToCart } from "@/components/motion/flyToCart";
+import { useTypedPlaceholder } from "@/components/motion/useTypedPlaceholder";
 
 /**
  * Customer Home / Discover — Uber Eats-style layout.
@@ -90,11 +93,20 @@ function CategoryThumb({ photo, emoji }: { photo?: string | null; emoji: string 
   );
 }
 
+const SEARCH_EXAMPLES = [
+  "Search jollof rice",
+  "Search suya near me",
+  "Search egusi soup",
+  "Search plantain and yam",
+];
+
 function DiscoverPage() {
   const { data: profile } = useMyProfile();
   const { addItem } = useCart();
   const navigate = useNavigate();
   const [searchDraft, setSearchDraft] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+  useTypedPlaceholder(searchRef, SEARCH_EXAMPLES);
 
   const [country, setCountry] = useCountry();
   useEffect(() => {
@@ -273,6 +285,7 @@ function DiscoverPage() {
               <IoSearch className="h-5 w-5" />
             </button>
             <input
+              ref={searchRef}
               value={searchDraft}
               onChange={(e) => setSearchDraft(e.target.value)}
               type="search"
@@ -296,7 +309,7 @@ function DiscoverPage() {
                   key={c.id}
                   type="button"
                   onClick={() => setCategory(active ? "all" : c.id)}
-                  className="flex shrink-0 flex-col items-center gap-2 px-2 py-1 transition"
+                  className="flex shrink-0 flex-col items-center gap-2 px-2 py-1"
                   aria-pressed={active}
                 >
                   <span
@@ -573,6 +586,7 @@ function HomeFoodCard({
           onClick={(event) => {
             event.preventDefault();
             event.stopPropagation();
+            void flyToCart(event.currentTarget, imageUrl);
             onAdd();
           }}
           className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white text-[var(--brand-clay)] shadow-lg transition hover:bg-[var(--brand-clay)] hover:text-white"
@@ -630,19 +644,17 @@ function PromoCarousel({ country }: { country: "NG" | "UK" }) {
     },
   ];
   return (
-    <section>
-      <div className="flex items-end justify-between gap-3">
-        <RailHeader title="Made for your day" />
-        <span className="hidden text-xs font-semibold text-muted-foreground sm:block">
-          Swipe to explore
-        </span>
-      </div>
-      <div className="-mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden">
-        {banners.map((banner) => (
+    <SwiperRail
+      label="Made for your day"
+      header={<RailHeader title="Made for your day" />}
+      slideClassName="!w-[86%] sm:!w-[440px]"
+      items={banners.map((banner) => ({
+        key: banner.id,
+        node: (
           <Link
-            key={banner.id}
             to={banner.to}
-            className={`group relative flex min-h-[210px] w-[88%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-lg p-5 sm:w-[440px] sm:p-6 ${banner.className}`}
+            draggable={false}
+            className={`group relative flex min-h-[210px] w-full flex-col justify-end overflow-hidden rounded-lg p-5 sm:p-6 ${banner.className}`}
           >
             <img
               src={banner.image}
@@ -664,9 +676,9 @@ function PromoCarousel({ country }: { country: "NG" | "UK" }) {
               </span>
             </div>
           </Link>
-        ))}
-      </div>
-    </section>
+        ),
+      }))}
+    />
   );
 }
 
@@ -685,37 +697,25 @@ function VendorRail({
   symbol: (c: string) => string;
   country: "NG" | "UK";
 }) {
-  const railRef = useRef<HTMLDivElement>(null);
-  const scrollBy = (dir: 1 | -1) => {
-    railRef.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
-  };
+  if (!loading && vendors.length > 0) {
+    return (
+      <SwiperRail
+        label={title}
+        header={<RailHeader title={title} />}
+        slideClassName="!w-[290px] sm:!w-[350px]"
+        items={vendors.map((v: any) => ({
+          key: v.id,
+          node: <UberVendorCard v={v} symbol={symbol} />,
+        }))}
+      />
+    );
+  }
 
   return (
     <section>
-      <div className="flex items-center justify-between gap-3">
-        <RailHeader title={title} />
-        <div className="hidden md:flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => scrollBy(-1)}
-            aria-label="Scroll back"
-            className="grid h-9 w-9 place-items-center rounded-full bg-muted hover:bg-muted/70 transition"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollBy(1)}
-            aria-label="Scroll forward"
-            className="grid h-9 w-9 place-items-center rounded-full bg-muted hover:bg-muted/70 transition"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-
+      <RailHeader title={title} />
       {loading ? (
-        <div className="mt-3 flex gap-4 overflow-hidden">
+        <div className="mt-4 flex gap-4 overflow-hidden">
           {Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
@@ -723,22 +723,11 @@ function VendorRail({
             />
           ))}
         </div>
-      ) : vendors.length === 0 ? (
+      ) : (
         <EmptyState
           title="No featured vendors yet"
           hint={`Naija Eats is growing in ${country === "NG" ? "Nigeria" : "the UK"} — check back soon.`}
         />
-      ) : (
-        <div
-          ref={railRef}
-          className="mt-4 -mx-4 flex gap-4 overflow-x-auto snap-x px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden"
-        >
-          {vendors.map((v: any) => (
-            <div key={v.id} className="snap-start shrink-0 w-[290px] sm:w-[350px]">
-              <UberVendorCard v={v} symbol={symbol} />
-            </div>
-          ))}
-        </div>
       )}
     </section>
   );

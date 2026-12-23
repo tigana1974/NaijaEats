@@ -16,7 +16,7 @@ import {
   UberStatus,
   formatMoney
 } from "@/components/admin/AdminUI";
-import { ReceiptText, PercentCircle, Truck, Building2, Search, ArrowRight } from "lucide-react";
+import { ReceiptText, PercentCircle, Truck, Building2, Search, ArrowRight } from "@/components/icons";
 import { format } from "date-fns";
 
 export const Route = createFileRoute("/_authenticated/admin/payouts-orders")({

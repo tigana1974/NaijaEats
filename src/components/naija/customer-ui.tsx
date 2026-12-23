@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { IoStar, IoTime, IoLocation, IoRemove, IoAdd, IoFlame } from "react-icons/io5";
+import { RollingNumber } from "@/components/motion/RollingNumber";
+import { flyToCart } from "@/components/motion/flyToCart";
+import { IoStar, IoTime, IoLocation, IoRemove, IoAdd, IoFlame } from "@/components/icons";
 
 /* ─── Category Chips ─────────────────────────────────────────────── */
 
@@ -166,6 +168,7 @@ export function FoodCard({
               if (onAdd) {
                 e.preventDefault();
                 e.stopPropagation();
+                void flyToCart(e.currentTarget, imageUrl);
                 onAdd(e);
               }
             }}
@@ -321,7 +324,7 @@ export function QuantityStepper({
         <IoRemove className={iconSize} />
       </button>
       <span className={`text-center font-extrabold text-zinc-900 tabular-nums ${size === "lg" ? "text-base min-w-[24px]" : "text-sm min-w-[16px]"}`}>
-        {value}
+        <RollingNumber value={value} />
       </span>
       <button
         type="button"

@@ -11,14 +11,14 @@ import {
   Settings,
   LayoutGrid,
   ArrowRight,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   PiStorefrontDuotone,
   PiForkKnifeDuotone,
   PiBasketDuotone,
   PiCookingPotDuotone,
   PiCircleDashedDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useVendorStore } from "@/hooks/useVendorStore";
 

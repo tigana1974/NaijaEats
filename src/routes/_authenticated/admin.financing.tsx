@@ -16,7 +16,7 @@ import {
   uberBtn,
   formatMoney
 } from "@/components/admin/AdminUI";
-import { HandCoins, Gauge, TrendingUp, FileText, CheckCircle, XCircle, Plus } from "lucide-react";
+import { HandCoins, Gauge, TrendingUp, FileText, CheckCircle, XCircle, Plus } from "@/components/icons";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import {

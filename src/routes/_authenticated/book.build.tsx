@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { RoleShell } from "@/components/naija/RoleShell";
-import { ArrowLeft, ArrowRight, Sparkles, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Sparkles, Check } from "@/components/icons";
 import {
   PiLeafDuotone,
   PiEggDuotone,
@@ -15,7 +15,7 @@ import {
   PiMoonStarsDuotone,
   PiForkKnifeDuotone,
   PiCoffeeDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/book/build")({

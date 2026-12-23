@@ -12,7 +12,7 @@ import {
   ChevronUp,
   Zap,
   Crown,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   PiTruckDuotone,
   PiPercentDuotone,
@@ -27,7 +27,7 @@ import {
   PiGiftDuotone,
   PiCrownDuotone,
   PiForkKnifeDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import { toast } from "sonner";
 import {
   loadCustomerPlan,

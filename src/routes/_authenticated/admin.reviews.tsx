@@ -16,7 +16,7 @@ import {
   UberTd,
   UberStatus,
 } from "@/components/admin/AdminUI";
-import { MessageSquare, Star, ThumbsDown, ShieldAlert, CheckCircle2, XCircle } from "lucide-react";
+import { MessageSquare, Star, ThumbsDown, ShieldAlert, CheckCircle2, XCircle } from "@/components/icons";
 import { toast } from "sonner";
 import { exportCsv } from "@/lib/csv";
 

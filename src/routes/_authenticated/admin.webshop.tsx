@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { PageHeader, PageBody, Card, CardHeader, TableWrap, Thead, Th, Tr, Td } from "@/components/admin/AdminUI";
-import { Globe, Link2, Copy, ExternalLink } from "lucide-react";
+import { Globe, Link2, Copy, ExternalLink } from "@/components/icons";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/webshop")({

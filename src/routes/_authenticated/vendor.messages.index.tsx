@@ -5,8 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/naija/AppShell";
 import { useMyRole } from "@/hooks/useMyRole";
 import { useVendorStore } from "@/hooks/useVendorStore";
-import { ArrowLeft, Search, X } from "lucide-react";
-import { PiChatCircleDotsDuotone, PiUserCircleDuotone, PiMicrophoneDuotone, PiReceiptDuotone, PiImageDuotone, PiPaperclipDuotone } from "react-icons/pi";
+import { ArrowLeft, Search, X } from "@/components/icons";
+import { PiChatCircleDotsDuotone, PiUserCircleDuotone, PiMicrophoneDuotone, PiReceiptDuotone, PiImageDuotone, PiPaperclipDuotone } from "@/components/icons";
 import { messagePreview, type PreviewIcon } from "@/lib/chatPreview";
 
 export const Route = createFileRoute("/_authenticated/vendor/messages/")({

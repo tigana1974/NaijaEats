@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { RoleShell } from "@/components/naija/RoleShell";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, Bell, Sun, Moon, Monitor, Globe, KeyRound, Trash2 } from "lucide-react";
+import { ChevronLeft, Bell, Sun, Moon, Monitor, Globe, KeyRound, Trash2 } from "@/components/icons";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";

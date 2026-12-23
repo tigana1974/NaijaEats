@@ -6,7 +6,7 @@ import { AppShell } from "@/components/naija/AppShell";
 import { useMyRole } from "@/hooks/useMyRole";
 import { useVendorStore } from "@/hooks/useVendorStore";
 import { toast } from "sonner";
-import { Wallet, Banknote, Clock, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { Wallet, Banknote, Clock, CheckCircle2, XCircle, Loader2 } from "@/components/icons";
 
 export const Route = createFileRoute("/_authenticated/vendor/earnings")({
   component: VendorEarnings,

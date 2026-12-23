@@ -8,7 +8,7 @@ import { useMyProfile } from "@/hooks/useMyProfile";
 import { useRiderOnline, useRiderVerification } from "@/hooks/useRiderStatus";
 import { RiderVerificationBanner } from "@/components/naija/RiderVerificationBanner";
 import { toast } from "sonner";
-import { Package, MapPin, Store, Moon, Bike } from "lucide-react";
+import { Package, MapPin, Store, Moon, Bike } from "@/components/icons";
 
 export const Route = createFileRoute("/_authenticated/rider/available")({
   component: AvailableJobs,

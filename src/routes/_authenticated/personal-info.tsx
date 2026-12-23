@@ -5,7 +5,7 @@ import { RoleShell } from "@/components/naija/RoleShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ChevronLeft, Check, X, AtSign, Loader2 } from "lucide-react";
+import { ChevronLeft, Check, X, AtSign, Loader2 } from "@/components/icons";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {

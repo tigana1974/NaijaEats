@@ -15,7 +15,7 @@ import {
   UberStatus,
   uberBtn,
 } from "@/components/admin/AdminUI";
-import { Send, Mail, MessageCircle, PieChart, Plus, Users, Calendar, ChevronDown, Bell } from "lucide-react";
+import { Send, Mail, MessageCircle, PieChart, Plus, Users, Calendar, ChevronDown, Bell } from "@/components/icons";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import {

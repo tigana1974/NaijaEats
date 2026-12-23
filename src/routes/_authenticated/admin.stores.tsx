@@ -27,7 +27,7 @@ import {
   UberStatus,
   uberBtn,
 } from "@/components/admin/AdminUI";
-import { Plus, MoreHorizontal, CheckCircle, Ban, XCircle } from "lucide-react";
+import { Plus, MoreHorizontal, CheckCircle, Ban, XCircle } from "@/components/icons";
 import { exportCsv } from "@/lib/csv";
 
 export const Route = createFileRoute("/_authenticated/admin/stores")({

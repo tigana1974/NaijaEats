@@ -28,7 +28,7 @@ import {
   uberBtn,
   formatMoney,
 } from "@/components/admin/AdminUI";
-import { RefreshCcw, Plus, MoreHorizontal, CheckCircle, Ban, XCircle, RotateCcw } from "lucide-react";
+import { RefreshCcw, Plus, MoreHorizontal, CheckCircle, Ban, XCircle, RotateCcw } from "@/components/icons";
 import { exportCsv } from "@/lib/csv";
 
 export const Route = createFileRoute("/_authenticated/admin/orders")({

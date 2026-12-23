@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/naija/Logo";
+import { announceSplashExit } from "@/components/motion/env";
 
 /**
  * Branded Naija Eats splash screen. Shows on first mount, then fades out.
@@ -21,7 +22,10 @@ export function SplashScreen({ minDurationMs = 1400 }: { minDurationMs?: number 
       setPhase("gone");
       return;
     }
-    const exit = window.setTimeout(() => setPhase("exit"), minDurationMs);
+    const exit = window.setTimeout(() => {
+      setPhase("exit");
+      announceSplashExit();
+    }, minDurationMs);
     const gone = window.setTimeout(() => {
       setPhase("gone");
       if (typeof window !== "undefined") sessionStorage.setItem("naijaeats.splash.shown", "1");

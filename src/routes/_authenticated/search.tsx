@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Search as SearchIcon, ArrowLeft, Utensils, Store, X, MapPin } from "lucide-react";
+import { Search as SearchIcon, ArrowLeft, Utensils, Store, X, MapPin } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyProfile } from "@/hooks/useMyProfile";
 import { CustomerShell } from "@/components/naija/CustomerShell";

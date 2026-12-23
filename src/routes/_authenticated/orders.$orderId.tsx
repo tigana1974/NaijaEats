@@ -1,13 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ChevronLeft, CreditCard, ChevronDown, ChevronUp, Bike, ShoppingCart, MessageCircle } from "lucide-react";
+import { ChevronLeft, CreditCard, ChevronDown, ChevronUp, Bike, ShoppingCart, MessageCircle } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
-import { loadWallet, walletPayOrder } from "@/lib/wallet";
+import { refreshWallet, walletPayOrder } from "@/lib/wallet";
 import { printHtml } from "@/lib/csv";
 import { OrderStatusTracker, statusHeadlineFor } from "@/components/naija/OrderTracking";
 import { LiveOrderMap } from "@/components/naija/LiveOrderMap";
 import { toast } from "sonner";
+import { OrderJourney } from "@/components/motion/OrderJourney";
+import { celebrate } from "@/components/motion/celebrate";
 
 export const Route = createFileRoute("/_authenticated/orders/$orderId")({
   component: OrderDetailPage,
@@ -56,17 +58,17 @@ function OrderDetailPage() {
 
   const payNow = async () => {
     if (!data) return;
-    const w = loadWallet();
-    if (w.balance < data.total) {
-      toast.error("Insufficient wallet balance. Please top up your wallet.");
-      return;
-    }
-
     setPaying(true);
     try {
+      const w = await refreshWallet();
+      if (w.balance < data.total) {
+        toast.error("Insufficient wallet balance. Please top up your wallet.");
+        return;
+      }
+
       await walletPayOrder(orderId);
 
-      toast.success("Paid successfully from wallet");
+      celebrate({ title: "Payment received", body: "Your order is with the kitchen." });
       qc.invalidateQueries({ queryKey: ["order-detail", orderId] });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not complete payment");
@@ -212,7 +214,8 @@ function OrderDetailPage() {
 
           {/* Pill-shaped progress timeline */}
           {!isCancelled && (
-            <div className="px-4 pt-4 pb-3">
+            <div className="px-4 pt-2 pb-3">
+              <OrderJourney status={data.status} />
               <OrderStatusTracker status={data.status} />
             </div>
           )}
@@ -247,7 +250,7 @@ function OrderDetailPage() {
 
           {/* Collapsible details */}
           {detailsOpen && (
-            <div className="px-5 pb-5 space-y-4 max-h-[55vh] overflow-y-auto">
+            <div className="px-5 pb-5 space-y-4 max-h-[42vh] overflow-y-auto">
               {isCancelled && (
                 <div className="rounded-2xl bg-zinc-100 p-4 text-center text-sm font-semibold">
                   This order was cancelled.

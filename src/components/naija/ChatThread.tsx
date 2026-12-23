@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { Send, X, Check, CheckCheck, Smile, Square } from "lucide-react";
+import { Send, X, Check, CheckCheck, Smile, Square } from "@/components/icons";
 import {
   PiPlusDuotone,
   PiImagesDuotone,
@@ -11,7 +11,7 @@ import {
   PiMicrophoneDuotone,
   PiCameraDuotone,
   PiCurrencyNgnDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import { toast } from "sonner";
 import { loadWallet, sendToUser, walletCharge } from "@/lib/wallet";
 import { useDrawerOpen } from "@/hooks/useDrawerOpen";

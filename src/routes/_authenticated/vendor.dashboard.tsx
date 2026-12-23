@@ -13,7 +13,7 @@ import {
   PiBasketDuotone,
   PiCalendarCheckDuotone,
   PiTimerDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 
 export const Route = createFileRoute("/_authenticated/vendor/dashboard")({
   component: VendorDashboard,

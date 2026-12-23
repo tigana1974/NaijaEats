@@ -17,7 +17,7 @@ import {
   uberBtn,
   formatMoney,
 } from "@/components/admin/AdminUI";
-import { Send } from "lucide-react";
+import { Send } from "@/components/icons";
 import { toast } from "sonner";
 import { exportCsv } from "@/lib/csv";
 import {

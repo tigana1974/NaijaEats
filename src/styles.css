@@ -193,6 +193,50 @@
   }
 }
 
+/* Interaction feel. The press sits in the base layer so any utility can win. */
+@layer base {
+  :root {
+    --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  button:not(:disabled) {
+    transition: scale 160ms var(--ease-out-strong);
+  }
+  button:not(:disabled, [role="switch"], [role="slider"], [role="tab"], [role="checkbox"], [role="radio"]):active {
+    scale: 0.975;
+  }
+
+  :where(a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--brand-clay);
+    outline-offset: 2px;
+  }
+
+  button, a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Opacity only: a transform here would unpin fixed bars inside the page. */
+@keyframes page-enter {
+  from { opacity: 0; }
+}
+.page-enter {
+  animation: page-enter 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+  .animate-marquee-ltr,
+  .animate-pulse,
+  [class*="animate-splash"] {
+    animation: none !important;
+  }
+}
+
 @utility bg-app-gradient {
   background: 
     radial-gradient(circle at top right, rgba(255, 215, 195, 0.6) 0%, transparent 50%),

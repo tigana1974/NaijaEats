@@ -14,8 +14,8 @@ import {
   Utensils,
   Star,
   MapPin,
-} from "lucide-react";
-import { IoFlame } from "react-icons/io5";
+} from "@/components/icons";
+import { IoFlame } from "@/components/icons";
 import {
   PiCoffeeDuotone,
   PiForkKnifeDuotone,
@@ -27,14 +27,14 @@ import {
   PiPlusCircleDuotone,
   PiWalletDuotone,
   PiChefHatDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import { toast } from "sonner";
 import { loadWallet, walletCharge } from "@/lib/wallet";
 import { useCountry } from "@/hooks/useCountry";
 import { useDrawerOpen } from "@/hooks/useDrawerOpen";
 import { dishJollof, illusChef } from "@/assets/landing-images";
 
-export const Route = createFileRoute("/_authenticated/book")({
+export const Route = createFileRoute("/_authenticated/book/")({
   component: BookPage,
 });
 

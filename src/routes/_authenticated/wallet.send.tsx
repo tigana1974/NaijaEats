@@ -14,9 +14,9 @@ import {
   CheckCircle2,
   UserPlus,
   X,
-} from "lucide-react";
-import { PiWalletDuotone, PiUserCircleDuotone, PiPaperPlaneTiltDuotone, PiLightningDuotone } from "react-icons/pi";
-import { AtSign } from "lucide-react";
+} from "@/components/icons";
+import { PiWalletDuotone, PiUserCircleDuotone, PiPaperPlaneTiltDuotone, PiLightningDuotone } from "@/components/icons";
+import { AtSign } from "@/components/icons";
 import { toast } from "sonner";
 import {
   loadWallet,

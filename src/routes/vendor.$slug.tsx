@@ -15,7 +15,7 @@ import {
   IoShareOutline,
   IoLeafOutline,
   IoSearch,
-} from "react-icons/io5";
+} from "@/components/icons";
 import {
   PiCheckCircleDuotone,
   PiMedalDuotone,
@@ -23,10 +23,12 @@ import {
   PiStorefrontDuotone,
   PiTruckDuotone,
   PiSealCheckDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/hooks/useCart";
+import { flyToCart } from "@/components/motion/flyToCart";
+import { RollingNumber } from "@/components/motion/RollingNumber";
 import { isFavorite, toggleFavorite } from "@/lib/favorites";
 import { chefPortrait, groceryMarket, restaurantDining } from "@/assets/landing-images";
 
@@ -227,13 +229,13 @@ function TopBar({
             <IoHeartOutline className="h-5 w-5" />
           )}
         </TopIconButton>
-        <div className="relative">
+        <div className="relative" data-cart-target>
           <TopIconButton to="/cart" ariaLabel="Cart" tone={tone}>
             <IoCartOutline className="h-6 w-6" />
           </TopIconButton>
           {itemCount > 0 && (
             <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--brand-clay)] px-1 text-[10px] font-bold text-white shadow-sm ring-2 ring-white">
-              {itemCount > 99 ? "99+" : itemCount}
+              <RollingNumber value={itemCount} />
             </span>
           )}
         </div>
@@ -862,7 +864,10 @@ function CartBar({ cartIsForThisVendor, itemCount, subtotal, fmt, tone = "clay" 
           className={`flex items-center justify-between gap-4 rounded-lg ${gradient} px-5 py-4 text-white shadow-2xl transition-transform hover:-translate-y-0.5 active:translate-y-0`}
         >
           <span className="inline-flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/20 backdrop-blur">
+            <span
+              data-cart-target
+              className="grid h-9 w-9 place-items-center rounded-xl bg-white/20 backdrop-blur"
+            >
               <IoCartOutline className="h-5 w-5" />
             </span>
             <span className="flex flex-col leading-tight">
@@ -887,6 +892,7 @@ function HorizontalFoodCard({ vendor, item, priceLabel }: any) {
   const quickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    void flyToCart(e.currentTarget, item.image_url);
     addItem(
       {
         id: vendor.id,
@@ -978,6 +984,7 @@ function GroceryCard({ vendor, item, priceLabel }: any) {
   const quickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    void flyToCart(e.currentTarget, item.image_url);
     addItem(
       {
         id: vendor.id,

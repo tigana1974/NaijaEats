@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ShieldAlert, ShieldCheck, Clock } from "lucide-react";
+import { ShieldAlert, ShieldCheck, Clock } from "@/components/icons";
 import type { RiderVerification } from "@/hooks/useRiderStatus";
 
 /**

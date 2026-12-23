@@ -16,7 +16,7 @@ import {
   uberBtn,
   formatMoney
 } from "@/components/admin/AdminUI";
-import { Megaphone, Eye, MousePointerClick, Wallet, Plus, Play, Pause, CheckCircle } from "lucide-react";
+import { Megaphone, Eye, MousePointerClick, Wallet, Plus, Play, Pause, CheckCircle } from "@/components/icons";
 import { toast } from "sonner";
 import {
   Sheet,

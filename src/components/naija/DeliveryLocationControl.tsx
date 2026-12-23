@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Crosshair, History, Loader2, MapPin, Search, Home } from "lucide-react";
+import { ChevronDown, Crosshair, History, Loader2, MapPin, Search, Home } from "@/components/icons";
 import { toast } from "sonner";
 
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";

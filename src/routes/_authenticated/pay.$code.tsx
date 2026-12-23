@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ChevronLeft, ShieldCheck, HandCoins } from "lucide-react";
+import { ChevronLeft, ShieldCheck, HandCoins } from "@/components/icons";
 import { RoleShell } from "@/components/naija/RoleShell";
 import { loadWallet, lookupRequest, payRequestByCode } from "@/lib/wallet";
 import { toast } from "sonner";

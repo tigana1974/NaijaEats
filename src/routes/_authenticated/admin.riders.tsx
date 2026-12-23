@@ -14,7 +14,7 @@ import {
   UberTd,
   uberBtn,
 } from "@/components/admin/AdminUI";
-import { MoreHorizontal, Plus } from "lucide-react";
+import { MoreHorizontal, Plus } from "@/components/icons";
 import { toast } from "sonner";
 import { REQUIRED_RIDER_DOCS } from "@/hooks/useRiderStatus";
 import { exportCsv } from "@/lib/csv";

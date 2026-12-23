@@ -25,18 +25,18 @@ import { Route as AuthenticatedRestaurantsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedReferralsRouteImport } from './routes/_authenticated/referrals'
 import { Route as AuthenticatedPersonalInfoRouteImport } from './routes/_authenticated/personal-info'
 import { Route as AuthenticatedPaymentMethodsRouteImport } from './routes/_authenticated/payment-methods'
-import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedHelpRouteImport } from './routes/_authenticated/help'
 import { Route as AuthenticatedGroceriesRouteImport } from './routes/_authenticated/groceries'
 import { Route as AuthenticatedDiscoverRouteImport } from './routes/_authenticated/discover'
 import { Route as AuthenticatedChefsRouteImport } from './routes/_authenticated/chefs'
 import { Route as AuthenticatedCartRouteImport } from './routes/_authenticated/cart'
-import { Route as AuthenticatedBookRouteImport } from './routes/_authenticated/book'
 import { Route as AuthenticatedAddressesRouteImport } from './routes/_authenticated/addresses'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedWalletIndexRouteImport } from './routes/_authenticated/wallet.index'
+import { Route as AuthenticatedOrdersIndexRouteImport } from './routes/_authenticated/orders.index'
 import { Route as AuthenticatedChatsIndexRouteImport } from './routes/_authenticated/chats.index'
+import { Route as AuthenticatedBookIndexRouteImport } from './routes/_authenticated/book.index'
 import { Route as ApiWebhooksStripeRouteImport } from './routes/api/webhooks/stripe'
 import { Route as ApiWebhooksPaystackRouteImport } from './routes/api/webhooks/paystack'
 import { Route as AuthenticatedWalletTopUpRouteImport } from './routes/_authenticated/wallet.top-up'
@@ -181,11 +181,6 @@ const AuthenticatedPaymentMethodsRoute =
     path: '/payment-methods',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedOrdersRoute = AuthenticatedOrdersRouteImport.update({
-  id: '/orders',
-  path: '/orders',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedNotificationsRoute =
   AuthenticatedNotificationsRouteImport.update({
     id: '/notifications',
@@ -217,11 +212,6 @@ const AuthenticatedCartRoute = AuthenticatedCartRouteImport.update({
   path: '/cart',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedBookRoute = AuthenticatedBookRouteImport.update({
-  id: '/book',
-  path: '/book',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedAddressesRoute = AuthenticatedAddressesRouteImport.update({
   id: '/addresses',
   path: '/addresses',
@@ -238,9 +228,20 @@ const AuthenticatedWalletIndexRoute =
     path: '/wallet/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedOrdersIndexRoute =
+  AuthenticatedOrdersIndexRouteImport.update({
+    id: '/orders/',
+    path: '/orders/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedChatsIndexRoute = AuthenticatedChatsIndexRouteImport.update({
   id: '/chats/',
   path: '/chats/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBookIndexRoute = AuthenticatedBookIndexRouteImport.update({
+  id: '/book/',
+  path: '/book/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ApiWebhooksStripeRoute = ApiWebhooksStripeRouteImport.update({
@@ -348,9 +349,9 @@ const AuthenticatedPayCodeRoute = AuthenticatedPayCodeRouteImport.update({
 } as any)
 const AuthenticatedOrdersOrderIdRoute =
   AuthenticatedOrdersOrderIdRouteImport.update({
-    id: '/$orderId',
-    path: '/$orderId',
-    getParentRoute: () => AuthenticatedOrdersRoute,
+    id: '/orders/$orderId',
+    path: '/orders/$orderId',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedInvoiceCodeRoute =
   AuthenticatedInvoiceCodeRouteImport.update({
@@ -365,9 +366,9 @@ const AuthenticatedChatsVendorIdRoute =
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedBookBuildRoute = AuthenticatedBookBuildRouteImport.update({
-  id: '/build',
-  path: '/build',
-  getParentRoute: () => AuthenticatedBookRoute,
+  id: '/book/build',
+  path: '/book/build',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAdminWebshopRoute =
   AuthenticatedAdminWebshopRouteImport.update({
@@ -599,14 +600,12 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/account': typeof AuthenticatedAccountRoute
   '/addresses': typeof AuthenticatedAddressesRoute
-  '/book': typeof AuthenticatedBookRouteWithChildren
   '/cart': typeof AuthenticatedCartRoute
   '/chefs': typeof AuthenticatedChefsRoute
   '/discover': typeof AuthenticatedDiscoverRoute
   '/groceries': typeof AuthenticatedGroceriesRoute
   '/help': typeof AuthenticatedHelpRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
-  '/orders': typeof AuthenticatedOrdersRouteWithChildren
   '/payment-methods': typeof AuthenticatedPaymentMethodsRoute
   '/personal-info': typeof AuthenticatedPersonalInfoRoute
   '/referrals': typeof AuthenticatedReferralsRoute
@@ -676,7 +675,9 @@ export interface FileRoutesByFullPath {
   '/wallet/top-up': typeof AuthenticatedWalletTopUpRoute
   '/api/webhooks/paystack': typeof ApiWebhooksPaystackRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
+  '/book/': typeof AuthenticatedBookIndexRoute
   '/chats/': typeof AuthenticatedChatsIndexRoute
+  '/orders/': typeof AuthenticatedOrdersIndexRoute
   '/wallet/': typeof AuthenticatedWalletIndexRoute
   '/vendor/messages/$conversationId': typeof AuthenticatedVendorMessagesConversationIdRoute
   '/vendor/$slug/item/$itemId': typeof VendorSlugItemItemIdRoute
@@ -688,14 +689,12 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/account': typeof AuthenticatedAccountRoute
   '/addresses': typeof AuthenticatedAddressesRoute
-  '/book': typeof AuthenticatedBookRouteWithChildren
   '/cart': typeof AuthenticatedCartRoute
   '/chefs': typeof AuthenticatedChefsRoute
   '/discover': typeof AuthenticatedDiscoverRoute
   '/groceries': typeof AuthenticatedGroceriesRoute
   '/help': typeof AuthenticatedHelpRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
-  '/orders': typeof AuthenticatedOrdersRouteWithChildren
   '/payment-methods': typeof AuthenticatedPaymentMethodsRoute
   '/personal-info': typeof AuthenticatedPersonalInfoRoute
   '/referrals': typeof AuthenticatedReferralsRoute
@@ -765,7 +764,9 @@ export interface FileRoutesByTo {
   '/wallet/top-up': typeof AuthenticatedWalletTopUpRoute
   '/api/webhooks/paystack': typeof ApiWebhooksPaystackRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
+  '/book': typeof AuthenticatedBookIndexRoute
   '/chats': typeof AuthenticatedChatsIndexRoute
+  '/orders': typeof AuthenticatedOrdersIndexRoute
   '/wallet': typeof AuthenticatedWalletIndexRoute
   '/vendor/messages/$conversationId': typeof AuthenticatedVendorMessagesConversationIdRoute
   '/vendor/$slug/item/$itemId': typeof VendorSlugItemItemIdRoute
@@ -779,14 +780,12 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/addresses': typeof AuthenticatedAddressesRoute
-  '/_authenticated/book': typeof AuthenticatedBookRouteWithChildren
   '/_authenticated/cart': typeof AuthenticatedCartRoute
   '/_authenticated/chefs': typeof AuthenticatedChefsRoute
   '/_authenticated/discover': typeof AuthenticatedDiscoverRoute
   '/_authenticated/groceries': typeof AuthenticatedGroceriesRoute
   '/_authenticated/help': typeof AuthenticatedHelpRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
-  '/_authenticated/orders': typeof AuthenticatedOrdersRouteWithChildren
   '/_authenticated/payment-methods': typeof AuthenticatedPaymentMethodsRoute
   '/_authenticated/personal-info': typeof AuthenticatedPersonalInfoRoute
   '/_authenticated/referrals': typeof AuthenticatedReferralsRoute
@@ -856,7 +855,9 @@ export interface FileRoutesById {
   '/_authenticated/wallet/top-up': typeof AuthenticatedWalletTopUpRoute
   '/api/webhooks/paystack': typeof ApiWebhooksPaystackRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
+  '/_authenticated/book/': typeof AuthenticatedBookIndexRoute
   '/_authenticated/chats/': typeof AuthenticatedChatsIndexRoute
+  '/_authenticated/orders/': typeof AuthenticatedOrdersIndexRoute
   '/_authenticated/wallet/': typeof AuthenticatedWalletIndexRoute
   '/_authenticated/vendor/messages/$conversationId': typeof AuthenticatedVendorMessagesConversationIdRoute
   '/vendor/$slug/item/$itemId': typeof VendorSlugItemItemIdRoute
@@ -870,14 +871,12 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/account'
     | '/addresses'
-    | '/book'
     | '/cart'
     | '/chefs'
     | '/discover'
     | '/groceries'
     | '/help'
     | '/notifications'
-    | '/orders'
     | '/payment-methods'
     | '/personal-info'
     | '/referrals'
@@ -947,7 +946,9 @@ export interface FileRouteTypes {
     | '/wallet/top-up'
     | '/api/webhooks/paystack'
     | '/api/webhooks/stripe'
+    | '/book/'
     | '/chats/'
+    | '/orders/'
     | '/wallet/'
     | '/vendor/messages/$conversationId'
     | '/vendor/$slug/item/$itemId'
@@ -959,14 +960,12 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/account'
     | '/addresses'
-    | '/book'
     | '/cart'
     | '/chefs'
     | '/discover'
     | '/groceries'
     | '/help'
     | '/notifications'
-    | '/orders'
     | '/payment-methods'
     | '/personal-info'
     | '/referrals'
@@ -1036,7 +1035,9 @@ export interface FileRouteTypes {
     | '/wallet/top-up'
     | '/api/webhooks/paystack'
     | '/api/webhooks/stripe'
+    | '/book'
     | '/chats'
+    | '/orders'
     | '/wallet'
     | '/vendor/messages/$conversationId'
     | '/vendor/$slug/item/$itemId'
@@ -1049,14 +1050,12 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/_authenticated/account'
     | '/_authenticated/addresses'
-    | '/_authenticated/book'
     | '/_authenticated/cart'
     | '/_authenticated/chefs'
     | '/_authenticated/discover'
     | '/_authenticated/groceries'
     | '/_authenticated/help'
     | '/_authenticated/notifications'
-    | '/_authenticated/orders'
     | '/_authenticated/payment-methods'
     | '/_authenticated/personal-info'
     | '/_authenticated/referrals'
@@ -1126,7 +1125,9 @@ export interface FileRouteTypes {
     | '/_authenticated/wallet/top-up'
     | '/api/webhooks/paystack'
     | '/api/webhooks/stripe'
+    | '/_authenticated/book/'
     | '/_authenticated/chats/'
+    | '/_authenticated/orders/'
     | '/_authenticated/wallet/'
     | '/_authenticated/vendor/messages/$conversationId'
     | '/vendor/$slug/item/$itemId'
@@ -1260,13 +1261,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPaymentMethodsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/orders': {
-      id: '/_authenticated/orders'
-      path: '/orders'
-      fullPath: '/orders'
-      preLoaderRoute: typeof AuthenticatedOrdersRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/notifications': {
       id: '/_authenticated/notifications'
       path: '/notifications'
@@ -1309,13 +1303,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCartRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/book': {
-      id: '/_authenticated/book'
-      path: '/book'
-      fullPath: '/book'
-      preLoaderRoute: typeof AuthenticatedBookRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/addresses': {
       id: '/_authenticated/addresses'
       path: '/addresses'
@@ -1337,11 +1324,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWalletIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/orders/': {
+      id: '/_authenticated/orders/'
+      path: '/orders'
+      fullPath: '/orders/'
+      preLoaderRoute: typeof AuthenticatedOrdersIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/chats/': {
       id: '/_authenticated/chats/'
       path: '/chats'
       fullPath: '/chats/'
       preLoaderRoute: typeof AuthenticatedChatsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/book/': {
+      id: '/_authenticated/book/'
+      path: '/book'
+      fullPath: '/book/'
+      preLoaderRoute: typeof AuthenticatedBookIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/webhooks/stripe': {
@@ -1472,10 +1473,10 @@ declare module '@tanstack/react-router' {
     }
     '/_authenticated/orders/$orderId': {
       id: '/_authenticated/orders/$orderId'
-      path: '/$orderId'
+      path: '/orders/$orderId'
       fullPath: '/orders/$orderId'
       preLoaderRoute: typeof AuthenticatedOrdersOrderIdRouteImport
-      parentRoute: typeof AuthenticatedOrdersRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/invoice/$code': {
       id: '/_authenticated/invoice/$code'
@@ -1493,10 +1494,10 @@ declare module '@tanstack/react-router' {
     }
     '/_authenticated/book/build': {
       id: '/_authenticated/book/build'
-      path: '/build'
+      path: '/book/build'
       fullPath: '/book/build'
       preLoaderRoute: typeof AuthenticatedBookBuildRouteImport
-      parentRoute: typeof AuthenticatedBookRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/webshop': {
       id: '/_authenticated/admin/webshop'
@@ -1767,39 +1768,15 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AuthenticatedBookRouteChildren {
-  AuthenticatedBookBuildRoute: typeof AuthenticatedBookBuildRoute
-}
-
-const AuthenticatedBookRouteChildren: AuthenticatedBookRouteChildren = {
-  AuthenticatedBookBuildRoute: AuthenticatedBookBuildRoute,
-}
-
-const AuthenticatedBookRouteWithChildren =
-  AuthenticatedBookRoute._addFileChildren(AuthenticatedBookRouteChildren)
-
-interface AuthenticatedOrdersRouteChildren {
-  AuthenticatedOrdersOrderIdRoute: typeof AuthenticatedOrdersOrderIdRoute
-}
-
-const AuthenticatedOrdersRouteChildren: AuthenticatedOrdersRouteChildren = {
-  AuthenticatedOrdersOrderIdRoute: AuthenticatedOrdersOrderIdRoute,
-}
-
-const AuthenticatedOrdersRouteWithChildren =
-  AuthenticatedOrdersRoute._addFileChildren(AuthenticatedOrdersRouteChildren)
-
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedAddressesRoute: typeof AuthenticatedAddressesRoute
-  AuthenticatedBookRoute: typeof AuthenticatedBookRouteWithChildren
   AuthenticatedCartRoute: typeof AuthenticatedCartRoute
   AuthenticatedChefsRoute: typeof AuthenticatedChefsRoute
   AuthenticatedDiscoverRoute: typeof AuthenticatedDiscoverRoute
   AuthenticatedGroceriesRoute: typeof AuthenticatedGroceriesRoute
   AuthenticatedHelpRoute: typeof AuthenticatedHelpRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
-  AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRouteWithChildren
   AuthenticatedPaymentMethodsRoute: typeof AuthenticatedPaymentMethodsRoute
   AuthenticatedPersonalInfoRoute: typeof AuthenticatedPersonalInfoRoute
   AuthenticatedReferralsRoute: typeof AuthenticatedReferralsRoute
@@ -1843,8 +1820,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminSuccessRoute: typeof AuthenticatedAdminSuccessRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedAdminWebshopRoute: typeof AuthenticatedAdminWebshopRoute
+  AuthenticatedBookBuildRoute: typeof AuthenticatedBookBuildRoute
   AuthenticatedChatsVendorIdRoute: typeof AuthenticatedChatsVendorIdRoute
   AuthenticatedInvoiceCodeRoute: typeof AuthenticatedInvoiceCodeRoute
+  AuthenticatedOrdersOrderIdRoute: typeof AuthenticatedOrdersOrderIdRoute
   AuthenticatedPayCodeRoute: typeof AuthenticatedPayCodeRoute
   AuthenticatedRiderAvailableRoute: typeof AuthenticatedRiderAvailableRoute
   AuthenticatedRiderDashboardRoute: typeof AuthenticatedRiderDashboardRoute
@@ -1861,7 +1840,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedWalletSendRoute: typeof AuthenticatedWalletSendRoute
   AuthenticatedWalletSplitRoute: typeof AuthenticatedWalletSplitRoute
   AuthenticatedWalletTopUpRoute: typeof AuthenticatedWalletTopUpRoute
+  AuthenticatedBookIndexRoute: typeof AuthenticatedBookIndexRoute
   AuthenticatedChatsIndexRoute: typeof AuthenticatedChatsIndexRoute
+  AuthenticatedOrdersIndexRoute: typeof AuthenticatedOrdersIndexRoute
   AuthenticatedWalletIndexRoute: typeof AuthenticatedWalletIndexRoute
   AuthenticatedVendorMessagesConversationIdRoute: typeof AuthenticatedVendorMessagesConversationIdRoute
   AuthenticatedVendorMessagesIndexRoute: typeof AuthenticatedVendorMessagesIndexRoute
@@ -1870,14 +1851,12 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedAddressesRoute: AuthenticatedAddressesRoute,
-  AuthenticatedBookRoute: AuthenticatedBookRouteWithChildren,
   AuthenticatedCartRoute: AuthenticatedCartRoute,
   AuthenticatedChefsRoute: AuthenticatedChefsRoute,
   AuthenticatedDiscoverRoute: AuthenticatedDiscoverRoute,
   AuthenticatedGroceriesRoute: AuthenticatedGroceriesRoute,
   AuthenticatedHelpRoute: AuthenticatedHelpRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
-  AuthenticatedOrdersRoute: AuthenticatedOrdersRouteWithChildren,
   AuthenticatedPaymentMethodsRoute: AuthenticatedPaymentMethodsRoute,
   AuthenticatedPersonalInfoRoute: AuthenticatedPersonalInfoRoute,
   AuthenticatedReferralsRoute: AuthenticatedReferralsRoute,
@@ -1923,8 +1902,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminSuccessRoute: AuthenticatedAdminSuccessRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
   AuthenticatedAdminWebshopRoute: AuthenticatedAdminWebshopRoute,
+  AuthenticatedBookBuildRoute: AuthenticatedBookBuildRoute,
   AuthenticatedChatsVendorIdRoute: AuthenticatedChatsVendorIdRoute,
   AuthenticatedInvoiceCodeRoute: AuthenticatedInvoiceCodeRoute,
+  AuthenticatedOrdersOrderIdRoute: AuthenticatedOrdersOrderIdRoute,
   AuthenticatedPayCodeRoute: AuthenticatedPayCodeRoute,
   AuthenticatedRiderAvailableRoute: AuthenticatedRiderAvailableRoute,
   AuthenticatedRiderDashboardRoute: AuthenticatedRiderDashboardRoute,
@@ -1941,7 +1922,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedWalletSendRoute: AuthenticatedWalletSendRoute,
   AuthenticatedWalletSplitRoute: AuthenticatedWalletSplitRoute,
   AuthenticatedWalletTopUpRoute: AuthenticatedWalletTopUpRoute,
+  AuthenticatedBookIndexRoute: AuthenticatedBookIndexRoute,
   AuthenticatedChatsIndexRoute: AuthenticatedChatsIndexRoute,
+  AuthenticatedOrdersIndexRoute: AuthenticatedOrdersIndexRoute,
   AuthenticatedWalletIndexRoute: AuthenticatedWalletIndexRoute,
   AuthenticatedVendorMessagesConversationIdRoute:
     AuthenticatedVendorMessagesConversationIdRoute,

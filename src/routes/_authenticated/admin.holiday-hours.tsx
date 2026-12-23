@@ -15,7 +15,7 @@ import {
   UberStatus,
   uberBtn,
 } from "@/components/admin/AdminUI";
-import { CalendarClock, CalendarX, ShieldCheck, Search, Plus, Calendar as CalendarIcon, Trash2 } from "lucide-react";
+import { CalendarClock, CalendarX, ShieldCheck, Search, Plus, Calendar as CalendarIcon, Trash2 } from "@/components/icons";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import {

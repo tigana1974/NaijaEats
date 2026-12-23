@@ -16,7 +16,7 @@ import {
   UberTd,
   uberBtn,
 } from "@/components/admin/AdminUI";
-import { MoreHorizontal, Plus, Shield, Users, UserCog } from "lucide-react";
+import { MoreHorizontal, Plus, Shield, Users, UserCog } from "@/components/icons";
 import { toast } from "sonner";
 import {
   Dialog,

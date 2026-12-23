@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { UberPageTitle, uberBtn } from "@/components/admin/AdminUI";
-import { LogOut, User, Mail, Phone, Save } from "lucide-react";
+import { LogOut, User, Mail, Phone, Save } from "@/components/icons";
 import { clearAllLocalUsernames } from "@/lib/username";
 
 export const Route = createFileRoute("/_authenticated/admin/profile")({

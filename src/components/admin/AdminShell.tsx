@@ -22,7 +22,7 @@ import {
   X,
   Check,
   Lock,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   PiHouseDuotone,
   PiStorefrontDuotone,
@@ -41,7 +41,7 @@ import {
   PiTruckDuotone,
   PiGearSixDuotone,
   PiKeyDuotone,
-} from "react-icons/pi";
+} from "@/components/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Logo } from "@/components/naija/Logo";
 

@@ -15,7 +15,7 @@ import {
   UberStatus,
   uberBtn,
 } from "@/components/admin/AdminUI";
-import { Tag, Plus, CheckCircle2, XCircle, Percent, Gift } from "lucide-react";
+import { Tag, Plus, CheckCircle2, XCircle, Percent, Gift } from "@/components/icons";
 import { toast } from "sonner";
 import { exportCsv } from "@/lib/csv";
 import {
