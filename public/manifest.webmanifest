@@ -6,7 +6,7 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1a0e0a",
+  "background_color": "#fafafa",
   "theme_color": "#d94b3a",
   "id": "naijaeats-pwa",
   "lang": "en",

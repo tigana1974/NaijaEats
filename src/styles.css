@@ -244,10 +244,14 @@
     scroll-behavior: auto !important;
   }
   .animate-marquee-ltr,
-  .animate-pulse,
-  [class*="animate-splash"] {
+  .animate-pulse {
     animation: none !important;
   }
+}
+
+/* Signed-in launch: see THEME_BOOT in useTheme.tsx. */
+html.opening body {
+  visibility: hidden;
 }
 
 @utility bg-app-gradient {

@@ -46,10 +46,19 @@ const LIGHT_ONLY = /^\/$|^\/admin(\/|$)/;
 const DARK_BAR = "#1a1a19";
 
 /**
- * Runs in <head> before the first paint, so dark mode never flashes white
- * while the page loads. Mirrors readStoredMode, systemPref and LIGHT_ONLY.
+ * Runs in <head> before the first paint.
+ *
+ * - Applies dark mode, so it never flashes white while the page loads. Mirrors
+ *   readStoredMode, systemPref and LIGHT_ONLY.
+ * - Holds back the landing page while a signed-in person is taken to their own
+ *   home. The landing page calls endOpening(); the timer is only a safety net.
  */
-export const THEME_BOOT = `try{var m=localStorage.getItem(${JSON.stringify(THEME_KEY)}),d=document.documentElement;if(!${LIGHT_ONLY}.test(location.pathname)&&(m==="dark"||m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)){d.classList.add("dark");d.style.colorScheme="dark"}}catch(e){}`;
+export const THEME_BOOT = `try{var m=localStorage.getItem(${JSON.stringify(THEME_KEY)}),d=document.documentElement,k=m==="dark"||m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches;if(k&&!${LIGHT_ONLY}.test(location.pathname)){d.classList.add("dark");d.style.colorScheme="dark"}if(location.pathname==="/"&&Object.keys(localStorage).some(function(n){return/^sb-.+-auth-token$/.test(n)})){d.classList.add("opening");d.style.background=k?"${DARK_BAR}":"#fafafa";setTimeout(function(){d.classList.remove("opening");d.style.background=""},6000)}}catch(e){}`;
+
+export function endOpening() {
+  document.documentElement.classList.remove("opening");
+  document.documentElement.style.background = "";
+}
 
 function apply(resolved: ResolvedTheme, animate: boolean) {
   if (typeof document === "undefined") return;

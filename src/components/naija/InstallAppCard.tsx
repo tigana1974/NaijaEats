@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { X } from "@/components/icons";
-import { onSplashExit, splashIsCovering } from "@/components/motion/env";
 
 /** Chrome's install event; not in the DOM typings. */
 type InstallPromptEvent = Event & {
@@ -89,30 +88,25 @@ export function InstallAppCard() {
   useEffect(() => {
     setMounted(true);
     if (isInstalledApp() || hiddenForNow()) return;
-    let timer = 0;
     let ready = false;
 
     const show = () => {
       if (ready) setMode(window.__installPrompt ? "install" : manualMode());
     };
-    const start = () => {
-      timer = window.setTimeout(() => {
-        ready = true;
-        show();
-      }, SHOW_AFTER);
-    };
+    const timer = window.setTimeout(() => {
+      ready = true;
+      show();
+    }, SHOW_AFTER);
     const onInstalled = () => {
       window.__installPrompt = undefined;
       hideFor(365);
       setMode(null);
     };
 
-    const offSplash = splashIsCovering() ? onSplashExit(start) : (start(), () => {});
     window.addEventListener("naijaeats:installable", show);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
       window.clearTimeout(timer);
-      offSplash();
       window.removeEventListener("naijaeats:installable", show);
       window.removeEventListener("appinstalled", onInstalled);
     };

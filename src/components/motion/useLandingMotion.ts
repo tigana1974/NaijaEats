@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { onSplashExit, prefersReducedMotion, splashIsCovering } from "./env";
+import { prefersReducedMotion } from "./env";
 
 /**
  * Scroll behaviour for the marketing page.
@@ -44,17 +44,7 @@ export function useLandingMotion() {
 
       AOS.init({ once: true, duration: 600, offset: 60, easing: "ease-out-cubic" });
 
-      let offSplash = () => {};
       const ctx = gsap.context(() => {
-        if (splashIsCovering()) {
-          const intro = gsap
-            .timeline({ paused: true, defaults: { ease: "power4.out" } })
-            .from("[data-hero-image]", { scale: 1.14, duration: 1.6 }, 0)
-            .from("[data-hero-line]", { yPercent: 105, duration: 0.9, stagger: 0.09 }, 0.1)
-            .from("[data-hero-rise]", { y: 18, autoAlpha: 0, duration: 0.7, stagger: 0.07 }, 0.35);
-          offSplash = onSplashExit(() => intro.play());
-        }
-
         gsap.to("[data-hero-parallax]", {
           yPercent: 14,
           ease: "none",
@@ -98,7 +88,6 @@ export function useLandingMotion() {
       });
 
       cleanup = () => {
-        offSplash();
         ctx.revert();
         lock.disconnect();
         gsap.ticker.remove(tick);

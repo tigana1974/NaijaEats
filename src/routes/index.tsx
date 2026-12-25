@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { homeForRole, type AppRole } from "@/hooks/useMyRole";
 import {
@@ -62,6 +62,7 @@ import { useQuery, queryOptions } from "@tanstack/react-query";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { HeroEmbers } from "@/components/motion/HeroEmbers";
 import { PlateStory } from "@/components/motion/PlateStory";
+import { endOpening } from "@/hooks/useTheme";
 import { useLandingMotion } from "@/components/motion/useLandingMotion";
 import { useTypedPlaceholder } from "@/components/motion/useTypedPlaceholder";
 
@@ -82,6 +83,25 @@ const landingItemsQuery = queryOptions({
   staleTime: 1000 * 60 * 15,
 });
 
+/** Where a signed-in person belongs, or null for visitors. */
+async function signedInHome() {
+  try {
+    const { data } = await supabase.auth.getSession();
+    const uid = data.session?.user.id;
+    if (!uid) return null;
+    const { data: roleRows } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", uid);
+    const roles = ((roleRows ?? []) as { role: AppRole }[]).map((r) => r.role);
+    const role = (["admin", "vendor", "rider"] as const).find((r) => roles.includes(r));
+    return homeForRole(role ?? "customer");
+  } catch {
+    // Offline or similar: the landing page still works.
+    return null;
+  }
+}
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -100,37 +120,11 @@ export const Route = createFileRoute("/")({
     ],
     scripts: [{ children: INSTALL_PROMPT_CAPTURE }],
   }),
-  // If the visitor already has a Supabase session, skip the marketing site and
-  // hand them straight to their role home. This runs BEFORE the landing page
-  // renders, so a signed-in PWA user never briefly sees the marketing hero on
-  // launch — the splash screen covers the auth check and the redirect happens
-  // under it. Anonymous visitors continue to see the landing page.
+  // Signed-in people skip the marketing site. This covers links to "/" inside
+  // the app; a fresh launch arrives already rendered, so Index checks again.
   beforeLoad: async () => {
-    try {
-      const { data } = await supabase.auth.getUser();
-      const uid = data.user?.id;
-      if (!uid) return; // signed-out visitor → landing page
-
-      const { data: roleRows } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", uid);
-      const roles = ((roleRows ?? []) as { role: AppRole }[]).map((r) => r.role);
-      const role: AppRole = roles.includes("admin")
-        ? "admin"
-        : roles.includes("vendor")
-          ? "vendor"
-          : roles.includes("rider")
-            ? "rider"
-            : "customer";
-      const to = homeForRole(role);
-      // `throw redirect(...)` short-circuits the loader and swaps the route.
-      throw redirect({ to, replace: true });
-    } catch (err) {
-      // Re-throw redirect errors so TanStack Router can handle them; any other
-      // failure (e.g. offline) silently falls back to the landing page.
-      if (err && typeof err === "object" && "isRedirect" in err) throw err;
-    }
+    const to = await signedInHome();
+    if (to) throw redirect({ to, replace: true });
   },
   loader: async ({ context }) => {
     return context.queryClient.ensureQueryData(landingItemsQuery);
@@ -148,6 +142,16 @@ const SEARCH_EXAMPLES = [
 
 function Index() {
   useLandingMotion();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    void (async () => {
+      const to = await signedInHome();
+      if (to) await navigate({ to, replace: true });
+      endOpening();
+    })();
+  }, [navigate]);
+
   return (
     <div className="min-h-screen overflow-x-clip bg-[#f6f4ee] text-[#171714]">
       <SearchProvider>
@@ -242,7 +246,6 @@ function PremiumLandingHero() {
     >
       <div data-hero-parallax className="absolute inset-0">
         <img
-          data-hero-image
           src={dishJollof}
           alt="A generous platter of jollof rice and grilled chicken"
           className="h-full w-full object-cover object-center"
@@ -258,23 +261,22 @@ function PremiumLandingHero() {
           <h1 className="max-w-3xl font-display text-5xl font-semibold leading-[0.98] tracking-normal sm:text-6xl lg:text-[76px]">
             {/* The padding keeps descenders inside each line's mask. */}
             <span className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
-              <span data-hero-line className="block">
+              <span className="block">
                 African food,
               </span>
             </span>
             <span className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
-              <span data-hero-line className="block text-balance">
+              <span className="block text-balance">
                 delivered with care.
               </span>
             </span>
           </h1>
-          <p data-hero-rise className="mt-5 max-w-xl text-base leading-7 text-white/78 sm:text-lg">
+          <p className="mt-5 max-w-xl text-base leading-7 text-white/78 sm:text-lg">
             Discover independent chefs, trusted restaurants, and specialist grocers bringing
             authentic flavour closer to home.
           </p>
 
           <form
-            data-hero-rise
             onSubmit={submitSearch}
             className="mt-8 flex max-w-2xl flex-col gap-2 rounded-lg bg-white p-2 shadow-2xl sm:flex-row"
           >
@@ -298,7 +300,6 @@ function PremiumLandingHero() {
           </form>
 
           <div
-            data-hero-rise
             className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-white/75"
           >
             <span className="inline-flex items-center gap-2">
