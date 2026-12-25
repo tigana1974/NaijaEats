@@ -192,7 +192,7 @@ function OrderDetailPage() {
         href="https://www.openstreetmap.org/copyright"
         target="_blank"
         rel="noopener noreferrer"
-        className="absolute bottom-1 left-1 lg:left-[30.25rem] z-10 text-[9px] bg-white/70 px-1 rounded text-zinc-600"
+        className="absolute bottom-1 left-1 lg:left-[30.25rem] z-10 text-[9px] bg-white/70 dark:bg-black/60 px-1 rounded text-zinc-600"
       >
         © OpenStreetMap
       </a>

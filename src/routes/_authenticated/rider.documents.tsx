@@ -1,6 +1,7 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { pickMedia } from "@/lib/mediaPicker";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/naija/AppShell";
 import { useMyRole } from "@/hooks/useMyRole";
@@ -173,23 +174,20 @@ function RiderDocuments() {
 }
 
 function DocUploadButton({ uploading, onPick }: { uploading: boolean; onPick: (file: File) => void }) {
-  const ref = useRef<HTMLInputElement>(null);
+  const choose = async () => {
+    // ID papers and licences: never kept in the gallery drawer.
+    const [file] = await pickMedia({
+      kinds: ["image"],
+      documents: "application/pdf",
+      remember: false,
+    });
+    if (file) onPick(file);
+  };
   return (
     <>
-      <input
-        ref={ref}
-        type="file"
-        accept="application/pdf,image/*"
-        className="hidden"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) onPick(f);
-          e.target.value = "";
-        }}
-      />
       <button
         type="button"
-        onClick={() => ref.current?.click()}
+        onClick={() => void choose()}
         disabled={uploading}
         className="text-xs rounded-md border border-border px-3 py-1.5 hover:bg-muted disabled:opacity-50"
       >

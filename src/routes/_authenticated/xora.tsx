@@ -349,7 +349,7 @@ function XoraChatPage() {
         <div className="flex-1 min-w-0 leading-tight">
           <div className="font-display font-bold text-[15px] truncate flex items-center gap-1.5">
             Xora
-            <span className="inline-flex items-center rounded-full bg-[var(--brand-gold)]/20 text-[oklch(0.55_0.14_75)] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest">
+            <span className="inline-flex items-center rounded-full bg-[var(--brand-gold)]/20 text-[oklch(0.55_0.14_75)] dark:text-amber-300 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest">
               AI
             </span>
           </div>
@@ -684,7 +684,7 @@ function EmptyState({
   return (
     <div className="min-h-full flex flex-col items-center justify-center text-center px-2 py-8">
       <XoraAvatar size={72} />
-      <div className="mt-4 inline-flex items-center rounded-full bg-[var(--brand-gold)]/20 text-[oklch(0.5_0.14_75)] px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
+      <div className="mt-4 inline-flex items-center rounded-full bg-[var(--brand-gold)]/20 text-[oklch(0.5_0.14_75)] dark:text-amber-300 px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
         {tagline}
       </div>
       <h1 className="mt-3 font-display text-2xl sm:text-3xl font-bold tracking-tight">

@@ -39,7 +39,7 @@ function PaymentMethodsPage() {
         <h1 className="mt-3 lg:in-[.account-section]:mt-0 font-display text-2xl font-semibold">Payment Methods</h1>
 
         <Link to="/wallet" className="mt-4 flex items-center gap-3 rounded-2xl bg-card p-4 transition shadow-card">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-gold)]/20 text-[var(--brand-clay)]">
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-gold)]/20 text-[var(--brand-clay)] dark:text-[var(--brand-gold)]">
             <Wallet className="h-5 w-5" />
           </span>
           <div className="flex-1">

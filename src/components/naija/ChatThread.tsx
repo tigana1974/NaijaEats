@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { pickMedia } from "@/lib/mediaPicker";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { Send, X, Check, CheckCheck, Smile, Square } from "@/components/icons";
@@ -133,6 +134,22 @@ function SwipeableMessage({
   );
 }
 
+/** A photo or video someone sent. Files keep their extension when uploaded. */
+function MessageMedia({ src }: { src: string }) {
+  if (/\.(mp4|m4v|mov|webm|3gp|ogv)(\?|$)/i.test(src)) {
+    return (
+      <video
+        src={`${src}#t=0.1`}
+        controls
+        playsInline
+        preload="metadata"
+        className="mb-1 max-h-80 max-w-full rounded-xl bg-black"
+      />
+    );
+  }
+  return <img src={src} alt="Attachment" className="mb-1 max-w-full rounded-xl object-cover" />;
+}
+
 export function ChatThread({ conversationId, meId, otherName, otherAvatar, unreadField, isVendor }: Props) {
   const qc = useQueryClient();
   const [text, setText] = useState("");
@@ -140,7 +157,6 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
   const scrollerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const attachRef = useRef<HTMLDivElement>(null);
-  const imgInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const docInputRef = useRef<HTMLInputElement>(null);
   const audioInputRef = useRef<HTMLInputElement>(null);
@@ -366,7 +382,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
       if (insErr) throw insErr;
       setReplyingTo(null);
       qc.invalidateQueries({ queryKey: ["messages", conversationId] });
-      toast.success(kind === "image" ? "Photo sent" : `${kind[0].toUpperCase()}${kind.slice(1)} sent`);
+      toast.success(kind === "image" ? (file.type.startsWith("video/") ? "Video sent" : "Photo sent") : `${kind[0].toUpperCase()}${kind.slice(1)} sent`);
     } catch (err: unknown) {
       console.error("Upload failed:", err);
       toast.error(getErrorMessage(err, "Upload failed"));
@@ -590,9 +606,15 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
     return buckets;
   }, [messages]);
 
+  const sendFromGallery = async () => {
+    const files = await pickMedia({ kinds: ["image", "video"], multiple: true });
+    // One at a time, so they arrive in the order they were chosen.
+    for (const file of files) await uploadFile(file, "image");
+  };
+
   const openAttach = (which: "photo" | "camera" | "invoice" | "document" | "audio") => {
     setAttachOpen(false);
-    if (which === "photo") imgInputRef.current?.click();
+    if (which === "photo") void sendFromGallery();
     else if (which === "camera") cameraInputRef.current?.click();
     else if (which === "invoice") {
       setInvoicePopupOpen(true);
@@ -671,11 +693,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
                           </div>
                         )}
                         {m.image_url && !isAudioMessage(m.body, m.image_url) && (
-                          <img
-                            src={m.image_url}
-                            alt="Attachment"
-                            className="max-w-full rounded-xl mb-1 object-cover"
-                          />
+                          <MessageMedia src={m.image_url} />
                         )}
                         {mineInvoice ? (
                           <div
@@ -777,11 +795,7 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
                         </div>
                       )}
                       {m.image_url && !isAudioMessage(m.body, m.image_url) && (
-                        <img
-                          src={m.image_url}
-                          alt="Attachment"
-                          className="max-w-full rounded-xl mb-1 object-cover"
-                        />
+                        <MessageMedia src={m.image_url} />
                       )}
                       {invoice ? (
                         <div
@@ -898,40 +912,40 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
               <AttachTile
                 Icon={PiImagesDuotone}
                 label="Photos / Videos"
-                tone="bg-[oklch(0.95_0.06_320)] text-purple-700"
+                tone="bg-[oklch(0.95_0.06_320)] dark:bg-white/10 text-purple-700"
                 onClick={() => openAttach("photo")}
               />
               {isVendor ? (
                 <AttachTile
                   Icon={PiReceiptDuotone}
                   label="Invoice"
-                  tone="bg-[oklch(0.95_0.04_145)] text-emerald-700"
+                  tone="bg-[oklch(0.95_0.04_145)] dark:bg-white/10 text-emerald-700"
                   onClick={() => openAttach("invoice")}
                 />
               ) : (
                 <AttachTile
                   Icon={PiCurrencyNgnDuotone}
                   label="Pay"
-                  tone="bg-[oklch(0.95_0.04_145)] text-emerald-700"
+                  tone="bg-[oklch(0.95_0.04_145)] dark:bg-white/10 text-emerald-700"
                   onClick={jumpToLatestInvoice}
                 />
               )}
               <AttachTile
                 Icon={PiFileDuotone}
                 label="Document"
-                tone="bg-[oklch(0.94_0.05_250)] text-blue-700"
+                tone="bg-[oklch(0.94_0.05_250)] dark:bg-white/10 text-blue-700"
                 onClick={() => openAttach("document")}
               />
               <AttachTile
                 Icon={PiMicrophoneDuotone}
                 label="Audio"
-                tone="bg-[oklch(0.96_0.05_60)] text-orange-700"
+                tone="bg-[oklch(0.96_0.05_60)] dark:bg-white/10 text-orange-700"
                 onClick={() => openAttach("audio")}
               />
               <AttachTile
                 Icon={PiCameraDuotone}
                 label="Camera"
-                tone="bg-[oklch(0.96_0.04_20)] text-[var(--brand-clay)]"
+                tone="bg-[oklch(0.96_0.04_20)] dark:bg-white/10 text-[var(--brand-clay)]"
                 onClick={() => openAttach("camera")}
               />
             </div>
@@ -1085,18 +1099,6 @@ export function ChatThread({ conversationId, meId, otherName, otherAvatar, unrea
         </div>
 
         {/* Hidden inputs for each file type */}
-        <input
-          type="file"
-          accept="image/*,video/*"
-          multiple
-          ref={imgInputRef}
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) uploadFile(f, "image");
-            e.target.value = "";
-          }}
-          className="hidden"
-        />
         <input
           type="file"
           accept="image/*"

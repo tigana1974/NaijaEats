@@ -56,7 +56,7 @@ function PayRequestPage() {
         </Link>
 
         <div className="mt-6 rounded-3xl bg-card p-6 text-center shadow-card">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[var(--brand-gold)]/25 text-[var(--brand-clay)]">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[var(--brand-gold)]/25 text-[var(--brand-clay)] dark:text-[var(--brand-gold)]">
             <HandCoins className="h-6 w-6" />
           </span>
 

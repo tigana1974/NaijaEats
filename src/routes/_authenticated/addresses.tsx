@@ -155,7 +155,7 @@ function AddressesPage() {
                     <div className="flex items-center gap-2">
                       <div className="text-sm font-medium truncate">{a.label || "Address"}</div>
                       {a.is_default && (
-                        <span className="text-[10px] uppercase tracking-wider font-semibold bg-[var(--brand-gold)]/20 text-[var(--brand-clay)] rounded-full px-2 py-0.5">Default</span>
+                        <span className="text-[10px] uppercase tracking-wider font-semibold bg-[var(--brand-gold)]/20 text-[var(--brand-clay)] dark:text-[var(--brand-gold)] rounded-full px-2 py-0.5">Default</span>
                       )}
                     </div>
                     <div className="text-xs text-muted-foreground mt-0.5 truncate">

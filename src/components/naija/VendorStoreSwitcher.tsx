@@ -162,7 +162,7 @@ export function VendorStoreSwitcher({ userId, plan }: { userId?: string; plan?: 
           className="z-50 w-[360px] rounded-3xl bg-popover text-popover-foreground shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)] overflow-hidden animate-in slide-in-from-top-2 fade-in duration-150"
         >
           {/* Header */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-[oklch(0.98_0.005_25)] to-white px-4 pt-4 pb-3">
+          <div className="relative overflow-hidden bg-gradient-to-br from-[oklch(0.98_0.005_25)] to-white dark:from-card dark:to-card px-4 pt-4 pb-3">
             <div className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-[var(--brand-clay)]/10 blur-3xl" />
             <div className="relative flex items-center justify-between">
               <div>
@@ -179,7 +179,7 @@ export function VendorStoreSwitcher({ userId, plan }: { userId?: string; plan?: 
             {/* Search */}
             {shops.length >= 4 && (
               <div className="relative mt-3">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-black/60" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}

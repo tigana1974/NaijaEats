@@ -1,6 +1,7 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { pickMedia } from "@/lib/mediaPicker";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/naija/AppShell";
 import { useMyRole } from "@/hooks/useMyRole";
@@ -144,7 +145,7 @@ function VendorMenu() {
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {data.items?.map((it: any) => (
-                  <div key={it.id} className="rounded-xl bg-card p-4 flex gap-4 shadow-card">
+                  <div key={it.id} className="min-w-0 rounded-xl bg-card p-4 flex gap-4 shadow-card">
                     {it.image_url ? (
                       <img src={it.image_url} alt={it.name} className="h-20 w-20 rounded-lg object-cover shrink-0" />
                     ) : (
@@ -158,7 +159,7 @@ function VendorMenu() {
                         </span>
                       </div>
                       {it.description && <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{it.description}</p>}
-                      <div className="mt-2 flex gap-2 items-center">
+                      <div className="mt-2 flex flex-wrap gap-2 items-center">
                         <button onClick={() => toggleAvailable(it)} className={`text-xs px-2 py-0.5 rounded-full ${it.is_available ? "bg-green-100 text-green-800" : "bg-muted text-muted-foreground"}`}>
                           {it.is_available ? "Available" : "Hidden"}
                         </button>
@@ -216,7 +217,6 @@ function ItemModal({ vendor, categories, item, onClose, onSaved }: { vendor: any
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const qc = useQueryClient();
-  const fileRef = useRef<HTMLInputElement>(null);
   const symbol = vendor.currency === "GBP" ? "£" : "₦";
 
   const { data: globalFoodTypes } = useQuery({
@@ -241,9 +241,8 @@ function ItemModal({ vendor, categories, item, onClose, onSaved }: { vendor: any
     setForm((f) => ({ ...f, food_type_id: data.id }));
   };
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
+  const handleUpload = async () => {
+    const [file] = await pickMedia({ kinds: ["image"] });
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       toast.error("Please choose an image file");
@@ -334,7 +333,7 @@ function ItemModal({ vendor, categories, item, onClose, onSaved }: { vendor: any
             <div className="flex flex-col gap-2">
               <button
                 type="button"
-                onClick={() => fileRef.current?.click()}
+                onClick={() => void handleUpload()}
                 disabled={uploading}
                 className="inline-flex items-center gap-2 rounded-lg bg-card px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-50 shadow-card"
               >
@@ -350,7 +349,6 @@ function ItemModal({ vendor, categories, item, onClose, onSaved }: { vendor: any
                   Remove
                 </button>
               )}
-              <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
             </div>
           </div>
 

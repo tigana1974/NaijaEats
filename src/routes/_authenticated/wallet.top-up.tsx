@@ -50,9 +50,9 @@ const METHODS: {
   Icon: React.ComponentType<{ className?: string }>;
   tone: string;
 }[] = [
-  { id: "card", label: "Debit card", sub: "Visa, Mastercard, Verve", fee: "1.5% fee", Icon: PiCreditCardDuotone, tone: "bg-[oklch(0.96_0.03_25)] text-[var(--brand-clay)]" },
-  { id: "bank", label: "Bank transfer", sub: "Instant NIP settlement", fee: "Free", Icon: PiBankDuotone, tone: "bg-[oklch(0.95_0.04_145)] text-[oklch(0.42_0.14_145)]" },
-  { id: "ussd", label: "USSD", sub: "*737# from any bank", fee: "Free", Icon: PiDeviceMobileSpeakerDuotone, tone: "bg-[oklch(0.96_0.05_90)] text-[oklch(0.62_0.13_75)]" },
+  { id: "card", label: "Debit card", sub: "Visa, Mastercard, Verve", fee: "1.5% fee", Icon: PiCreditCardDuotone, tone: "bg-[oklch(0.96_0.03_25)] dark:bg-white/10 text-[var(--brand-clay)]" },
+  { id: "bank", label: "Bank transfer", sub: "Instant NIP settlement", fee: "Free", Icon: PiBankDuotone, tone: "bg-[oklch(0.95_0.04_145)] dark:bg-white/10 text-[oklch(0.42_0.14_145)] dark:text-emerald-300" },
+  { id: "ussd", label: "USSD", sub: "*737# from any bank", fee: "Free", Icon: PiDeviceMobileSpeakerDuotone, tone: "bg-[oklch(0.96_0.05_90)] dark:bg-white/10 text-[oklch(0.62_0.13_75)] dark:text-amber-300" },
 ];
 
 type Step = "amount" | "method" | "details" | "success";
@@ -109,7 +109,7 @@ function TopUpPage() {
   };
 
   return (
-    <RoleShell hideBottomNav containerClassName="fixed inset-0 z-50 bg-[oklch(0.985_0.002_90)] overflow-y-auto lg:relative lg:inset-auto lg:z-auto lg:flex-1">
+    <RoleShell hideBottomNav containerClassName="fixed inset-0 z-50 bg-[oklch(0.985_0.002_90)] dark:bg-background overflow-y-auto lg:relative lg:inset-auto lg:z-auto lg:flex-1">
       <div className="mx-auto max-w-md w-full px-4 sm:px-6 py-4 sm:py-6 min-h-[100dvh] flex flex-col lg:min-h-0 lg:h-full">
           {/* Header */}
           <div className="flex items-center justify-between gap-3">

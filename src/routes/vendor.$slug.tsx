@@ -250,7 +250,7 @@ function TopBar({
 function RestaurantLayout({ vendor, grouped, cartIsForThisVendor, itemCount, subtotal, fmt }: any) {
   const isOpen = true; // placeholder — connect to hours when wired
   return (
-    <div className="min-h-dvh bg-[#f7f7f4] pb-32">
+    <div className="min-h-dvh bg-[#f7f7f4] pb-32 dark:bg-background">
       {/* Cinematic Hero */}
       <div className="relative h-[420px] w-full overflow-hidden sm:h-[500px]">
         {vendor.cover_image_url ? (
@@ -391,7 +391,7 @@ function GroceryStoreLayout({
     : grouped.filter(({ items }: any) => items.length > 0);
 
   return (
-    <div className="min-h-dvh bg-[#f5f7f2] pb-32">
+    <div className="min-h-dvh overflow-x-clip bg-[#f5f7f2] pb-32 dark:bg-background">
       <div className="relative overflow-hidden bg-[#163d2b] pb-10 text-white">
         <img
           src={vendor.cover_image_url || groceryMarket}
@@ -515,7 +515,7 @@ function ChefProfileLayout({
   fmt,
 }: any) {
   return (
-    <div className="min-h-dvh bg-[#f7f5f1] pb-32">
+    <div className="min-h-dvh bg-[#f7f5f1] pb-32 dark:bg-background">
       {/* Editorial hero */}
       <div className="relative">
         <div className="absolute inset-x-0 top-0 h-[390px] overflow-hidden">
@@ -525,7 +525,7 @@ function ChefProfileLayout({
             <img src={chefPortrait} alt="Chef at work" className="h-full w-full object-cover" />
           )}
           <div className="absolute inset-0 bg-black/35" />
-          <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#f7f5f1] to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#f7f5f1] dark:from-background to-transparent" />
         </div>
 
         <div className="relative z-10">
@@ -688,7 +688,7 @@ function MenuSection({ grouped, vendor }: any) {
   return (
     <>
       {/* Filter pill row — no top/bottom borders, brand-clay active */}
-      <div className="sticky top-0 z-30 bg-white/85 backdrop-blur-xl mt-8">
+      <div className="sticky top-0 z-30 bg-white/85 dark:bg-background/85 backdrop-blur-xl mt-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex items-center gap-2 py-3 overflow-x-auto scrollbar-hide">
             {pills.map((p) => {
@@ -807,10 +807,10 @@ function MenuShelves({
             id={`category-${category.id}`}
             style={vars(items.length)}
             // Two shared rows, so headings and cards line up across neighbours.
-            className="row-span-2 grid scroll-mt-24 grid-rows-subgrid pb-10 [grid-column:span_var(--a)] md:[grid-column:span_var(--b)] lg:[grid-column:span_var(--c)]"
+            className="row-span-2 grid scroll-mt-24 grid-cols-[minmax(0,1fr)] grid-rows-subgrid pb-10 [grid-column:span_var(--a)] md:[grid-column:span_var(--b)] lg:[grid-column:span_var(--c)]"
           >
-            <div className="flex items-end justify-between gap-3 pb-4">
-              <h3 className="min-w-0 font-display text-xl font-bold leading-tight tracking-tight text-zinc-900 sm:text-2xl">
+            <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1 pb-4">
+              <h3 className="min-w-0 max-w-full hyphens-auto font-display text-base font-bold leading-tight [overflow-wrap:anywhere] tracking-tight text-zinc-900 sm:text-2xl">
                 {category.name}
               </h3>
               <span className="shrink-0 pb-0.5 text-xs font-semibold text-zinc-400">

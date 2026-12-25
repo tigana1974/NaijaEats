@@ -644,7 +644,7 @@ function PlanCard({
     <div
       className={`relative flex flex-col rounded-3xl p-5 text-zinc-900 transition-all duration-300 sm:p-7 ${
         featured
-          ? "bg-[#fff9ed] shadow-float"
+          ? "bg-[#fff9ed] dark:bg-amber-300/10 shadow-float"
           : "bg-white shadow-card"
       }`}
     >

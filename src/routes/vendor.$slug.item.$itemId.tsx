@@ -75,7 +75,7 @@ function MenuItemPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-dvh bg-[#fdfaf5] grid place-items-center text-zinc-500">Loading…</div>
+      <div className="min-h-dvh bg-[#fdfaf5] dark:bg-background grid place-items-center text-zinc-500">Loading…</div>
     );
   }
   if (!data) return null;
@@ -157,7 +157,7 @@ function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, s
   const navigate = useNavigate();
   const [descOpen, setDescOpen] = useState(false);
   return (
-    <div className="min-h-dvh bg-gradient-to-br from-[#d4cdbd] via-[#faede6] to-[#eae5da] pb-[100px] lg:pb-16 font-sans relative overflow-x-hidden">
+    <div className="min-h-dvh bg-gradient-to-br from-[#d4cdbd] via-[#faede6] to-[#eae5da] dark:bg-background dark:bg-none pb-[100px] lg:pb-16 font-sans relative overflow-x-hidden">
       
       {/* Header */}
       <div className="absolute top-0 inset-x-0 z-20 lg:static">
@@ -208,7 +208,7 @@ function FoodItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite, s
              <img 
                src={item.image_url} 
                alt={item.name} 
-               className="w-full h-full object-contain drop-shadow-2xl mix-blend-multiply lg:rounded-[2rem] lg:object-cover lg:mix-blend-normal" 
+               className="h-full w-full rounded-[2rem] object-cover shadow-float" 
              />
           </div>
         ) : (
@@ -394,7 +394,7 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
           <Link
             to="/vendor/$slug"
             params={{ slug }}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-md text-zinc-800 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition hover:scale-105"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/80 dark:bg-card/90 backdrop-blur-md text-zinc-800 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition hover:scale-105"
             aria-label="Back"
           >
             <IoChevronBack className="h-5 w-5 ml-0.5" />
@@ -402,7 +402,7 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
           <div className="flex items-center gap-3">
             <button
               onClick={() => setIsFavorite(!isFavorite)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-md text-zinc-800 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition hover:scale-105"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/80 dark:bg-card/90 backdrop-blur-md text-zinc-800 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition hover:scale-105"
             >
               <IoHeart className={`h-5 w-5 ${isFavorite ? "text-[#ff4d4d]" : "text-zinc-400"}`} />
             </button>
@@ -422,7 +422,7 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
                   /* user dismissed the share sheet */
                 }
               }}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-md text-zinc-800 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition hover:scale-105"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/80 dark:bg-card/90 backdrop-blur-md text-zinc-800 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition hover:scale-105"
               aria-label="Share this item"
             >
               <IoEllipsisVertical className="h-5 w-5" />
@@ -441,7 +441,7 @@ function GroceryItemLayout({ slug, vendor, item, qty, setQty, adding, isFavorite
              <img 
                src={item.image_url} 
                alt={item.name} 
-               className="w-full h-full object-contain drop-shadow-xl" 
+               className="h-auto max-h-full w-auto max-w-full rounded-3xl object-contain" 
              />
           </div>
         ) : (

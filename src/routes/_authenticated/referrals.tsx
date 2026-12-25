@@ -177,7 +177,7 @@ function ReferralsPage() {
             </p>
 
             <div className="mt-8 border-t border-white/10 pt-6">
-              <div className="text-xs font-bold uppercase tracking-[0.18em] text-white/45">
+              <div className="text-xs font-bold uppercase tracking-[0.18em] text-white/65">
                 Your referral code
               </div>
               <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">

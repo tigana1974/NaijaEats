@@ -144,39 +144,40 @@
   --font-script: 'Instrument Serif', 'Caveat Brush', serif;
 }
 
+/* Charcoal rather than pure black, with neutral greys so nothing reads blue. */
 .dark {
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
+  --background: oklch(0.215 0.002 90);
+  --foreground: oklch(0.97 0.003 90);
+  --card: oklch(0.265 0.002 90);
+  --card-foreground: oklch(0.97 0.003 90);
+  --popover: oklch(0.285 0.002 90);
+  --popover-foreground: oklch(0.97 0.003 90);
   --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
+  --primary-foreground: oklch(0.265 0.002 90);
+  --secondary: oklch(0.325 0.002 90);
+  --secondary-foreground: oklch(0.97 0.003 90);
+  --muted: oklch(0.325 0.002 90);
+  --muted-foreground: oklch(0.81 0.004 90);
+  --accent: oklch(0.325 0.002 90);
+  --accent-foreground: oklch(0.97 0.003 90);
   --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
+  --destructive-foreground: oklch(0.97 0.003 90);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.6 0.004 90);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar: oklch(0.24 0.002 90);
+  --sidebar-foreground: oklch(0.97 0.003 90);
   --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary-foreground: oklch(0.97 0.003 90);
+  --sidebar-accent: oklch(0.325 0.002 90);
+  --sidebar-accent-foreground: oklch(0.97 0.003 90);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  --sidebar-ring: oklch(0.6 0.004 90);
 }
 
 @layer base {
@@ -350,6 +351,136 @@ html, body {
   background-color: color-mix(in oklab, var(--color-muted) 80%, var(--color-background));
 }
 
+/* Near-black buttons and chips would vanish into the page, so lift them. */
+.dark .bg-\[\#171714\],
+.dark .bg-zinc-900,
+.dark .bg-zinc-950,
+.dark .bg-black {
+  background-color: oklch(0.39 0.003 90);
+}
+
+/*
+ * Status colours. Deep reds, greens and ambers are made for pale tiles, so in
+ * the dark the words lighten and the tile becomes a tint of the same colour.
+ */
+.dark .text-red-600,
+.dark .text-red-700,
+.dark .text-red-800,
+.dark .text-red-900,
+.dark .text-rose-600,
+.dark .text-rose-700,
+.dark .text-rose-800,
+.dark .text-rose-900 {
+  color: oklch(0.77 0.14 22);
+}
+.dark .bg-red-50,
+.dark .bg-red-100,
+.dark .bg-rose-50,
+.dark .bg-rose-100 {
+  background-color: oklch(0.77 0.14 22 / 16%);
+}
+.dark .text-emerald-600,
+.dark .text-emerald-700,
+.dark .text-emerald-800,
+.dark .text-emerald-900,
+.dark .text-green-600,
+.dark .text-green-700,
+.dark .text-green-800,
+.dark .text-green-900,
+.dark .text-teal-600,
+.dark .text-teal-700,
+.dark .text-teal-800,
+.dark .text-teal-900,
+.dark .text-lime-600,
+.dark .text-lime-700,
+.dark .text-lime-800,
+.dark .text-lime-900 {
+  color: oklch(0.81 0.14 155);
+}
+.dark .bg-emerald-50,
+.dark .bg-emerald-100,
+.dark .bg-green-50,
+.dark .bg-green-100,
+.dark .bg-teal-50,
+.dark .bg-teal-100,
+.dark .bg-lime-50,
+.dark .bg-lime-100 {
+  background-color: oklch(0.81 0.14 155 / 16%);
+}
+.dark .text-amber-600,
+.dark .text-amber-700,
+.dark .text-amber-800,
+.dark .text-amber-900,
+.dark .text-yellow-600,
+.dark .text-yellow-700,
+.dark .text-yellow-800,
+.dark .text-yellow-900 {
+  color: oklch(0.86 0.13 88);
+}
+.dark .bg-amber-50,
+.dark .bg-amber-100,
+.dark .bg-yellow-50,
+.dark .bg-yellow-100 {
+  background-color: oklch(0.86 0.13 88 / 16%);
+}
+.dark .text-orange-600,
+.dark .text-orange-700,
+.dark .text-orange-800,
+.dark .text-orange-900 {
+  color: oklch(0.81 0.13 58);
+}
+.dark .bg-orange-50,
+.dark .bg-orange-100 {
+  background-color: oklch(0.81 0.13 58 / 16%);
+}
+.dark .text-blue-600,
+.dark .text-blue-700,
+.dark .text-blue-800,
+.dark .text-blue-900,
+.dark .text-sky-600,
+.dark .text-sky-700,
+.dark .text-sky-800,
+.dark .text-sky-900,
+.dark .text-indigo-600,
+.dark .text-indigo-700,
+.dark .text-indigo-800,
+.dark .text-indigo-900 {
+  color: oklch(0.79 0.1 248);
+}
+.dark .bg-blue-50,
+.dark .bg-blue-100,
+.dark .bg-sky-50,
+.dark .bg-sky-100,
+.dark .bg-indigo-50,
+.dark .bg-indigo-100 {
+  background-color: oklch(0.79 0.1 248 / 16%);
+}
+.dark .text-purple-600,
+.dark .text-purple-700,
+.dark .text-purple-800,
+.dark .text-purple-900,
+.dark .text-violet-600,
+.dark .text-violet-700,
+.dark .text-violet-800,
+.dark .text-violet-900,
+.dark .text-pink-600,
+.dark .text-pink-700,
+.dark .text-pink-800,
+.dark .text-pink-900 {
+  color: oklch(0.79 0.12 310);
+}
+.dark .bg-purple-50,
+.dark .bg-purple-100,
+.dark .bg-violet-50,
+.dark .bg-violet-100,
+.dark .bg-pink-50,
+.dark .bg-pink-100 {
+  background-color: oklch(0.79 0.12 310 / 16%);
+}
+.dark .bg-zinc-50\/50 {
+  background-color: color-mix(in oklab, var(--color-muted) 50%, transparent);
+}
+
 /* Borders / rings */
 .dark .border-zinc-100,
 .dark .border-zinc-200,
@@ -398,14 +529,8 @@ html, body {
 /*
  * Brand accents in dark mode.
  *
- * The stock dark palette drains most warmth from the app — headings look
- * near-white and lose the Naija Eats identity. Reinforce brand colors on
- * the surfaces that carry the most personality: display headings, key
- * numbers, primary/accent tokens, and links.
- *
- * We use the existing --brand-clay / --brand-gold tokens so the design
- * system stays coherent, and scope everything to .dark so light mode is
- * unaffected.
+ * Headings take the same near-white as body text; the brand red is kept for
+ * buttons, links and small labels, where it reads clearly on charcoal.
  */
 
 /* Nudge the palette so primary + accent stay warm in dark mode */
@@ -415,39 +540,6 @@ html, body {
   --accent: var(--brand-gold);
   --accent-foreground: oklch(0.20 0.002 90);
   --ring: var(--brand-clay);
-}
-
-/* Display headings — subtle clay-to-gold gradient text. Falls back to a
-   solid warm color if `background-clip: text` isn't supported. */
-.dark h1,
-.dark h2,
-.dark .font-display {
-  color: var(--brand-gold);
-}
-
-.dark h1 {
-  background-image: linear-gradient(120deg, var(--brand-gold) 0%, oklch(0.85 0.16 40) 55%, var(--brand-clay) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-
-/* But leave already-branded text alone — if a heading is explicitly using
-   text-white / text-foreground / text-primary / text-[var(--brand-*)]
-   the developer chose that on purpose. */
-.dark h1.text-white,
-.dark h1.text-foreground,
-.dark h1[class*="text-[var(--brand"],
-.dark h2.text-white,
-.dark h2.text-foreground,
-.dark h2[class*="text-[var(--brand"],
-.dark .font-display.text-white,
-.dark .font-display.text-foreground,
-.dark .font-display[class*="text-[var(--brand"] {
-  color: unset;
-  background-image: none;
-  -webkit-text-fill-color: currentColor;
 }
 
 /* Warm the eyebrow / uppercase labels — most of them already reach for
@@ -460,16 +552,6 @@ html, body {
 /* Anchor links inherit --primary, so they'll naturally warm up. */
 .dark a:not(.no-brand-tint):not([class*="text-white"]):not([class*="text-foreground"]):hover {
   color: var(--brand-clay);
-}
-
-/* Prominent tabular numbers — balance figures, prices — glow gold in dark mode
-   when they're inside a display heading, so wallet balances still feel premium. */
-.dark .font-display.tabular-nums,
-.dark h1.tabular-nums,
-.dark h2.tabular-nums {
-  color: var(--brand-gold);
-  background-image: none;
-  -webkit-text-fill-color: currentColor;
 }
 
 @keyframes marquee-ltr {

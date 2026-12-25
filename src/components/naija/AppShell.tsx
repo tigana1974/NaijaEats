@@ -439,14 +439,14 @@ export function AppShell({ children, hideHeader, hideBottomNav }: { children: Re
                 </div>
 
                 {/* Main nav */}
-                <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/30">Overview</p>
+                <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">Overview</p>
                 <nav className="space-y-0.5">
                   {navItems.map(sidebarNavItem)}
                 </nav>
 
                 {workspaceItems.length > 0 && (
                   <>
-                    <p className="px-3 mt-6 mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/30">Workspace</p>
+                    <p className="px-3 mt-6 mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">Workspace</p>
                     <nav className="space-y-0.5">
                       {workspaceItems.map(sidebarNavItem)}
                     </nav>

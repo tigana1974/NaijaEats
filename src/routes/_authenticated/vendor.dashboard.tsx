@@ -85,7 +85,7 @@ function VendorDashboard() {
                       <span
                         className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold capitalize ${
                           data.vendor.status === "approved"
-                            ? "bg-[oklch(0.95_0.04_145)] text-[oklch(0.42_0.14_145)]"
+                            ? "bg-[oklch(0.95_0.04_145)] dark:bg-white/10 text-[oklch(0.42_0.14_145)] dark:text-emerald-300"
                             : "bg-amber-100 text-amber-900"
                         }`}
                       >
@@ -159,10 +159,10 @@ function SetupCta() {
 }
 
 const statTones = {
-  clay: "bg-[oklch(0.96_0.03_25)] text-[var(--brand-clay)]",
-  green: "bg-[oklch(0.95_0.04_145)] text-[oklch(0.52_0.16_145)]",
-  blue: "bg-[oklch(0.95_0.03_250)] text-[oklch(0.55_0.15_250)]",
-  gold: "bg-[oklch(0.96_0.05_90)] text-[oklch(0.62_0.13_75)]",
+  clay: "bg-[oklch(0.96_0.03_25)] dark:bg-white/10 text-[var(--brand-clay)]",
+  green: "bg-[oklch(0.95_0.04_145)] dark:bg-white/10 text-[oklch(0.52_0.16_145)] dark:text-emerald-300",
+  blue: "bg-[oklch(0.95_0.03_250)] dark:bg-white/10 text-[oklch(0.55_0.15_250)] dark:text-sky-300",
+  gold: "bg-[oklch(0.96_0.05_90)] dark:bg-white/10 text-[oklch(0.62_0.13_75)] dark:text-amber-300",
 } as const;
 
 function Stat({ label, value, Icon, tone = "clay" }: { label: string; value: string | number; Icon: React.ComponentType<{ className?: string }>; tone?: keyof typeof statTones }) {
@@ -185,7 +185,7 @@ function QuickLink({ to, Icon, title, desc }: { to: string; Icon: React.Componen
       to={to}
       className="group rounded-2xl bg-card p-5 transition-all duration-200 hover:shadow-[var(--shadow-card)] hover:-translate-y-0.5 flex gap-4 items-start shadow-card"
     >
-      <div className="h-11 w-11 shrink-0 rounded-xl bg-[oklch(0.96_0.03_25)] flex items-center justify-center text-[var(--brand-clay)] transition-transform duration-200 group-hover:scale-105">
+      <div className="h-11 w-11 shrink-0 rounded-xl bg-[oklch(0.96_0.03_25)] dark:bg-white/10 flex items-center justify-center text-[var(--brand-clay)] transition-transform duration-200 group-hover:scale-105">
         <Icon className="h-6 w-6" />
       </div>
       <div>

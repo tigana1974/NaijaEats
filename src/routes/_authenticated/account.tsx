@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { pickMedia } from "@/lib/mediaPicker";
 import { supabase } from "@/integrations/supabase/client";
 import { RoleShell } from "@/components/naija/RoleShell";
 import {
@@ -20,7 +21,7 @@ import {
 } from "@/components/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { AvatarCropDialog } from "@/components/naija/AvatarCropDialog";
 import { PremiumAccountBanner } from "@/components/naija/PremiumUpsellDialog";
 import { NAIJA_ONE_ON_SALE } from "@/lib/premium";
@@ -47,7 +48,6 @@ function AccountPage() {
   const { user } = Route.useRouteContext();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
 
@@ -89,9 +89,8 @@ function AccountPage() {
     .join("");
   const roleList = roles?.map((r: any) => r.role).join(", ") || "customer";
 
-  const handleFilePicked = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
+  const choosePhoto = async () => {
+    const [file] = await pickMedia({ kinds: ["image"] });
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       toast.error("Please choose an image file");
@@ -198,20 +197,13 @@ function AccountPage() {
               </Avatar>
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => void choosePhoto()}
                 disabled={uploading}
                 aria-label="Change profile photo"
                 className="absolute -bottom-2 -right-2 grid h-9 w-9 place-items-center rounded-full bg-[#171714] text-white ring-4 ring-card transition-colors hover:bg-black disabled:opacity-60"
               >
                 <Camera className="h-4 w-4" />
               </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleFilePicked}
-              />
             </div>
             <div className="min-w-0 flex-1 lg:mt-1 lg:w-full">
               <h2 className="break-words font-display text-xl font-bold leading-tight lg:text-2xl">

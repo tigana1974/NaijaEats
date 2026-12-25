@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Navigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { pickMedia } from "@/lib/mediaPicker";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/naija/AppShell";
 import { useMyRole } from "@/hooks/useMyRole";
@@ -499,7 +500,7 @@ function VendorProfilePage() {
             </div>
 
             {isChef && (
-              <div className="rounded-2xl bg-[oklch(0.98_0.01_25)] p-5">
+              <div className="rounded-2xl bg-[oklch(0.98_0.01_25)] dark:bg-white/10 p-5">
                 <h3 className="font-display text-lg font-semibold">Event cooking</h3>
                 <p className="text-xs text-muted-foreground mt-0.5 mb-4">
                   Customers can book you for parties and occasions from the Book a Chef page. Set your
@@ -940,7 +941,10 @@ function ImageUpload({
   onPick: (file: File) => void;
   onClear: () => void;
 }) {
-  const ref = useRef<HTMLInputElement>(null);
+  const choose = async () => {
+    const [file] = await pickMedia({ kinds: ["image"] });
+    if (file) onPick(file);
+  };
   return (
     <div className="space-y-2">
       <div
@@ -952,21 +956,10 @@ function ImageUpload({
           <span className="text-xs text-muted-foreground">No image</span>
         )}
       </div>
-      <input
-        ref={ref}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) onPick(f);
-          e.target.value = "";
-        }}
-      />
       <div className="flex gap-2">
         <button
           type="button"
-          onClick={() => ref.current?.click()}
+          onClick={() => void choose()}
           disabled={uploading}
           className="text-xs rounded-md border border-border px-3 py-1.5 hover:bg-muted disabled:opacity-50"
         >
@@ -987,23 +980,20 @@ function ImageUpload({
 }
 
 function DocUploadButton({ uploading, onPick }: { uploading: boolean; onPick: (file: File) => void }) {
-  const ref = useRef<HTMLInputElement>(null);
+  const choose = async () => {
+    // ID papers and licences: never kept in the gallery drawer.
+    const [file] = await pickMedia({
+      kinds: ["image"],
+      documents: "application/pdf",
+      remember: false,
+    });
+    if (file) onPick(file);
+  };
   return (
     <>
-      <input
-        ref={ref}
-        type="file"
-        accept="application/pdf,image/*"
-        className="hidden"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) onPick(f);
-          e.target.value = "";
-        }}
-      />
       <button
         type="button"
-        onClick={() => ref.current?.click()}
+        onClick={() => void choose()}
         disabled={uploading}
         className="text-xs rounded-md border border-border px-3 py-1.5 hover:bg-muted disabled:opacity-50"
       >

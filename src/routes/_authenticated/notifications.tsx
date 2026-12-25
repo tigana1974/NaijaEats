@@ -177,7 +177,7 @@ function NotificationsPage() {
                     onClick={() => markAsRead(notif.id, notif.link)}
                     className={`group relative cursor-pointer overflow-hidden rounded-2xl p-4 transition-colors sm:p-5 ${
                       notif.is_unread
-                        ? "bg-[#fff9ed] hover:bg-[#fff5df]"
+                        ? "bg-[#fff9ed] dark:bg-amber-300/10 hover:bg-[#fff5df] dark:hover:bg-amber-300/15"
                         : "bg-white hover:bg-zinc-50"
                     }`}
                   >

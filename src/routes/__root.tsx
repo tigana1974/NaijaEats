@@ -12,12 +12,14 @@ import { useEffect } from "react";
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { CartDrawerHost } from "@/components/naija/CartDrawer";
+import { GalleryDrawerHost } from "@/components/naija/GalleryDrawer";
 import { CartProvider } from "@/hooks/useCart";
 import { SplashScreen } from "@/components/naija/SplashScreen";
 import { CelebrationHost } from "@/components/motion/CelebrationHost";
 import { supabase } from "@/integrations/supabase/client";
+import { forgetMedia } from "@/lib/mediaPicker";
 import { clearAllLocalUsernames } from "@/lib/username";
-import { ThemeProvider } from "@/hooks/useTheme";
+import { THEME_BOOT, ThemeProvider } from "@/hooks/useTheme";
 import { useState } from "react";
 
 function NotFoundComponent() {
@@ -131,8 +133,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         <HeadContent />
       </head>
       <body>
@@ -163,6 +166,7 @@ function RootComponent() {
       setAuthUid(session?.user?.id ?? null);
       if (event === "SIGNED_OUT") {
         clearAllLocalUsernames();
+        void forgetMedia();
         queryClient.clear();
       }
     });
@@ -180,6 +184,7 @@ function RootComponent() {
           <Outlet />
           <Toaster richColors position="top-center" />
           <CartDrawerHost />
+          <GalleryDrawerHost />
           <CelebrationHost />
           <SplashScreen />
         </CartProvider>

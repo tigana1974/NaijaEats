@@ -1,3 +1,4 @@
+import { useRouterState } from "@tanstack/react-router";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 /**
@@ -38,6 +39,18 @@ function systemPref(): ResolvedTheme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
+/** The landing page and admin panel are drawn for light only. */
+const LIGHT_ONLY = /^\/$|^\/admin(\/|$)/;
+
+/** --background in dark mode. */
+const DARK_BAR = "#1a1a19";
+
+/**
+ * Runs in <head> before the first paint, so dark mode never flashes white
+ * while the page loads. Mirrors readStoredMode, systemPref and LIGHT_ONLY.
+ */
+export const THEME_BOOT = `try{var m=localStorage.getItem(${JSON.stringify(THEME_KEY)}),d=document.documentElement;if(!${LIGHT_ONLY}.test(location.pathname)&&(m==="dark"||m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)){d.classList.add("dark");d.style.colorScheme="dark"}}catch(e){}`;
+
 function apply(resolved: ResolvedTheme, animate: boolean) {
   if (typeof document === "undefined") return;
   const el = document.documentElement;
@@ -49,6 +62,11 @@ function apply(resolved: ResolvedTheme, animate: boolean) {
   }
   el.classList.toggle("dark", resolved === "dark");
   el.style.colorScheme = resolved;
+  // Keep the phone's status bar in step. Pages with their own colour are left be.
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    if (meta.content !== "#ffffff" && meta.content !== DARK_BAR) return;
+    meta.content = resolved === "dark" ? DARK_BAR : "#ffffff";
+  });
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -67,10 +85,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const resolved: ResolvedTheme = mode === "system" ? systemResolved : mode;
 
+  const lightOnly = useRouterState({ select: (s) => LIGHT_ONLY.test(s.location.pathname) });
+  const shown: ResolvedTheme = lightOnly ? "light" : resolved;
+
   useEffect(() => {
-    apply(resolved, !firstRun.v);
+    apply(shown, !firstRun.v);
     firstRun.v = false;
-  }, [resolved, firstRun]);
+  }, [shown, firstRun]);
 
   const setMode = (m: ThemeMode) => {
     setModeState(m);
