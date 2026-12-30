@@ -5,7 +5,7 @@ import { ArrowUp } from "@/components/icons";
 import { Logo } from "@/components/naija/Logo";
 
 const linkClass =
-  "inline-block py-2 text-[15px] font-medium text-[#f6f4ee]/75 transition-colors duration-150 hover:text-white focus-visible:text-white";
+  "inline-block py-2 text-[15px] font-medium text-[#6d6662] transition-colors duration-150 hover:text-[#171417] focus-visible:text-[#171417]";
 
 /** Local time in a city. Filled in after mount so server and browser markup match. */
 function CityTime({
@@ -33,10 +33,10 @@ function CityTime({
 
   return (
     <div>
-      <dt className="text-sm text-[#f6f4ee]/65">
+      <dt className="text-sm text-[#6d6662]">
         {city}, {country}
       </dt>
-      <dd className="mt-1 min-h-9 font-display text-3xl font-medium tabular-nums text-[#f6f4ee]">
+      <dd className="mt-1 min-h-9 font-display text-3xl font-medium tabular-nums">
         {time}
       </dd>
     </div>
@@ -46,7 +46,7 @@ function CityTime({
 function LinkGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h3 className="font-body text-sm font-semibold text-[#f0bd43]">{title}</h3>
+      <h3 className="font-body text-sm font-semibold text-[#171417]">{title}</h3>
       <ul className="mt-3">{children}</ul>
     </div>
   );
@@ -56,9 +56,8 @@ export function LandingFooter() {
   const reduceMotion = useReducedMotion();
 
   return (
-    // Pulled up over the closing photo so the rounded corners sit on the image.
-    <footer className="relative z-10 -mt-8 overflow-hidden rounded-t-[2rem] bg-[#0f2f27] text-[#f6f4ee] sm:-mt-12 sm:rounded-t-[3rem]">
-      <div className="mx-auto max-w-7xl px-5 pt-16 sm:px-6 sm:pt-24">
+    <footer className="overflow-hidden bg-[#f4f2ef] text-[#171417]">
+      <div className="mx-auto max-w-[1180px] px-4 pt-16 md:px-6 md:pt-24">
         <div className="grid gap-14 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
           <div>
             <Logo className="h-11 w-11" />
@@ -145,14 +144,14 @@ export function LandingFooter() {
           </nav>
         </div>
 
-        <div className="mt-16 flex items-center justify-between gap-6 text-sm text-[#f6f4ee]/65 sm:mt-24">
+        <div className="mt-16 flex items-center justify-between gap-6 text-sm text-[#6d6662] sm:mt-24">
           <span>© {new Date().getFullYear()} NaijaEats</span>
           <a
             href="#top"
-            className="inline-flex min-h-11 items-center gap-3 font-medium text-[#f6f4ee] transition-transform duration-150 active:scale-[0.97]"
+            className="inline-flex min-h-11 items-center gap-3 font-medium text-[#171417] transition-transform duration-150 active:scale-[0.97]"
           >
             Back to top
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-white/10">
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-card">
               <ArrowUp className="h-[18px] w-[18px]" />
             </span>
           </a>
@@ -176,7 +175,7 @@ export function LandingFooter() {
             fontSize="222"
             fontWeight="800"
             className="font-display"
-            fill="#f6f4ee"
+            fill="#171417"
             variants={{ hidden: { y: 150 }, shown: { y: 0 } }}
             transition={{ duration: 0.9, ease: [0.23, 1, 0.32, 1] }}
           >
