@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Menu, Search, X } from "@/components/icons";
+import { ArrowUpRight, Search, X } from "@/components/icons";
 import { Logo } from "@/components/naija/Logo";
 import { useLandingSearch } from "./LandingSearch";
 import { container } from "./shared";
@@ -29,6 +29,16 @@ const MENU = [
     ],
   },
 ] as const;
+
+/** Two bars, the upper one longer. */
+function MenuBars() {
+  return (
+    <span aria-hidden="true" className="flex w-6 flex-col items-end gap-[7px]">
+      <span className="h-0.5 w-6 rounded-full bg-current" />
+      <span className="h-0.5 w-4 rounded-full bg-current" />
+    </span>
+  );
+}
 
 export function LandingHeader() {
   const search = useLandingSearch();
@@ -117,7 +127,7 @@ export function LandingHeader() {
               aria-expanded={open}
               className="grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-[#171417]/5 lg:hidden"
             >
-              {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              {open ? <X className="h-6 w-6" /> : <MenuBars />}
             </button>
           </div>
         </div>

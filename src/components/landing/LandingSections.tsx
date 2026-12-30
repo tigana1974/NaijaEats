@@ -460,7 +460,7 @@ const QUESTIONS = [
 ];
 
 export function QuestionsSection() {
-  const [open, setOpen] = useState<number | null>(0);
+  const [open, setOpen] = useState<number | null>(null);
 
   return (
     <section className="bg-[#fbfaf8]">
