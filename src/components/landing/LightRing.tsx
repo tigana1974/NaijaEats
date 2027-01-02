@@ -2,8 +2,8 @@ import { useEffect, useRef, type RefObject } from "react";
 import { prefersReducedMotion } from "@/components/motion/env";
 
 /**
- * The hero's ring of light: silky strands circling the headline, in palm-oil
- * orange. `gone` (0..1) is how far you have scrolled through it; the ring
+ * The hero's ring of light: silky strands circling the headline, in
+ * the logo red. `gone` (0..1) is how far you have scrolled through it; the ring
  * opens past the edges of the screen. A still CSS glow stands in without WebGL.
  */
 
@@ -49,7 +49,7 @@ void main() {
   color = vec4(rgb * mix(smoothstep(0., .1, alpha), 1., .3), alpha);
 }`;
 
-const TINT = [1, 0.36, 0.17];
+const TINT = [1, 0.24, 0.24];
 
 /** Older phones get the still glow: a live shader is the dearest thing on the page. */
 const canAfford = () =>

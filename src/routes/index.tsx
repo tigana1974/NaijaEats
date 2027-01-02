@@ -50,7 +50,7 @@ export const Route = createFileRoute("/")({
         content:
           "Order from chefs, African & Caribbean restaurants, and ethnic grocers. Cooked with culture, delivered fresh.",
       },
-      { name: "theme-color", content: "#060403" },
+      { name: "theme-color", content: "#060303" },
       { property: "og:title", content: "Naija Eats: Cooked with Culture, Delivered Fresh" },
       {
         property: "og:description",

@@ -250,24 +250,24 @@
 }
 
 /*
- * Landing page: one dark room lit in palm-oil orange. Its own tokens, so the
+ * Landing page: one dark room lit in the red of the logo. Its own tokens, so the
  * theme setting does not change it.
  */
 .lp {
-  --background: #060403;
+  --background: #060303;
   --foreground: #fff;
-  --popover: #120d0b;
+  --popover: #130b0b;
   --popover-foreground: #fff;
-  --muted: #1c1512;
-  --muted-foreground: #b3a8a3;
+  --muted: #1d1313;
+  --muted-foreground: #b3a6a6;
   --border: transparent;
-  --primary: #ff6c40;
-  --primary-foreground: #1f0700;
+  --primary: #ff4d4d;
+  --primary-foreground: #1f0505;
   color: #fff;
   color-scheme: dark;
 }
 html:has(.lp-page) {
-  background: #060403;
+  background: #060303;
 }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.lp-page) {

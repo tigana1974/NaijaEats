@@ -143,7 +143,7 @@ export function InstallAppCard() {
           initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
           animate={{ opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.23, 1, 0.32, 1] } }}
           exit={{ opacity: 0, y: reduceMotion ? 0 : 12, transition: { duration: 0.18 } }}
-          className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[60] mx-auto flex max-w-md items-center gap-3 rounded-[1.375rem] bg-[#1e1511] p-3 text-white shadow-[0_24px_60px_rgba(0,0,0,0.6)] sm:left-auto sm:right-6 sm:mx-0 sm:w-[26rem] sm:bottom-6"
+          className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[60] mx-auto flex max-w-md items-center gap-3 rounded-[1.375rem] bg-[#1f1212] p-3 text-white shadow-[0_24px_60px_rgba(0,0,0,0.6)] sm:left-auto sm:right-6 sm:mx-0 sm:w-[26rem] sm:bottom-6"
         >
           <img
             src="/icon-192.png"
@@ -177,7 +177,7 @@ export function InstallAppCard() {
             <button
               type="button"
               onClick={() => void install()}
-              className="min-h-11 shrink-0 rounded-[10px] bg-[#ff6c40] px-5 text-sm font-bold text-[#1f0700] transition-transform duration-150 active:scale-[0.97]"
+              className="min-h-11 shrink-0 rounded-[10px] bg-[#ff4d4d] px-5 text-sm font-bold text-[#1f0505] transition-transform duration-150 active:scale-[0.97]"
             >
               Install
             </button>

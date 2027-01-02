@@ -116,7 +116,7 @@ export function PlateStory() {
               className="relative w-[min(100cqw,81.7cqh)] lg:w-[min(100cqw,74cqh)]"
               style={{ aspectRatio: `${STAGE.width} / ${STAGE.height}` }}
             >
-              <div className="absolute left-[-25%] top-[-5%] h-[110%] w-[150%] bg-[radial-gradient(closest-side,rgba(255,140,64,0.5),rgba(255,108,64,0.16)_55%,transparent)]" />
+              <div className="absolute left-[-25%] top-[-5%] h-[110%] w-[150%] bg-[radial-gradient(closest-side,rgba(255,77,77,0.45),rgba(255,77,77,0.15)_55%,transparent)]" />
               {LAYERS.map(({ name, box: [left, top, width, height] }) => (
                 <img
                   key={name}
