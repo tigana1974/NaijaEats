@@ -102,7 +102,7 @@ function SearchDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         aria-describedby={undefined}
-        className="max-w-2xl gap-0 overflow-hidden rounded-[20px] border-0 p-0 max-sm:w-[calc(100%-2rem)]"
+        className="lp max-w-2xl gap-0 overflow-hidden rounded-[20px] border-0 p-0 max-sm:w-[calc(100%-2rem)]"
       >
         <DialogTitle className="sr-only">Search NaijaEats</DialogTitle>
         <div className="flex items-center gap-3 py-4 pl-5 pr-12">
@@ -206,7 +206,7 @@ function SearchDialog({
           <Link
             to="/auth"
             onClick={() => onOpenChange(false)}
-            className="grid h-10 shrink-0 place-items-center rounded-full bg-[#171417] px-5 text-white font-semibold hover:opacity-95 transition"
+            className="grid h-10 shrink-0 place-items-center rounded-full bg-primary px-5 text-primary-foreground font-semibold hover:opacity-95 transition"
           >
             Sign in
           </Link>

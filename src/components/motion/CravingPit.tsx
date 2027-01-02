@@ -140,13 +140,13 @@ export function CravingPit({
   }, [near]);
 
   return (
-    <div ref={host} className="flex flex-wrap gap-2.5">
+    <div ref={host} className="flex flex-wrap justify-center gap-2.5">
       {cravings.map((craving) => (
         <button
           key={craving}
           type="button"
           onClick={() => onPick(craving)}
-          className="min-h-11 whitespace-nowrap rounded-full bg-[#f4f2ef] px-5 text-[14px] font-semibold tracking-tight text-[#4d4a48] transition-colors duration-150 hover:bg-[#171417] hover:text-white"
+          className="min-h-11 whitespace-nowrap rounded-full bg-background px-5 text-[14px] font-medium tracking-tight text-white transition-colors duration-150 hover:bg-primary hover:text-primary-foreground"
         >
           {craving}
         </button>

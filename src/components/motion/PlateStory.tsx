@@ -105,10 +105,10 @@ export function PlateStory() {
     <section
       ref={sectionRef}
       aria-label="What goes into a plate of Nigerian fried rice"
-      className="relative h-[400vh] bg-[#f3e3c3]"
+      className="relative h-[400vh]"
     >
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <div className="mx-auto flex h-full max-w-7xl flex-col px-4 pb-10 pt-20 sm:px-6 lg:flex-row-reverse lg:items-center lg:gap-6 lg:pb-4">
+        <div className="lp-wrap flex h-full flex-col pb-10 pt-20 lg:flex-row-reverse lg:items-center lg:gap-6 lg:pb-4">
           <div className="grid min-h-0 w-full flex-1 place-items-center [container-type:size] lg:h-full lg:flex-[1.35]">
             <div
               ref={stageRef}
@@ -116,7 +116,7 @@ export function PlateStory() {
               className="relative w-[min(100cqw,81.7cqh)] lg:w-[min(100cqw,74cqh)]"
               style={{ aspectRatio: `${STAGE.width} / ${STAGE.height}` }}
             >
-              <div className="absolute left-[8%] top-[62%] h-[34%] w-[84%] rotate-[14deg] rounded-[50%] bg-[radial-gradient(closest-side,rgba(74,45,16,0.42),rgba(74,45,16,0))]" />
+              <div className="absolute left-[-25%] top-[-5%] h-[110%] w-[150%] bg-[radial-gradient(closest-side,rgba(255,140,64,0.5),rgba(255,108,64,0.16)_55%,transparent)]" />
               {LAYERS.map(({ name, box: [left, top, width, height] }) => (
                 <img
                   key={name}
@@ -148,10 +148,10 @@ export function PlateStory() {
                     : `opacity-0 duration-150 ${i < chapter ? "-translate-y-3" : "translate-y-3"}`
                 }`}
               >
-                <h2 className="text-balance font-display text-4xl font-semibold leading-[1.05] tracking-tight text-[#2a1a0c] sm:text-5xl lg:text-6xl">
+                <h2 className="text-balance text-4xl font-medium leading-[1.05] tracking-[-0.035em] text-white sm:text-5xl lg:text-[56px]">
                   {c.title}
                 </h2>
-                <p className="mt-4 max-w-sm text-base leading-7 text-[#2a1a0c]/75">{c.copy}</p>
+                <p className="mt-4 max-w-sm text-base leading-7 text-white/75">{c.copy}</p>
               </div>
             ))}
           </div>

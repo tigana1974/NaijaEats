@@ -1,104 +1,154 @@
-import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Search, X } from "@/components/icons";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link, type LinkProps } from "@tanstack/react-router";
+import { ArrowRight, ChevronDown, Search, X } from "@/components/icons";
 import { Logo } from "@/components/naija/Logo";
 import { useLandingSearch } from "./LandingSearch";
-import { container } from "./shared";
+import { EXPLORE_LINKS, ORDER_LINKS, PARTNER_LINKS, SIGN_IN, SIGN_UP } from "./parts";
 
-const NAV = [
-  { label: "Dishes", href: "#dishes" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Chefs", href: "#chefs" },
-  { label: "Wallet", href: "#wallet" },
-  { label: "For vendors", href: "#for-vendors" },
+type Item = { label: string; detail: string; link?: LinkProps; hash?: string };
+const MENUS: { label: string; items: Item[] }[] = [
+  { label: "Order", items: ORDER_LINKS },
+  { label: "Explore", items: EXPLORE_LINKS },
+  { label: "Partners", items: PARTNER_LINKS },
 ];
 
-const MENU = [
-  {
-    label: "Order",
-    items: [
-      { label: "Restaurants", detail: "Kitchens cooking near you", to: "/restaurants" },
-      { label: "Groceries", detail: "Yam, ata rodo and pantry staples", to: "/groceries" },
-    ],
-  },
-  {
-    label: "Plan",
-    items: [
-      { label: "Private chefs", detail: "Someone to cook for your guests", to: "/chefs" },
-      { label: "Meal plans", detail: "A week of dinners in one order", to: "/book" },
-    ],
-  },
-] as const;
-
-/** Two bars, the upper one longer. */
-function MenuBars() {
-  return (
-    <span aria-hidden="true" className="flex w-6 flex-col items-end gap-[7px]">
-      <span className="h-0.5 w-6 rounded-full bg-current" />
-      <span className="h-0.5 w-4 rounded-full bg-current" />
-    </span>
-  );
+function Go({
+  item,
+  ...rest
+}: {
+  item: Item;
+  className: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return item.hash ? <a href={item.hash} {...rest} /> : <Link {...item.link} {...rest} />;
 }
 
 export function LandingHeader() {
   const search = useLandingSearch();
   const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const nav = useRef<HTMLElement>(null);
+  const branded = scrolled || open;
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 12);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    const onScroll = () => setScrolled(window.scrollY > 120);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
+    if (!menu && !open) return;
+    const away = (event: PointerEvent) => {
+      if (!nav.current?.contains(event.target as Node)) setMenu(null);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenu(null);
+      setOpen(false);
+    };
+    window.addEventListener("pointerdown", away);
+    window.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("pointerdown", away);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [menu, open]);
+
+  useEffect(() => {
     if (!open) return;
-    const { body } = document;
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
-    // The menu is phone-only: a rotated tablet should not stay locked.
+    const { style } = document.documentElement;
+    // The full-screen menu is for small screens: a rotated tablet must not stay locked.
     const wide = window.matchMedia("(min-width: 1024px)");
     const onWide = () => wide.matches && setOpen(false);
-    body.style.overflow = "hidden";
-    // Also pauses smooth scrolling: see useLandingMotion.
-    body.setAttribute("data-scroll-locked", "1");
-    window.addEventListener("keydown", onKey);
+    style.overflow = "hidden";
     wide.addEventListener("change", onWide);
     return () => {
-      body.style.overflow = "";
-      body.removeAttribute("data-scroll-locked");
-      window.removeEventListener("keydown", onKey);
+      style.overflow = "";
       wide.removeEventListener("change", onWide);
     };
   }, [open]);
 
   const link =
-    "rounded-full px-4 py-2 text-[14px] font-semibold tracking-tight text-[#5c5856] transition-colors duration-150 hover:bg-[#171417]/5 hover:text-[#171417]";
+    "flex min-h-11 items-center gap-1.5 rounded-[8px] px-3 text-[14px] font-medium text-white/85 transition-colors hover:text-white";
 
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-[background-color,box-shadow] duration-200 ${
-          open || scrolled ? "bg-[#f4f2ef] shadow-[0_10px_30px_-24px_rgba(23,20,23,0.6)]" : ""
-        }`}
+        className={`fixed inset-x-0 top-0 pt-[env(safe-area-inset-top)] text-white ${open ? "z-[91]" : "z-50"}`}
       >
-        <div className={`${container} flex h-16 items-center justify-between`}>
-          <a href="#top" className="flex items-center gap-2" aria-label="NaijaEats home">
-            <Logo className="h-9 w-9" />
-            <span className="font-display text-[19px] font-semibold tracking-tight">
-              Naija<span className="text-[#e34a2f]">Eats</span>
-            </span>
-          </a>
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-background via-background/85 to-transparent transition-opacity duration-300 ${scrolled && !open ? "opacity-100" : "opacity-0"}`}
+        />
+        <div className={`lp-fold relative ${branded ? "" : "is-open"}`}>
+          <div className="min-h-0 overflow-hidden">
+            <Link
+              {...SIGN_UP}
+              tabIndex={branded ? -1 : 0}
+              className="lp-notice flex h-9 items-center justify-center gap-2 px-4 text-[12.5px] font-medium text-white"
+            >
+              <span className="truncate">Free to join. See the full price before you pay</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+            </Link>
+          </div>
+        </div>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
-            {NAV.map((item) => (
-              <a key={item.href} href={item.href} className={link}>
-                {item.label}
-              </a>
-            ))}
+        <div className="relative flex h-16 items-center justify-between px-5 md:px-10">
+          <nav ref={nav} aria-label="Main" className="hidden items-center gap-1 lg:flex">
+            {MENUS.map((group, index) => {
+              const on = menu === group.label;
+              return (
+                <div key={group.label} className={`relative ${index ? "" : "-ml-3"}`}>
+                  <button
+                    type="button"
+                    aria-expanded={on}
+                    onClick={() => setMenu(on ? null : group.label)}
+                    className={link}
+                  >
+                    {group.label}
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform ${on ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                  {on && (
+                    <div className="lp-menu-in lp-window absolute left-0 top-12 w-[280px] p-2">
+                      {group.items.map((item) => (
+                        <Go
+                          key={item.label}
+                          item={item}
+                          onClick={() => setMenu(null)}
+                          className="block rounded-[8px] px-3 py-2.5 transition-colors hover:bg-white/[0.07]"
+                        >
+                          <span className="block text-[14px] font-semibold text-white">
+                            {item.label}
+                          </span>
+                          <span className="mt-0.5 block text-[12.5px] text-white/60">
+                            {item.detail}
+                          </span>
+                        </Go>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </nav>
 
-          <div className="flex items-center gap-1 sm:gap-2">
+          <a
+            href="#top"
+            onClick={() => setOpen(false)}
+            aria-label="NaijaEats home"
+            tabIndex={branded ? 0 : -1}
+            className={`flex items-center gap-2 transition-opacity duration-300 lg:absolute lg:left-1/2 lg:-translate-x-1/2 ${branded ? "opacity-100" : "pointer-events-none opacity-0"}`}
+          >
+            <Logo className="h-8 w-8" />
+            <span className="text-[19px] font-semibold tracking-[-0.04em]">NaijaEats</span>
+          </a>
+
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => {
@@ -106,28 +156,41 @@ export function LandingHeader() {
                 search();
               }}
               aria-label="Search NaijaEats"
-              className="grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-[#171417]/5"
+              className="grid h-11 w-11 place-items-center rounded-[8px] text-white/85 transition-colors hover:text-white"
             >
               <Search className="h-5 w-5" />
             </button>
-            <Link to="/auth" search={{ mode: "signin" }} className={`hidden sm:block ${link}`}>
+            <Link {...SIGN_IN} className={`${link} max-sm:hidden`}>
               Sign in
             </Link>
             <Link
-              to="/auth"
-              search={{ mode: "signup" }}
-              className="inline-flex h-10 items-center rounded-full bg-[#171417] px-5 text-[14px] font-semibold tracking-tight text-white transition-[opacity,scale] duration-150 hover:opacity-90 active:scale-[0.97]"
+              {...SIGN_UP}
+              className="lp-soft-button inline-flex h-10 items-center rounded-[8px] px-4 text-[14px] font-semibold text-white"
             >
-              Join<span className="hidden sm:inline">&nbsp;NaijaEats</span>
+              Join free
             </Link>
             <button
               type="button"
-              onClick={() => setOpen((now) => !now)}
+              onClick={() => setOpen((value) => !value)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
-              className="grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-[#171417]/5 lg:hidden"
+              className="-mr-2 grid h-11 w-11 place-items-center lg:hidden"
             >
-              {open ? <X className="h-6 w-6" /> : <MenuBars />}
+              {open ? (
+                <X className="h-6 w-6" />
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                  className="h-6 w-6"
+                >
+                  <path d="M21 8.5H3M21 15.5H10" />
+                </svg>
+              )}
             </button>
           </div>
         </div>
@@ -136,45 +199,36 @@ export function LandingHeader() {
       {open && (
         <nav
           aria-label="Menu"
-          data-lenis-prevent
-          className="page-enter fixed inset-x-0 bottom-0 top-[calc(4rem+env(safe-area-inset-top))] z-[90] flex flex-col overflow-y-auto bg-[#f4f2ef] px-5 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-6 lg:hidden"
+          className="lp-menu-in fixed inset-0 z-[90] overflow-y-auto bg-background px-5 pb-[max(env(safe-area-inset-bottom),2rem)] pt-[calc(5rem+env(safe-area-inset-top))] lg:hidden"
         >
-          <div className="space-y-8">
-            {MENU.map((group) => (
-              <section key={group.label}>
-                <p className="text-[13px] font-semibold text-[#6d6662]">{group.label}</p>
-                {group.items.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className="flex items-center justify-between gap-4 py-3 active:opacity-70"
-                  >
-                    <span>
-                      <span className="block font-display text-[30px] font-medium leading-none tracking-tight">
-                        {item.label}
-                      </span>
-                      <span className="mt-1.5 block text-[14px] text-[#6d6662]">{item.detail}</span>
-                    </span>
-                    <ArrowUpRight className="h-5 w-5 shrink-0 text-[#e34a2f]" />
-                  </Link>
-                ))}
-              </section>
-            ))}
-          </div>
-          <div className="mt-auto grid grid-cols-2 gap-3 pt-10">
+          {MENUS.map((group) => (
+            <section key={group.label} className="mb-7">
+              <p className="mb-1 text-[13px] font-medium text-white/60">{group.label}</p>
+              {group.items.map((item) => (
+                <Go
+                  key={item.label}
+                  item={item}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-12 items-center justify-between text-[25px] font-medium tracking-[-0.03em] text-white active:opacity-60"
+                >
+                  {item.label}
+                  <ArrowRight className="h-5 w-5 text-primary" />
+                </Go>
+              ))}
+            </section>
+          ))}
+          <div className="grid grid-cols-2 gap-2.5">
             <Link
-              to="/auth"
-              search={{ mode: "signin" }}
-              className="grid h-12 place-items-center rounded-full bg-white text-[15px] font-semibold shadow-card"
+              {...SIGN_IN}
+              className="lp-soft-button grid h-12 place-items-center rounded-[8px] text-[15px] font-semibold text-white"
             >
               Sign in
             </Link>
             <Link
-              to="/auth"
-              search={{ mode: "signup" }}
-              className="grid h-12 place-items-center rounded-full bg-[#171417] text-[15px] font-semibold text-white"
+              {...SIGN_UP}
+              className="grid h-12 place-items-center rounded-[8px] bg-primary text-[15px] font-semibold text-primary-foreground"
             >
-              Join NaijaEats
+              Join free
             </Link>
           </div>
         </nav>

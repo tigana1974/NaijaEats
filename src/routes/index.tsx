@@ -1,23 +1,24 @@
-import { useEffect, type CSSProperties } from "react";
+import { useEffect } from "react";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { HowItWorks } from "@/components/landing/HowItWorks";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { LandingHero } from "@/components/landing/LandingHero";
 import { LandingSearchProvider } from "@/components/landing/LandingSearch";
 import {
-  ChefsSection,
+  ClassicsLine,
   ClosingSection,
   CravingSection,
   DishesSection,
+  FeaturesSection,
+  MomentsSection,
   PartnersSection,
   QuestionsSection,
-  StepsSection,
-  ToolkitSection,
-  WalletSection,
 } from "@/components/landing/LandingSections";
 import { landingDishesQuery } from "@/components/landing/landing-dishes";
+import { useReveal } from "@/components/landing/parts";
+import { WaysToEat } from "@/components/landing/WaysToEat";
 import { PlateStory } from "@/components/motion/PlateStory";
-import { useLandingMotion } from "@/components/motion/useLandingMotion";
 import { InstallAppCard, INSTALL_PROMPT_CAPTURE } from "@/components/naija/InstallAppCard";
 import { LandingFooter } from "@/components/naija/LandingFooter";
 import { homeForRole, type AppRole } from "@/hooks/useMyRole";
@@ -49,6 +50,7 @@ export const Route = createFileRoute("/")({
         content:
           "Order from chefs, African & Caribbean restaurants, and ethnic grocers. Cooked with culture, delivered fresh.",
       },
+      { name: "theme-color", content: "#060403" },
       { property: "og:title", content: "Naija Eats: Cooked with Culture, Delivered Fresh" },
       {
         property: "og:description",
@@ -68,13 +70,8 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-/** Headings on this page use Space Grotesk; the rest of the app stays Montserrat. */
-const LANDING_FONT = {
-  "--font-display": '"Space Grotesk", "Montserrat", system-ui, sans-serif',
-} as CSSProperties;
-
 function Index() {
-  useLandingMotion();
+  useReveal();
   const navigate = useNavigate();
   // Seeded from the loader so the browser's first render matches the server's.
   const { data: dishes } = useQuery({ ...landingDishesQuery, initialData: Route.useLoaderData() });
@@ -88,22 +85,20 @@ function Index() {
   }, [navigate]);
 
   return (
-    <div
-      style={LANDING_FONT}
-      className="min-h-screen overflow-x-clip bg-white text-[#171417] selection:bg-[#e34a2f]/20"
-    >
+    <div className="lp lp-page min-h-screen overflow-x-clip bg-background selection:bg-primary/30">
       <LandingSearchProvider>
         <LandingHeader />
         <main>
-          <LandingHero dishes={dishes} />
-          <CravingSection />
+          <LandingHero />
+          <HowItWorks />
+          <ClassicsLine />
+          <WaysToEat />
           <PlateStory />
-          <StepsSection />
+          <FeaturesSection />
+          <MomentsSection />
           <DishesSection dishes={dishes} />
-          <ChefsSection />
           <PartnersSection />
-          <WalletSection />
-          <ToolkitSection />
+          <CravingSection />
           <QuestionsSection />
           <ClosingSection />
         </main>

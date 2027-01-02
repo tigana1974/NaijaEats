@@ -197,7 +197,7 @@ function AuthPage() {
             </span>
             <h1
               className="mt-5 text-white text-5xl xl:text-6xl font-semibold leading-[1.05] tracking-tight"
-              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
             >
               Taste the{" "}
               <span
